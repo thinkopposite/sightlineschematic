@@ -2487,7 +2487,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.28.02';
+const VERSION='2026.11.29.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3950,12 +3950,12 @@ function sectionList0(ti,AL){const T=AL&&AL[ti];if(!T)return [];const zs=GEO.map
   out.sort((a,b)=>rel2(a)-rel2(b)).forEach((q,i)=>q.no=(ti+1)*100+i+1);
   return out;}
 const SECNO={};
-function sectLabels(rf,t,plain){if(!M.AL||PLAN!=='bowl')return '';let o='';const f=v=>v.toFixed(2),fz=PX(14,rf*1.05),fn=PX(12,rf*.95);
+function sectLabels(rf,t,plain){if(!M.AL||PLAN!=='bowl')return '';let o='';const f=v=>v.toFixed(2),fn=PX(16,rf*1.25),fz=PX(11,rf*.85),L=fz*1.35;   /* decision 336: section number 16 px bold; seats per row and W# / C# both 11 px, one line each under it */
   const SS=P.secs||{},WC=(M.ADA&&M.ADA.secs)||{};
   for(let ti=0;ti<M.AL.length;ti++)sectionList(ti).forEach(q=>{SECNO[ti+':'+q.key]=q.no;const e=SS[q.no]||{},w=WC[q.no],[rx,ry]=rotPt(q.pt[0],q.pt[1],t),cnt=e.off?'off':q.lo===q.hi?q.lo:q.lo+'–'+q.hi;
-    if(w&&!e.off)o+=`<text x="${f(rx)}" y="${f(ry+fz*1.75)}" font-size="${f(fz*.8)}" font-weight="${plain?400:700}" fill="#C24E00" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fz*.1)}">WC ${w.wc}</text>`;
-    o+=`<g data-secno="${q.no}" style="cursor:pointer"><title>Section ${q.no} (click to edit): ${e.off?'switched off':(q.lo===q.hi?q.lo:q.lo+' to '+q.hi)+' seats per row'}${w&&!e.off?`; wheelchair platform: ${w.wc} spaces, ${w.comp} companion seats`:''}</title><text x="${f(rx)}" y="${f(ry-fn*.6)}" font-size="${f(fn)}" font-weight="${plain?400:800}" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fn*.12)}">${q.no}</text>`
-      +`<text x="${f(rx)}" y="${f(ry+fz*.6)}" font-size="${f(fz)}" font-weight="${plain?400:700}" fill="${e.off?'#777777':'#1E5BD8'}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fz*.12)}">${cnt}</text></g>`;});
+    if(w&&!e.off)o+=`<text x="${f(rx)}" y="${f(ry+fn*.35+L*1.5)}" font-size="${f(fz)}" font-weight="${plain?400:700}" fill="#C24E00" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fz*.12)}">W${w.wc} / C${w.comp}</text>`;
+    o+=`<g data-secno="${q.no}" style="cursor:pointer"><title>Section ${q.no} (click to edit): ${e.off?'switched off':(q.lo===q.hi?q.lo:q.lo+' to '+q.hi)+' seats per row'}${w&&!e.off?`; wheelchair platform: ${w.wc} spaces, ${w.comp} companion seats`:''}</title><text x="${f(rx)}" y="${f(ry-fn*.35)}" font-size="${f(fn)}" font-weight="${plain?400:800}" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fn*.12)}">${q.no}</text>`
+      +`<text x="${f(rx)}" y="${f(ry+fn*.35+L*.5)}" font-size="${f(fz)}" font-weight="${plain?400:700}" fill="${e.off?'#777777':'#1E5BD8'}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fz*.12)}">${cnt}</text></g>`;});
   return o;}
 // ---------- section editor and accessible seating (decisions 54-57) ----------
 // P.secN  {"tier.stand.m": seats per row}  middle sections set by hand (Spread balances the rest of the middle group)
