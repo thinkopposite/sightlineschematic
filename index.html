@@ -2487,7 +2487,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.04';
+const VERSION='2026.11.29.05';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3057,7 +3057,7 @@ function secVom(zone,ti){const Lz=M.AL&&M.AL[ti]&&M.AL[ti][zone];if(!Lz)return n
   const vs=Lz.ais.map((a,i)=>({a,i})).filter(o=>Lz.vom[o.i]&&o.a.vr&&!isTun(o.a)&&o.a.vr.rows&&o.a.vr.rows.length&&o.a.i===gi);if(!vs.length)return null;   /* on the stand's straight middle run only, square to the field */
   const f0=ti>0?((secVom(zone,0)||{}).f??0.5):0.5;   /* upper tiers: the vom on the same line as Tier 1's, so section 2 is one parallel cut */
   const best=vs.reduce((b,o)=>{const sc=(o.a.i===gi?0:1)+Math.abs((o.a.f==null?2:o.a.f)-f0)+(o.a.f!=null&&o.a.f>0.5?1e-6:0);return !b||sc<b.sc?{o,sc}:b;},null).o.a;
-  return {f:best.f,s:best.vr.s||0,k:best.vr.rows.length,floor:best.vr.floor||0,label:(ti?'V'+(ti+1):'V')+'-'+(best.vomLabel||'').replace(' ','')};}
+  return {f:best.f,s:best.vr.s||0,k:best.vr.rows.length,floor:best.vr.floor||0,label:vomName(best,ti)};}
 function secPlat(tr){const n=tr.length;if(n<4)return null;const E=P.eye,IN=25.4,p1=tr[n-3],p2=tr[n-2],top=tr[n-1],edge=p1.x+WC_SETBACK,zP=top.z;
   return {p1,p2,top,edge,zP,railC:edge+RAIL_SET,eye:{x:edge+E.wcOff,z:zP+E.wcH},rows:[p1,p2,top]};}
 // a clip path that keeps everything but the vom openings (decision 211)
@@ -3739,14 +3739,18 @@ function vomSolids(){const out=[];if(!M||!M.AL)return out;const t=vomWall()/1000
     const zk=tr[s+k].z/1000;prism(-W/2-t,W/2+t,[[xs[top],zk],[xs[top]+t,zk],[xs[top]+t,zk+hd],[xs[top],zk+hd]]);   /* header wall sitting on the tread over the opening (decision 131), its ends flush with the outer faces of the side walls (decision 80) */
     prism(-W/2,W/2,[[s?xs[0]:xs[0]-0.3,zf],[xs[top]+t,zf],[xs[top]+t,zf+0.03],[s?xs[0]:xs[0]-0.3,zf+0.03]]);
     const xb=xs[top]+t,wp=W/2+t/2,portal=[P3(-wp,xb,zf+0.03),P3(wp,xb,zf+0.03),P3(wp,xb,zk-sl),P3(-wp,xb,zk-sl)];   /* into the walls: no paper-coloured sliver at the jambs */   // the back of the opening (the isometric view shades it dark)   // floor, level with the cross aisle (field level for the corner tunnels)
-    const lab=(ti?'T'+(ti+1)+' ':'')+(a.vomLabel||a.id);
-    out.push({tri,prisms,portal,name:`Vomitory ${lab}`,meta:{ti,mark:'V-'+lab,props:{Vomitory:lab,Tier:ti+1,Type:a.vomC>AIS().vomW?'Corner tunnel':'Spectator vom','Clear width':+(vomClear(a)/1000).toFixed(4),'Rows cut':`${s+1}–${s+k}`,'Wall thickness':+t.toFixed(4)}},key:a.vomKey,ch:Lz.ch,a,k,s,tr});})));
+    const lab=vomName(a,ti)||a.id;
+    out.push({tri,prisms,portal,name:`Vomitory ${lab}`,meta:{ti,mark:lab,props:{Vomitory:lab,Tier:ti+1,Type:a.vomC>AIS().vomW?'Corner tunnel':'Spectator vom','Clear width':+(vomClear(a)/1000).toFixed(4),'Rows cut':`${s+1}–${s+k}`,'Wall thickness':+t.toFixed(4)}},key:a.vomKey,ch:Lz.ch,a,k,s,tr});})));
   return out;}
-// plan labels: V-<stand><n> (Tier 1), V2-<stand><n> (Tier 2), T-<corner> for corner tunnels, just in front of each opening
+// plan labels: [bowl][tier]-[nn], e.g. N1-01, S2-02, W1-04, NW2-01; T-<corner> for corner tunnels (decision 337)
+/* vomitory names (decision 337): [bowl][tier]-[number], e.g. N1-01 (north end zone, Tier 1, vom 1), S2-02, W1-04, E2-01; upper-tier corner voms NW2-01;
+   the corner player tunnels keep T-NW, T-NE, T-SE, T-SW */
+function vomName(a,ti){if(!a)return '';if(a.vomC>AIS().vomW)return 'T-'+(a.vomKey||'').replace(/^.*C\./,'');const lab=String(a.vomLabel||'').trim(),m=lab.match(/^([A-Za-z]+)\s*(\d+)?$/);if(!m)return lab;
+  let b=m[1].toUpperCase();if(b==='NEZ'||b==='NORTH')b='N';else if(b==='SEZ'||b==='SOUTH')b='S';else if(b==='WEST')b='W';else if(b==='EAST')b='E';return b+(ti+1)+'-'+String(+(m[2]||1)).padStart(2,'0');}
 function vomLabels(rf,t,plain){if(!M||!M.AL||PLAN!=='bowl')return '';let o='';const f=v=>v.toFixed(2),fs=rf*.95,done=new Set();   // centred on the opening (its first to last row)
   M.AL.forEach((T,ti)=>Object.values(T).forEach(Lz=>Lz.ais.forEach((a,i)=>{if(!Lz.vom[i]||done.has(a.id)||!a.vr)return;done.add(a.id);const s=(a.vr&&a.vr.s)||0,e=Math.min(Lz.tr.length-1,s+Math.max(1,a.vr.k||1)-1),d=(Lz.tr[s].x+Lz.tr[e].x+Lz.tr[e].T)/2000,p=chainPtS(Lz.ch,chainS(Lz.ch,a,d),d),[x,y]=rotPt(p[0],p[1],t);
-    const lab=a.vomC>AIS().vomW?'T-'+(a.vomKey||'').replace('C.',''):'V'+(ti?ti+1:'')+'-'+(a.vomLabel||'').replace(' ','');
-    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="${plain?400:700}" fill="#DA291C" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(fs*.14)}">${lab}</text>`;})));return o;}
+    const lab=vomName(a,ti);
+    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="400" fill="rgb(0,0,128)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,fs*.04)*2)}" stroke-linejoin="round">${lab}</text>`;   /* 10 px plain navy, 0.5 px white outline (decision 337) */})));return o;}
 // a corner tunnel (with its walls and side aisles) wider than the corner's diagonal rows at its first row: on curved stands the
 // corner narrows (decision 82), so the tunnel runs into the corner aisles
 function tunnelFit(){const out=[];if(!M||!M.AL)return out;M.AL.forEach((T,ti)=>Object.values(T).forEach(Lz=>Lz.ais.forEach((a,i)=>{if(!Lz.vom[i]||!a.vr||!a.vr.field)return;const g=Lz.ch[a.i];if(!g||!segDiag(g))return;
