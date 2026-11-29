@@ -1830,8 +1830,8 @@ function rowCalcLines(z,secLo,secHi){if(!imperial())return [];const R=ibcRow(z),
   return o;}
 const codeRowMax=z=>imperial()?ibcRow(z).n:Math.max(2,AIS().nmax);
 function codeMax(){if(!imperial())return Math.max(2,AIS().nmax);let m=Infinity;(P.zt||[]).slice(0,P.tierCount).forEach(t=>GEO.forEach(k=>{const z=t.z[k];if(z)m=Math.min(m,ibcRow(z).n);}));return isFinite(m)?Math.max(1,m):44;}   /* the code maximum seats per row for the seats in this bowl (IBC Table 1030.13.2.1 at the row's clear width); reference only, it limits nothing set by hand */
-const secParams=A=>{if(imperial())return A.smaxMidCode?Object.assign({},A,{smaxMid:codeMax()}):A;const n=Math.max(2,A.nmax),k=v=>Math.max(2,Math.round(n*v/44));   /* the IBC set (44 max, 38 middle, 40 typical, 36 min) scaled to the Green Guide 28 */
-  return Object.assign({},A,{smax:n,smaxMid:Math.min(A.smaxMidGG??k(38),n),styp:k(40),smid:k(40),smin:k(36)});};
+const secParams=A=>{if(imperial())return Object.assign({},A,{smaxMid:codeMax()});   /* decision 344: no middle-section maximum to set; sections sized by their count and run, up to the code limit */const n=Math.max(2,A.nmax),k=v=>Math.max(2,Math.round(n*v/44));   /* the IBC set (44 max, 38 middle, 40 typical, 36 min) scaled to the Green Guide 28 */
+  return Object.assign({},A,{smax:n,smaxMid:n,styp:k(40),smid:k(40),smin:k(36)});};
 const nmaxZone=z=>imperial()?Math.max(1,Math.min(ibcRow(z).n,codeMax())):Math.max(2,AIS().nmax);
 function capZone(z){const A=AIS();return nmaxZone(z)*z.seatW/1000+A.w/1000+2*(A.gap||0)/1000;}   // longest span between aisle centres, m
 const sameChain=(a,b)=>a&&b&&a!=='ring'&&b!=='ring'&&a.length===b.length&&a.every((g,i)=>g.t===b[i].t);
@@ -2000,20 +2000,19 @@ function egress(){const AL=M.AL;if(!AL)return null;const imp=imperial(),fS=egFac
     t.byA={};Object.entries(load).forEach(([id,q])=>{const w=AIS().w,req=Math.max(imp?(q<50?36:48)*25.4:0,q*fS);t.byA[id]={q:Math.round(q),req,w};if(!t.aMax||req>t.aMax.req)t.aMax={q:Math.round(q),req,w};});   /* per aisle, for the plan's egress alert (decision 317) */
     out.tiers.push(t);}
   out.secMax=Math.max(...out.tiers.map(t=>t.secMax));return out;}
+function cornAisHTML(){return (P.zt[0].corners==='round'?'<div class="lab">Corner aisles, each corner (equally spaced)</div>'+Array.from({length:P.tierCount},(_,i)=>i).map(ti=>`<div class="cornrow"><span>Tier ${ti+1}</span><div class="seg">${CORN_OPT[ti].map(v=>`<button data-cornais="${ti}:${v}" class="${cornCount(P,ti)===v?'on':''}" aria-pressed="${cornCount(P,ti)===v}">${v}</button>`).join('')}</div></div>`).join('')
+        +`<p class="hint">Aisles per corner, the same at all four corners; n aisles make n + 1 equal sections. Tier 1: 1 (default, on the centreline over the player tunnel) or 2 (the tunnel under the middle section). Tier 2: 2 (default), 3 or 4. Tier 3: 3 (default), 2, 4 or 5.</p>`:'');}   /* corner aisles per tier, round corners (decision 344: in step 4 Aisles) */
 function aisEditor(){const A=AIS(),imp=imperial(),lay=A.mode==='layout';
   let h='';   /* computed layout only; the percentage allowance is gone (decision 190) */
   if(!lay)return h+slider('loss','Seats lost to aisles (1 %)',0,30,1,'%')+'<p class="hint">A flat allowance off every row. Switch to the computed layout to draw the aisles on the plan and check them.</p>';
   if(imp){const A0=AIS(),cm=codeMax(),mc=!!A0.smaxMidCode,ty=[...new Set(P.zt.slice(0,P.tierCount).flatMap(t=>GEO.map(k=>t.z[k]).filter(Boolean).map(z=>z.seat==='bench'?'bench':'chairback')))].join(' and ');
     h+=`<div class="lab">Maximum seats per row (by code)</div><table class="fixed"><tr><td>${ty.charAt(0).toUpperCase()+ty.slice(1)}, IBC Table 1030.13.2.1</td><td>${cm} seats</td></tr></table>`
       +`<p class="hint">Reference only: it does not limit the seats you set on a row. A row over it is flagged red on the plan.</p>`
-      +`<div class="lab">Maximum seats per row, middle section</div><div class="seg"><button data-midcode="0" class="${mc?'':'on'}" aria-pressed="${!mc}">Set value</button><button data-midcode="1" class="${mc?'on':''}" aria-pressed="${mc}">Code limit (${cm})</button></div>`
-      +(mc?'':slider('ais.smaxMid','Seats in a middle section (1 seat; 38 default)',20,44,1,'seats'))
-      +slider('ais.nSL','Equal rectangular middle sections, West and East sidelines (1 section)',1,9,1,'sections')
-      +slider('ais.nEZ','Equal rectangular middle sections, North and South end zones (1 section)',1,9,1,'sections')
+      +slider('ais.nSL','Equal rectangular middle sections, West and East sidelines (1 section; 5 default)',1,9,1,'sections')
+      +slider('ais.nEZ','Equal rectangular middle sections, North and South end zones (1 section; 3 default)',1,9,1,'sections')+cornAisHTML()
       +slider('ais.ctolp','Top rows where corner seats over the limit are left out (5 %)',0,50,5,'%');}
   else{if(AIS().smaxMidGG==null)AIS().smaxMidGG=24;h+=slider('ais.nmax','Maximum seats between aisles (1 seat; Green Guide 28)',10,28,1,'seats')   /* the same middle-section controls as the IBC sports (decision 249) */
-    +slider('ais.nSL','Equal rectangular middle sections, sidelines (1 section)',1,9,1,'sections')+slider('ais.nEZ','Equal rectangular middle sections, ends (1 section)',1,9,1,'sections')
-    +slider('ais.smaxMidGG','Most seats in a middle section (1 seat)',10,28,1,'seats');}
+    +slider('ais.nSL','Equal rectangular middle sections, sidelines (1 section; 5 default)',1,9,1,'sections')+slider('ais.nEZ','Equal rectangular middle sections, ends (1 section; 3 default)',1,9,1,'sections')+cornAisHTML();}
   h+=slider('ais.gap',`Space between end seat and aisle (${imp?'1/2 inch; 2.00" minimum, 4.00" ideal':'10 mm; 50 mm minimum, 100 mm ideal'})`,imp?2*25.4:50,imp?6*25.4:150,imp?12.7:10,'mm')
     +slider('ais.w',`Aisle clear width (${imp?'1 inch; IBC 1030.9.1 minimum 48"':'50 mm; 1,200 mm minimum'})`,imp?36*25.4:900,imp?96*25.4:2400,imp?25.4:50,'mm');
   if(imp)h+='<div class="lab">Egress width basis</div><div class="seg stack">'+[['auto',`By sport: ${INDOOR[P.sport]?'smoke-protected arena':'open-air stadium'}`],['open','Open-air seating (IBC 1030.6.3)'],['smoke','Smoke-protected (IBC Table 1030.6.2)'],['std','Not smoke-protected (IBC 1030.6.1)']]
@@ -2514,7 +2513,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.11';
+const VERSION='2026.11.29.12';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2813,8 +2812,7 @@ function renderControls(){
     {const cvB=P.bulge.S>0||P.bulge.E>0;h+='<div class="lab">Corners</div>'+(cvB?'<table class="fixed"><tr><td>Round corner</td><td><b>Always with a curved bowl</b></td></tr></table>'   /* decision 315: no choice on a curved bowl */
       :'<div class="seg">'+[['chamfer','Chamfered corner'],['round','Round corner']].map(([k,n])=>`<button data-corner="${k}" class="${P.zt[0].corners===k?'on':''}">${n}</button>`).join('')+'</div>');}
     h+=''
-      +(P.zt[0].corners==='round'?'<div class="lab">Corner aisles, each corner (equally spaced)</div>'+Array.from({length:P.tierCount},(_,i)=>i).map(ti=>`<div class="cornrow"><span>Tier ${ti+1}</span><div class="seg">${CORN_OPT[ti].map(v=>`<button data-cornais="${ti}:${v}" class="${cornCount(P,ti)===v?'on':''}" aria-pressed="${cornCount(P,ti)===v}">${v}</button>`).join('')}</div></div>`).join('')
-        +`<p class="hint">Aisles per corner, the same at all four corners; n aisles make n + 1 equal sections. Tier 1: 1 (default, on the centreline over the player tunnel) or 2 (the tunnel under the middle section). Tier 2: 2 (default), 3 or 4. Tier 3: 3 (default), 2, 4 or 5.</p>`:'');
+      ;   /* corner aisles moved to step 4 Aisles (decision 344) */
     h+='<div class="lab">Configuration</div><select id="cfgSel" class="sel">'+CFG_LIST(P.sport).concat(P.cfg==='custom'?[['custom','Custom (sections switched by hand)']]:P.cfg==='stands'?[['stands','Custom, stands by tier']]:[]).map(([v,n])=>`<option value="${v}"${(P.cfg||'closed')===v?' selected':''}>${n}</option>`).join('')+'</select>';
     {const shp=(P.bulge.S>0||P.bulge.E>0)?'curved':(P.zt[0].corners==='round'?'round':'chamfer'),cur=P.cfg||'closed';   /* the larger window shows the configurations as icons as well (decision 299) */
      if(cur==='custom'||cur==='stands')h+=`<p class="cfgcustom">${cur==='stands'?'Custom: stands set by tier (below)':'Custom: sections switched on and off by hand'}</p>`;
@@ -2842,9 +2840,9 @@ function renderControls(){
   const G=groups(P,ti);EDIT.g=Math.min(EDIT.g,G.length-1);
   if(G.length>1)h+='<div class="tabs sub" role="tablist">'+G.map((g,i)=>`<button role="tab" data-eg="${i}" class="${i===EDIT.g?'on':''}" aria-selected="${i===EDIT.g}">${groupName(P,ti,g).replace(/ \(.*\)/,'')}</button>`).join('')+'</div>';
   h+=`<p class="zhead">${groupName(P,ti,G[EDIT.g])}</p>`+zoneEditor(ti,G[EDIT.g])+'</div></section>';
-  h+=step(4,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';
-  h+=step(5,'Seat dimensions','Chairback and bench dimensions; the selected seat type sets the seats per row.')+seatDimEditor()+'</section>';
-  h+=step(6,'Aisles','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
+  h+=step(4,'Aisles','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
+  h+=step(5,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';
+  h+=step(6,'Seat dimensions','Chairback and bench dimensions; the selected seat type sets the seats per row.')+seatDimEditor()+'</section>';
   h+=step(7,'Sightlines','Locked eye sight values, then solve every riser to the C-value.')+`<div class="eyes"><div class="lab" style="margin-top:0;color:var(--accent-deep)"><b>Eye sight values (do not change)</b></div><div class="seg"><button id="eyeLock" aria-pressed="${!EYELOCK}" class="${EYELOCK?'on':''}">${EYELOCK?'🔒 Locked':'🔓 Unlocked'}</button></div>`
     +slider('eye.sitH',`Sitting eye height (${imperial()?'1/2 inch':'5 mm'})`,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?12.7:5,'mm')+slider('eye.stH','Standing eye height, average 63.45" (1612 mm), '+EB_SHORT,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?1.27:1,'mm')+slider('eye.stHead','Standing head height, average 67.65" (1718 mm), '+EB_SHORT,imperial()?36*25.4:915,imperial()?90*25.4:2285,imperial()?1.27:1,'mm')+slider('eye.stSh','Standing shoulder height, average 55.65" (1414 mm), '+EB_SHORT,imperial()?30*25.4:760,imperial()?80*25.4:2030,imperial()?1.27:1,'mm')
     +slider('eye.wcH','Wheelchair eye height, average 47.45" (1205 mm), '+EB_SHORT,36*25.4,60*25.4,1.27,'mm')
@@ -6042,9 +6040,9 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
   return [()=>`${Sp.name} (${Sp.org}) · ${fmt(P.capTarget)} seats · ${n} tier${n>1?'s':''}`,
     ()=>`${P.zt[0].corners==='round'?'Round':'Chamfered'} corners · ${(P.bulge.S>0||P.bulge.E>0)?'curved':'straight'} stands · ${P.cfg==='stands'?STAND_KEYS.map(k=>k+standH()[k]).join(' '):(CFG_LIST(P.sport).find(c=>c[0]===(P.cfg||'closed'))||[0,'Custom'])[1]}`,
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
+    ()=>`${A.nSL||5} + ${A.nEZ||3} middle sections · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
-    ()=>`${A.nSL||5} + ${A.nEZ||3} middle sections · aisles ${L(A.w)}`,
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>`Locked · maximum rows ${P.rowMax.slice(0,n).join(' / ')}`,
     ()=>'PDF sets, schedules, 3D models'][i]();}catch(e){return '';}}
@@ -6052,7 +6050,7 @@ function panelSums(){panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.
 function panelApply(){panelSteps().forEach((sec,i)=>{const on=i===PANEL.open;sec.classList.toggle('shut',!on);const h=sec.querySelector('.step-h');if(h)h.setAttribute('aria-expanded',String(on));});}
 function panelOpen(i,scroll){PANEL.open=i;panelApply();if(scroll&&i>=0){const sec=panelSteps()[i],a=document.querySelector('aside');if(sec&&a&&getComputedStyle(a).overflowY!=='visible')a.scrollTo({top:Math.max(0,sec.offsetTop-4)});else if(sec)sec.scrollIntoView({block:'start'});}}
 function panelOpenEl(sec){const i=panelSteps().indexOf(sec);if(i>=0&&i!==PANEL.open)panelOpen(i,false);}
-const PANEL_T=['Program','Bowl','Tiers','Vomitories / Tunnels','Seat dimensions','Aisles','Sightlines','Set limits','Export'];
+const PANEL_T=['Program','Bowl','Tiers','Aisles','Vomitories / Tunnels','Seat dimensions','Sightlines','Set limits','Export'];
 function panelTidy(){const secs=panelSteps();
   secs.forEach((sec,i)=>{let h=sec.querySelector(':scope > .step-h');if(!h){h=document.createElement('div');h.className='step-h';sec.insertBefore(h,sec.firstChild);}
     const t=PANEL_T[i]||(h.querySelector('h2')||{}).textContent||'';
