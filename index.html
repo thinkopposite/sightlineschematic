@@ -2203,7 +2203,7 @@ function aisleSvg(){const AL=M.AL;if(!AL||PLAN!=='bowl')return '';const A=AIS(),
   const strip=(Lz,i,j0,j1,w,lo,hi)=>{const L=[],R=[];for(let j=j0;j<=j1;j++){const r=Lz.tr[j];for(const d of [(lo&&j===j0?lo:r.x)/1000,(hi&&j===j1?hi:r.x+r.T)/1000]){const s=chainS(Lz.ch,Lz.ais[i],d);L.push(chainPtS(Lz.ch,s-w/2,d));R.push(chainPtS(Lz.ch,s+w/2,d));}}
     return 'M'+L.concat(R.reverse()).map(p=>f(p[0])+' '+f(p[1])).join('L')+'Z';};
   const band=(Lz,i,j0,j1,o0,o1,lo,hi)=>{const L=[],R=[],ds=[];for(let j=j0;j<=j1;j++){const r=Lz.tr[j];for(const d of [(lo!=null&&j===j0?lo:r.x)/1000,(hi!=null&&j===j1?hi:r.x+r.T)/1000]){ds.push(d);const s=chainS(Lz.ch,Lz.ais[i],d);L.push(chainPtX(Lz.ch,s+o0,d));R.push(chainPtX(Lz.ch,s+o1,d));}}
-    const cv=Lz.ch.some(g=>g.t!=='LINE'),n=cv?Math.ceil(Math.abs(o1-o0)/0.5):0,mid=(d,u)=>{const s=chainS(Lz.ch,Lz.ais[i],d);return chainPtX(Lz.ch,s+o0+(o1-o0)*u,d);},B=[],F=[];for(let k=1;k<n;k++){B.push(mid(ds[ds.length-1],k/n));F.push(mid(ds[0],1-k/n));}   /* on a round corner the ends follow the radius (decision 341) */
+    const cv=vomOnArc(Lz,Lz.ais[i],ds[0]),n=cv?Math.ceil(Math.abs(o1-o0)/0.5):0,mid=(d,u)=>{const s=chainS(Lz.ch,Lz.ais[i],d);return chainPtX(Lz.ch,s+o0+(o1-o0)*u,d);},B=[],F=[];for(let k=1;k<n;k++){B.push(mid(ds[ds.length-1],k/n));F.push(mid(ds[0],1-k/n));}   /* on a round corner the ends follow the radius (decision 341) */
     return 'M'+[...L,...B,...R.reverse(),...F].map(p=>f(p[0])+' '+f(p[1])).join('L')+'Z';};   // a strip between two offsets from the aisle line
   let stp='',red='',vw='',vo='',cl='',hit='';
   const gone=goneAisles(AL);   // an aisle with open space on both sides is not drawn
@@ -2514,7 +2514,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.10';
+const VERSION='2026.11.29.11';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3756,6 +3756,9 @@ function vomSpan(Lz,a,d){const tw=vomWall()/1000;if(a&&a.vr&&a.vr.field&&Lz){con
 function vomMit(Lz,a){const c=d=>chainPtS(Lz.ch,chainS(Lz.ch,a,d),d),fr=d=>{const p=c(d),q=c(d+1),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,u=[(q[0]-p[0])/l,(q[1]-p[1])/l],t=chainPtS(Lz.ch,chainS(Lz.ch,a,d)+0.5,d),sg=Math.sign((t[0]-p[0])*-u[1]+(t[1]-p[1])*u[0])||1;return {p,u,n:[-u[1]*sg,u[0]*sg]};};
   return {pt:(o,d)=>{const F=fr(d);return [F.p[0]+F.n[0]*o,F.p[1]+F.n[1]*o];},
     row:(o,d)=>{if(Math.abs(o)<1e-6)return c(d);const F=fr(d),sc=chainS(Lz.ch,a,d),q=chainPtS(Lz.ch,sc+o,d),k=((q[0]-F.p[0])*F.n[0]+(q[1]-F.p[1])*F.n[1])/o;return chainPtS(Lz.ch,sc+o/(Math.abs(k)>0.2?k:1),d);}};}
+/* is the vom on a round corner (decision 343)? its header and floor then follow the radius; on a chamfer (straight segments, a miter between them)
+   they stay straight from wall to wall, like the tunnel header across a chamfer */
+const vomOnArc=(Lz,a,d)=>{const sc=chainS(Lz.ch,a,d),sp=a.vr&&a.vr.field?vomSpan(Lz,a,d):[-vomCut(a)/2,vomCut(a)/2];return [sp[0],0,sp[1]].some(o=>{const q=chainAt(Lz.ch,sc+o,d);return Lz.ch[q.i]&&Lz.ch[q.i].t==='ARC';});};
 const tunFill=(Lz,a)=>{if(!(a&&a.vr&&a.vr.field&&Lz))return false;const i=Lz.ais.indexOf(a),L=Lz.ais[i-1],R=Lz.ais[i+1];return !!(L&&R&&L.corner&&R.corner&&!L.cl&&!R.cl&&!L.ghost&&!R.ghost);};
 const vomClear=a=>(a&&a.vomC)||AIS().vomW,isTun=a=>!!(a&&((a.vr&&a.vr.field)||(a.vomC&&a.vomC>AIS().vomW))),vSide=a=>isTun(a)?0:VSIDE(),vomCut=a=>(vomClear(a)+2*vomWall()+2*vSide(a))/1000;   /* corner player tunnels: no side aisles outside the walls (decision 107) */
 const VT=ti=>{const o=P.vomT||(P.vomT={});return o[ti]||(o[ti]={});};
@@ -3820,9 +3823,9 @@ function vomSolids(){const out=[];if(!M||!M.AL)return out;const t=vomWall()/1000
     const prism=(o0,o1,poly)=>{const A=poly.map(([x,z])=>P3(o0,x,z)),B=poly.map(([x,z])=>P3(o1,x,z));prisms.push({A,B,poly,P3,o0:OF(o0,poly[0][0]),o1:OF(o1,poly[0][0])});earClip(poly).forEach(([p,q,r])=>{tri.push(A[p],A[q],A[r],B[r],B[q],B[p]);});
       for(let j=0;j<poly.length;j++){const j2=(j+1)%poly.length;tri.push(A[j],A[j2],B[j2],A[j],B[j2],B[j]);}};
     const zf=(a.vr.floor||0)/1000,xs=[...Array(k+1).keys()].map(j=>tr[s+j].x/1000),top=k,wall=[[xs[0],zf],...xs.map((x,j)=>[x,tr[s+j].z/1000+hd]),[xs[top],zf]];   // floor: field level (Tier 1) or the leg-wall base (upper tiers)
-    const tunl=!!a.vr.field,curvy=Lz.ch.some(g=>g.t!=='LINE'),oL=tunl?x=>vomSpan(Lz,a,x)[0]:-W/2-t,oR=tunl?x=>vomSpan(Lz,a,x)[1]:W/2+t,cL=tunl?x=>oL(x)+t:-W/2,cR=tunl?x=>oR(x)-t:W/2;
+    const tunl=!!a.vr.field,curvy=vomOnArc(Lz,a,tr[s+k].x/1000),oL=tunl?x=>vomSpan(Lz,a,x)[0]:-W/2-t,oR=tunl?x=>vomSpan(Lz,a,x)[1]:W/2+t,cL=tunl?x=>oL(x)+t:-W/2,cR=tunl?x=>oR(x)-t:W/2;
     prism(cL,oL,wall);prism(cR,oR,wall);
-    const zk=tr[s+k].z/1000,lat=(x,a0,a1,fn)=>{const w=Math.abs(OF(a1,x)-OF(a0,x)),n=(tunl||curvy)?Math.max(1,Math.ceil(w/0.5)):1;for(let m=0;m<n;m++)fn(y=>OF(a0,y)+(OF(a1,y)-OF(a0,y))*m/n,y=>OF(a0,y)+(OF(a1,y)-OF(a0,y))*(m+1)/n);};   /* tunnels: in pieces across, so the header and floor follow a round corner's radius */
+    const zk=tr[s+k].z/1000,lat=(x,a0,a1,fn)=>{const w=Math.abs(OF(a1,x)-OF(a0,x)),n=curvy?Math.max(1,Math.ceil(w/0.5)):1;for(let m=0;m<n;m++)fn(y=>OF(a0,y)+(OF(a1,y)-OF(a0,y))*m/n,y=>OF(a0,y)+(OF(a1,y)-OF(a0,y))*(m+1)/n);};   /* tunnels: in pieces across, so the header and floor follow a round corner's radius */
     lat(xs[top],oL,oR,(p0,p1)=>{const h0=p0(xs[top]),h1=p1(xs[top]);prism(h0,h1,[[xs[top],zk],[xs[top]+t,zk],[xs[top]+t,zk+hd],[xs[top],zk+hd]]);});   /* header wall sitting on the tread over the opening (decision 131; tunnels: on row ${k+1}, decision 339), its ends flush with the outer faces of the side walls (decision 80) */
     lat(xs[0],cL,cR,(p0,p1)=>prism(p0,p1,[[s?xs[0]:xs[0]-0.3,zf],[xs[top]+t,zf],[xs[top]+t,zf+0.03],[s?xs[0]:xs[0]-0.3,zf+0.03]]));
     const xb=xs[top]+t,pl=OF(oL,xb)+t/2,pr=OF(oR,xb)-t/2,portal=[P3(pl,xb,zf+0.03),P3(pr,xb,zf+0.03),P3(pr,xb,zk-sl),P3(pl,xb,zk-sl)];   /* into the walls: no paper-coloured sliver at the jambs */   // the back of the opening (the isometric view shades it dark)   // floor, level with the cross aisle (field level for the corner tunnels)
