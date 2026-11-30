@@ -2521,7 +2521,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.15';
+const VERSION='2026.11.29.16';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2952,7 +2952,7 @@ $('controls').addEventListener('click',e=>{
   else if(b.dataset.resize){const q=$('quickCalc');if(q)q.click();return;}
   else if(b.dataset.cfgpick){P.cfg=b.dataset.cfgpick;if(P.cfg!=='stands')delete P.standT;toast(`Configuration: ${b.title}. Press Size the bowl to size the remaining stands to the target.`);}
   else if(b.dataset.st){const [k,t]=b.dataset.st.split(':');if(!standSet(k,+t))return;}
-  else if(b.dataset.cornais){const [ti,v]=b.dataset.cornais.split(':').map(Number);if(cornCount(P,ti)===v)return;const A=P.cornAis||(P.cornAis=CORN_DEF.slice());A[ti]=v;
+  else if(b.dataset.cornais){const [ti,v]=b.dataset.cornais.split(':').map(Number);if(cornCount(P,ti)===v)return;const A=P.cornAis||(P.cornAis=CORN_DEF.slice());A[ti]=v;P.wcHand=false;P.wcSig=null;   /* decision 348: the default platforms are placed again (rectangular sections, not corners, not the top tier) */
     const N=P.secN||{};let n=0;Object.keys(N).forEach(k=>{if(k.startsWith(ti+'.C.')){delete N[k];n++;}});if(P.aisEd)delete P.aisEd[ti];   /* the corner sections change: hand-set corner sizes on that tier no longer fit */
     toast(`Tier ${ti+1}: ${v?v+' aisle'+(v>1?'s':''):'no aisle'} in each corner, ${v?v+1+' equal sections':'one corner section'}${n?'; hand-set corner sizes cleared':''}.`);}
   else if(b.dataset.meet){const [rt,m]=b.dataset.meet.split(':');meetAllC(m,rt);return;}
@@ -4801,7 +4801,7 @@ function histGo(dir){const S=HIST.st,R=HIST.redo;let j;if(dir<0){if(S.length<2)r
 function histUI(){const u=document.getElementById('pbUndo'),r=document.getElementById('pbRedo');if(u)u.disabled=HIST.st.length<2;if(r)r.disabled=!HIST.redo.length;}
 /* default wheelchair platforms follow the layout (decision 320): until a platform is set by hand (P.wcHand), the defaults are placed again whenever the bowl shape,
    the tier count, the configuration or the middle-section counts change, and on a bowl that has none */
-const wcSig=()=>[shapeSig(),P.tierCount,P.cfg||'',JSON.stringify(P.standT||''),JSON.stringify(AIS().nSLt),JSON.stringify(AIS().nEZt)].join('|');
+const wcSig=()=>[shapeSig(),P.tierCount,P.cfg||'',JSON.stringify(P.standT||''),JSON.stringify(AIS().nSLt),JSON.stringify(AIS().nEZt),JSON.stringify([0,1,2].map(t=>cornCount(P,t)))].join('|');
 function wcAuto(){if(P.wcHand||!zoned(P)||!M||!M.AL)return false;const sg=wcSig(),S=P.secs||{},none=!Object.keys(S).some(k=>S[k].wc&&!S[k].off);if(P.wcSig===sg&&(!none||P.wcNone===sg))return false;
   const before=JSON.stringify(Object.keys(S).filter(k=>S[k].wc).sort());placeDefaultPlatforms();const after=Object.keys(P.secs||{}).filter(k=>P.secs[k].wc).sort();P.wcNone=after.length?null:sg;return JSON.stringify(after)!==before;}
 function update(){shapeCheck();keepView(update0);if(wcAuto())keepView(update0);histPush();}
