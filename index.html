@@ -737,6 +737,7 @@ aside section.step.popped > .tier > details.note + .sl::before{content:'Rows and
 #vomStep details.vs-eg>summary{height:24px;line-height:24px;font-size:14px;cursor:pointer}
 #vomStep table.vs-t{width:100%;border-collapse:collapse;font-size:14px}#vomStep table.vs-t :is(td,th){height:24px;line-height:24px;padding:0 8px 0 0;text-align:left;border:0!important;box-shadow:inset 0 -1px 0 var(--line,#ddd)}
 #vomStep table.vs-t th{font-weight:600}#vomStep table.vs-t tr.tun td{color:var(--mute,#555)}
+.seg.midrow{display:flex!important;width:100%}.seg.midrow>button{flex:1 1 0}   /* middle-section number buttons share the width (decision 346) */
 </style>
 </head>
 <body>
@@ -1735,7 +1736,7 @@ const vomWall=()=>imperial()?6*25.4:150;   // vom side walls and header walls 6 
 /* equal rectangular middle sections per tier (decision 345): ais.nSLt / ais.nEZt hold the counts for Tiers 1-3 (5 and 3 default) */
 const midCount=(A,ti,k)=>{const a=isSide(k)?A.nSLt:A.nEZt,d=isSide(k)?(A.nSL||5):(A.nEZ||3);return Math.max(1,Math.round((a&&a[ti]!=null)?a[ti]:d));};
 let AST=0;   // the tier tab open in the Aisles step
-function AIS(Q){Q=Q||P;if(!Q.ais)Q.ais=aisDefaults(regionOf(Q.sport));const A=Q.ais;if(!Array.isArray(A.nSLt))A.nSLt=[0,1,2].map(()=>A.nSL||5);if(!Array.isArray(A.nEZt))A.nEZt=[0,1,2].map(()=>A.nEZ||3);if(A.gap==null)A.gap=regionOf(Q.sport)==='world'?100:4*25.4;if(A.chairD==null)A.chairD=15*25.4;if(A.smid==null)Object.assign(A,{smid:40,styp:40,smin:36,smax:44,chairD:15*25.4});if(A.styp==null)Object.assign(A,{smid:40,styp:40});if(A.ctolp==null)A.ctolp=50;if(A.chairBack==null)Object.assign(A,{chairD:14*25.4,chairBack:2*25.4,chairDown:24*25.4});if(A.nSL==null)Object.assign(A,{nSL:5,nEZ:3,smaxMid:38});if(!VOM_ON)A.vom=[0,0];if(!A.vom)A.vom=[1,1];if(!A.vomRow)A.vomRow=[11,11];return A;}
+function AIS(Q){Q=Q||P;if(!Q.ais)Q.ais=aisDefaults(regionOf(Q.sport));const A=Q.ais;if(!Array.isArray(A.nSLt))A.nSLt=[0,1,2].map(()=>A.nSL||5);if(!Array.isArray(A.nEZt))A.nEZt=[0,1,2].map(()=>A.nEZ||3);A.nSLt=A.nSLt.map(v=>Math.max(4,Math.min(7,Math.round(+v||5))));A.nEZt=A.nEZt.map(v=>Math.max(2,Math.min(5,Math.round(+v||3))));if(A.gap==null)A.gap=regionOf(Q.sport)==='world'?100:4*25.4;if(A.chairD==null)A.chairD=15*25.4;if(A.smid==null)Object.assign(A,{smid:40,styp:40,smin:36,smax:44,chairD:15*25.4});if(A.styp==null)Object.assign(A,{smid:40,styp:40});if(A.ctolp==null)A.ctolp=50;if(A.chairBack==null)Object.assign(A,{chairD:14*25.4,chairBack:2*25.4,chairDown:24*25.4});if(A.nSL==null)Object.assign(A,{nSL:5,nEZ:3,smaxMid:38});if(!VOM_ON)A.vom=[0,0];if(!A.vom)A.vom=[1,1];if(!A.vomRow)A.vomRow=[11,11];return A;}
 function segLen(g,d){return g.t==='LINE'?Math.hypot(g.q[0]-g.p[0],g.q[1]-g.p[1]):g.t==='CHAM'?Math.hypot(g.b[0]+g.nb[0]*d-g.a[0]-g.na[0]*d,g.b[1]+g.nb[1]*d-g.a[1]-g.na[1]*d):Math.max(0,g.r+d)*g.sw*Math.PI/180;}
 function segPt(g,f,d){if(g.t==='LINE')return [g.p[0]+(g.q[0]-g.p[0])*f+g.n[0]*d,g.p[1]+(g.q[1]-g.p[1])*f+g.n[1]*d];
   if(g.t==='CHAM'){const a=[g.a[0]+g.na[0]*d,g.a[1]+g.na[1]*d],b=[g.b[0]+g.nb[0]*d,g.b[1]+g.nb[1]*d];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}
@@ -2005,8 +2006,8 @@ function egress(){const AL=M.AL;if(!AL)return null;const imp=imperial(),fS=egFac
   out.secMax=Math.max(...out.tiers.map(t=>t.secMax));return out;}
 function midTabsHTML(imp){const A=AIS(),n=P.tierCount;if(AST>=n)AST=0;const t=AST;
   return '<div class="lab">Equal rectangular middle sections, by tier</div><div class="tabs" role="tablist">'+Array.from({length:n},(_,i)=>`<button role="tab" data-ast="${i}" class="${i===t?'on':''}" aria-selected="${i===t}">Tier ${i+1}</button>`).join('')+'</div>'
-    +slider('ais.nSLt.'+t,`Equal rectangular middle sections, ${imp?'West and East sidelines':'sidelines'} (1 section; 5 default)`,1,9,1,'sections')
-    +slider('ais.nEZt.'+t,`Equal rectangular middle sections, ${imp?'North and South end zones':'ends'} (1 section; 3 default)`,1,9,1,'sections');}
+    +[['SL','T',imp?'West and East sidelines':'Sidelines',[4,5,6,7],5],['EZ','R',imp?'North and South end zones':'Ends',[2,3,4,5],3]].map(([q,k,nm,opt,def])=>{const v=midCount(A,t,k);
+      return `<div class="lab">${nm}: ${v} equal sections</div><div class="seg midrow">${opt.map(o=>`<button data-midn="${q}:${t}:${o}" class="${o===v?'on':''}" aria-pressed="${o===v}" title="${o} equal sections${o===def?' (default)':''}">${o}</button>`).join('')}</div>`;}).join('');}   /* number buttons per tier (decision 346): sidelines 4, 5 (default), 6, 7; end zones 2, 3 (default), 4, 5 */
 function cornAisHTML(){return (P.zt[0].corners==='round'?'<div class="lab">Corner aisles, each corner (equally spaced)</div>'+Array.from({length:P.tierCount},(_,i)=>i).map(ti=>`<div class="cornrow"><span>Tier ${ti+1}</span><div class="seg">${CORN_OPT[ti].map(v=>`<button data-cornais="${ti}:${v}" class="${cornCount(P,ti)===v?'on':''}" aria-pressed="${cornCount(P,ti)===v}">${v}</button>`).join('')}</div></div>`).join('')
         +`<p class="hint">Aisles per corner, the same at all four corners; n aisles make n + 1 equal sections. Tier 1: 1 (default, on the centreline over the player tunnel) or 2 (the tunnel under the middle section). Tier 2: 2 (default), 3 or 4. Tier 3: 3 (default), 2, 4 or 5.</p>`:'');}   /* corner aisles per tier, round corners (decision 344: in step 4 Aisles) */
 function aisEditor(){const A=AIS(),imp=imperial(),lay=A.mode==='layout';
@@ -2519,7 +2520,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.13';
+const VERSION='2026.11.29.14';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2938,7 +2939,8 @@ $('controls').addEventListener('click',e=>{
   else if(b.dataset.vomt){const A=AIS(),i=+b.dataset.vomt;A.vom[i]=A.vom[i]?0:1;}
   else if(b.dataset.egb){AIS().basis=b.dataset.egb;}
   else if(b.dataset.et){EDIT={tier:+b.dataset.et,g:0};renderControls();return;}
-  else if(b.dataset.ast!=null){AST=+b.dataset.ast;renderControls();return;}   /* Aisles step tier tabs (decision 345) */
+  else if(b.dataset.ast!=null){AST=+b.dataset.ast;renderControls();return;}
+  else if(b.dataset.midn){const [q,ti,v]=b.dataset.midn.split(':'),A=AIS(),arr=q==='SL'?A.nSLt:A.nEZt;if(arr[+ti]===+v)return;arr[+ti]=+v;renderControls();update();return;}   /* Aisles step tier tabs (decision 345) */
   else if(b.dataset.eg){EDIT.g=+b.dataset.eg;renderControls();return;}
   else if(b.dataset.link){relink(EDIT.tier,b.dataset.link);}
   else if(b.dataset.corner){if(b.dataset.corner!=='round'&&(P.bulge.S>0||P.bulge.E>0))return;P.zt.forEach(t=>t.corners=b.dataset.corner);}   /* curved bowl: round only (decision 315) */
