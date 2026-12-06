@@ -637,7 +637,8 @@ aside section.step.popped:not(.deliver) .seg.shpseg.shpseg.shpseg.shpseg{display
 aside section.step.popped .shpcards{grid-template-columns:repeat(2,1fr)}
 aside .colrow label{white-space:nowrap}
 aside .shpcards .cfgcard span{font-size:10.5px!important;line-height:1.25;color:var(--muted,#666);text-align:center}
-html.popopen #toast{z-index:6100!important}   /* messages stay in front of the larger window */
+html.popopen #toast{z-index:6100!important}
+html.popopen :is(#finalDlg,#guideDlg,#prDlg,#setupDlg,#projPop){z-index:6050!important}   /* any dialog opened from the larger window shows in front of it (decision 349) */   /* messages stay in front of the larger window */
 aside .cfgcustom{display:none}aside section.step.popped .cfgcustom{display:block;font-size:14px;margin:4px 0 8px;color:var(--sw-ink,#111)}
 aside section.step.popped #cfgSel{display:none!important}   /* the cards replace the list in the larger window (decision 301); the panel keeps the list */
 /* ===== left panel on the 24 px grid (decision 303): its own grid, scrolling with it; text centred in the cells (24 px lines); boxes 25 px from line to line; separators on grid lines. The larger window keeps its own layout. ===== */
@@ -2521,7 +2522,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.11.29.16';
+const VERSION='2026.12.06.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2958,7 +2959,7 @@ $('controls').addEventListener('click',e=>{
   else if(b.dataset.meet){const [rt,m]=b.dataset.meet.split(':');meetAllC(m,rt);return;}
   else if(b.dataset.fitmove!=null){P.fitMove=b.dataset.fitmove==='1';persist();renderControls();return;}
   else if(b.id==='luckyCalc'){b.disabled=true;luckyCalc().catch(e=>{console.error(e);toast('Something went wrong; the bowl is as it was.');}).finally(()=>{b.disabled=false;});return;}
-  else if(b.id==='fit'){b.disabled=true;finalCandidates().then(c=>{if(c)showFinal(c);}).catch(e=>{console.error(e);toast('Something went wrong; your design is unchanged.');}).finally(()=>{b.disabled=false;});return;}
+  else if(b.id==='fit'){if(PANEL.pop>=0)popClose();b.disabled=true;finalCandidates().then(c=>{if(c)showFinal(c);}).catch(e=>{console.error(e);toast('Something went wrong; your design is unchanged.');}).finally(()=>{b.disabled=false;});return;}
   else if(b.id==='quickCalc'){toast('Sizing rows and tier positions…');b.disabled=true;setTimeout(()=>{const ok=fitCapacity(P),ft=v=>L(v*1000),ch=FITLINKS.filter(x=>x.dx>0.001||x.rise>REGION_DEF[regionOf(P.sport)].rise+0.001),bad=FITLINKS.filter(x=>!x.ok);
     const what=x=>{const z=P.zt[x.ti].z[x.k],off=x.dx-(z.tread0??z.tread)/1000;return `${x.dx<0.001?'second riser over the top riser below':Math.abs(off)<0.001?'first riser over the top riser below':`first riser ${ft(Math.abs(off))} ${off>0?'behind':'in front of'} the top riser below`}, ${ft(x.rise)} above the top tread below`;},byT={};ch.forEach(x=>(byT[x.ti]=byT[x.ti]||[]).push(x));
     const lines=Object.entries(byT).map(([ti,xs])=>{const same=xs.length===zoneKeys(P).length&&xs.every(x=>what(x)===what(xs[0]));return same?`Tier ${+ti+1}${zoned(P)?' (every side)':''}: ${what(xs[0])}`:xs.map(x=>`Tier ${+ti+1} ${zoneName(P,x.k,true)}: ${what(x)}`).join('; ');});
