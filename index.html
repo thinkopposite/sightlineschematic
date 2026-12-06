@@ -2525,7 +2525,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.06.02';
+const VERSION='2026.12.06.03';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3778,14 +3778,17 @@ const vomOnArc=(Lz,a,d)=>{const sc=chainS(Lz.ch,a,d),sp=a.vr&&a.vr.field?vomSpan
    field tunnels: side walls on the inside edges of the two aisles that bound it, a 6 in header wall on the tread above, no guard across it.
    Row numbers never change: the first row above a 5-row opening is still row 6. P.sv = {side:0|1|3, end:0|1|3, rows:null|n} */
 const SV_H=3048,SV_MIN=2032;
-const svOpt=()=>{const v=P.sv||{};return {side:[0,1,3].includes(v.side)?v.side:0,end:[0,1,3].includes(v.end)?v.end:0,rows:v.rows>0?Math.round(v.rows):null};};
+/* per side (decision 351): P.sv = {T:{n,rows},B:{..},R:{..},L:{..},linkS:true,linkE:true}; n = sections cut (0 off), the same parity as the
+   side's middle sections so the opening stays centred; rows = rows cut (null = auto). Sidelines linked and end zones linked by default */
+function svOpt(){const v=P.sv=P.sv||{};if(v.side!=null||v.end!=null){['T','B'].forEach(k=>v[k]={n:v.side||0,rows:v.rows||null});['R','L'].forEach(k=>v[k]={n:v.end||0,rows:v.rows||null});delete v.side;delete v.end;delete v.rows;}
+  GEO.forEach(k=>{const e=v[k]=v[k]||{n:0,rows:null};e.n=Math.max(0,Math.round(+e.n||0));e.rows=e.rows>0?Math.round(e.rows):null;});if(v.linkS==null)v.linkS=true;if(v.linkE==null)v.linkE=true;return v;}
+const svFix=(n,c)=>{if(!n)return 0;c=Math.max(1,c);let w=Math.min(n,c);if(w%2!==c%2)w=w+1<=c?w+1:w-1;return Math.max(c%2?1:2,w);};   /* sections cut: same parity as the side's count, at most all of them */
 function svRowsAuto(tr){const sl=slabT();for(let k=1;k<tr.length-2;k++)if(tr[k].z>=SV_H-0.5&&tr[k].z-sl>=SV_MIN-0.5)return k;return Math.max(1,tr.length-3);}
 function svPlace(AL){if(!AL||!AL[0])return;const T=AL[0],o=svOpt();GEO.forEach(k=>{if(T[k])T[k].svs=[];});
-  (T.__mid||[]).forEach(g=>{const Lz=T[g.k];if(!Lz)return;const span=isSide(g.k)?o.side:o.end;if(!span)return;const n=g.keys.length;if(!n)return;
-    let w=n%2?Math.min(span,n):Math.min(span+1,n);if(w%2!==n%2)w=Math.max(1,w-1);const a0=(n-w)/2,ks=g.keys.slice(a0,a0+w);
+  (T.__mid||[]).forEach(g=>{const Lz=T[g.k];if(!Lz)return;const e=o[g.k]||{},n=g.keys.length;if(!e.n||!n)return;const w=svFix(e.n,n),a0=(n-w)/2,ks=g.keys.slice(a0,a0+w);
     const Lid=+ks[0].split('_')[0],Rid=+ks[ks.length-1].split('_')[1],L=Lz.ais.find(a=>a.id===Lid),R=Lz.ais.find(a=>a.id===Rid);if(!L||!R)return;
     const SS=P.secs||{},sm=secNoMap(0);if(ks.some(kk=>{const e=SS[sm[kk]];return e&&e.off;}))return;
-    const tr=Lz.tr,cr=tr.findIndex(r=>r.cross),kmax=Math.max(1,(cr>0?cr:tr.length-2)-1),k=Math.max(1,Math.min(kmax,o.rows||svRowsAuto(tr)));
+    const tr=Lz.tr,cr=tr.findIndex(r=>r.cross),kmax=Math.max(1,(cr>0?cr:tr.length-2)-1),k=Math.max(1,Math.min(kmax,e.rows||svRowsAuto(tr)));
     const d=tr[0].x/1000,mid=(chainS(Lz.ch,L,d)+chainS(Lz.ch,R,d))/2,q=chainAt(Lz.ch,mid,d);
     const nm={T:'W',B:'E',R:'N',L:'S'}[g.k]||zoneName(P,g.k,true);
     Lz.svs.push({sv:true,L,R,i:q.i,f:q.f,id:'SV'+g.k,vomKey:'SV.'+g.k,svName:'SV-'+zoneName(P,g.k,true).replace(/EZ$/,''),secs:ks.length,vomC:VTUN(),vr:{rows:[...Array(k).keys()],s:0,k,field:true,floor:0,head:0}});});}
@@ -3912,13 +3915,20 @@ function vomStepBody(){if(!M||!M.AL)return '';const on=P.vomOn||{},g=vomHidden(M
   {const tw=tunnelFit();if(tw.length)h+=`<p class="bad">${tw.join(' ')}</p>`;}
   if(VOMCLASH.length)h+=`<p class="bad">Not placed (too close to the next vom; the two would overlap with their walls and side aisles): ${VOMCLASH.map(x=>`${vomCName(x.c)} (beside ${vomCName(x.with)})`).join(', ')}.</p>`;
   return h;}
-function svBlockHTML(){const o=svOpt(),imp=imperial(),ft=v=>imp?ftIn(v):L(v);const T=M&&M.AL&&M.AL[0];const one=T&&GEO.map(k=>T[k]&&T[k].svs&&T[k].svs[0]&&[T[k],T[k].svs[0]]).find(Boolean);
-  const seg=(key,lab)=>`<div class="lab">${lab}</div><div class="seg midrow">${[[0,'Off'],[1,'Middle section'],[3,'Middle 3 sections']].map(([v,t])=>`<button data-sv="${key}:${v}" class="${o[key]===v?'on':''}" aria-pressed="${o[key]===v}">${t}</button>`).join('')}</div>`;
-  let info='';if(one){const [Lz,v]=one,k=v.vr.k,z=Lz.tr[k].z,cl=z-slabT();info=`<table class="fixed"><tr><td>Rows cut</td><td>Rows 1–${k}${o.rows?'':' (auto)'}</td></tr><tr><td>Row ${k+1} tread above the field</td><td>${ft(z)}</td></tr><tr><td>Clear height under the precast</td><td class="${cl<SV_MIN-0.5?'bad':''}">${ft(cl)}${cl<SV_MIN-0.5?' (under 6\'-8")':''}</td></tr><tr><td>First row above</td><td>Row ${k+1} (row numbers unchanged)</td></tr></table>`;}
-  const kk=one?one[1].vr.k:1;
-  return `<div class="lab">Supervoms, Tier 1</div>`+seg('side',imp?'West and East sidelines':'Sidelines')+seg('end',imp?'North and South end zones':'Ends')
-    +((o.side||o.end)?`<div class="sl"><div class="sl-top"><label for="svrows">Rows cut (auto: tread above at ${imp?'10\'-0"':'3,048 mm'} or more)</label><span class="sl-val"><span class="numbox"><input id="svrows" data-svrows="1" type="number" min="1" max="12" step="1" value="${kk}"><span class="u" aria-hidden="true">rows</span></span></span></div></div><div class="seg"><button data-svauto="1" class="${o.rows?'':'on'}">Auto</button></div>${info}`:'')
-    +`<p class="hint">A supervom opens the front rows of Tier 1 from field level, centred on each stand, across the middle section or the middle three (two or four when the stand has an even number of middle sections). The rows cut are the fewest that put the tread above at ${imp?'10\'-0"':'3,048 mm'} or more above the field, with at least ${imp?'6\'-8" (80", IBC 1003.2)':'2,032 mm'} clear under its precast; set the rows by hand to change the height. Side walls stand on the inside edges of the two aisles that bound it, a 6" header wall sits on the tread above, and no guard runs across it. Row numbers do not change: with 5 rows cut, the first row above is still row 6. Not counted as an egress route.</p>`;}
+function svSet(o,k,key,v){o[k][key]=v;const lk=(k==='T'||k==='B')?'linkS':'linkE',m={T:'B',B:'T',R:'L',L:'R'}[k];if(o[lk])o[m][key]=v;}   /* a linked pair changes together */
+function svBlockHTML(){const o=svOpt(),imp=imperial(),ft=v=>imp?ftIn(v):L(v),A=AIS(),T=M&&M.AL&&M.AL[0];
+  const side=(k)=>{const Lz=T&&T[k],v=Lz&&Lz.svs&&Lz.svs[0],c=midCount(A,0,k),e=o[k],opts=[0,...Array.from({length:c},(_,i)=>i+1).filter(x=>x%2===c%2)];
+    let h=`<div class="seg midrow">${opts.map(x=>`<button data-sv="${k}:${x}" class="${svFix(e.n,c)===x?'on':''}" aria-pressed="${svFix(e.n,c)===x}">${x?x+(x>1?' sections':' section'):'Off'}</button>`).join('')}</div>`;
+    if(e.n&&v){const kk=v.vr.k,z=Lz.tr[kk].z,cl=z-slabT();
+      h+=`<div class="sl"><div class="sl-top"><label for="svr${k}">Rows cut${e.rows?'':' (auto)'}</label><span class="sl-val"><span class="numbox"><input id="svr${k}" data-svrows="${k}" type="number" min="1" max="12" step="1" value="${kk}"><span class="u" aria-hidden="true">rows</span></span></span></div></div>`
+        +`<div class="seg"><button data-svauto="${k}" class="${e.rows?'':'on'}">Auto (10'-0" to the tread above)</button></div>`
+        +`<table class="fixed"><tr><td>Rows cut</td><td>1–${kk}; first row above: row ${kk+1}</td></tr><tr><td>Row ${kk+1} tread above the field</td><td>${ft(z)}</td></tr><tr><td>Clear height under the precast</td><td class="${cl<SV_MIN-0.5?'bad':''}">${ft(cl)}${cl<SV_MIN-0.5?' (under 6\'-8")':''}</td></tr></table>`;}
+    return h;};
+  const nm=k=>zoneName(P,k);
+  const pair=(a,b,lk,lab)=>{const c=midCount(A,0,a);let h=`<div class="lab">${lab} · ${c} middle sections</div><div class="seg"><button data-svlink="${lk}:1" class="${o[lk]?'on':''}">Same both sides</button><button data-svlink="${lk}:0" class="${o[lk]?'':'on'}">Each side</button></div>`;
+    if(o[lk])h+=side(a);else h+=`<div class="lab">${nm(a)}</div>`+side(a)+`<div class="lab">${nm(b)}</div>`+side(b);return h;};
+  return `<div class="lab">Supervoms, Tier 1</div>`+pair(zoneName(P,'T',true)==='W'?'T':'B',zoneName(P,'T',true)==='W'?'B':'T','linkS',imp?'West and East sidelines':'Sidelines')+pair('R','L','linkE',imp?'North and South end zones':'Ends')
+    +`<p class="hint">A supervom opens the front rows of Tier 1 from field level, centred on its side. The sections it spans keep it centred, so they have the same parity as the side's middle sections (4 sections: 2 or 4; 5 sections: 1, 3 or 5). The rows cut are the fewest that put the tread above at ${imp?'10\'-0"':'3,048 mm'} or more above the field, with at least ${imp?'6\'-8" (80", IBC 1003.2)':'2,032 mm'} clear under its precast, or the number you set for that side. "Same both sides" keeps West and East (and NEZ and SEZ) alike; "Each side" sets them apart. Side walls stand on the inside edges of the two aisles that bound it, a 6" header wall sits on the tread above, and no guard runs across it. Row numbers do not change: with 5 rows cut, the first row above is still row 6. Not counted as an egress route.</p>`;}
 function vomStepHTML(){if(P.vomTun==null||AIS().vomW==null)vomWidthsFix();const imp=imperial(),[a,b,st]=VOMW_R(),[c,d,t]=VTUN_R(),world=regionOf(P.sport)==='world';
   const refs=world?[['Basis','Green Guide (6th edition): egress flow rates, level route'],['Vom headroom','2,000 mm minimum clear']]
     :[['Sports','NFL, College Football and MLS (open-air)'],['Width per occupant','IBC 1030.6.1; smoke-protected Table 1030.6.2; open-air 1030.6.3 (level route 0.06")'],['Travel distance','IBC 1030.7: open-air 400 ft to the exterior (no limit in Type I or II); smoke-protected 200 ft to a vom or concourse'],['Headroom','IBC 1003.2: 7\'-6" minimum (vom header clear above the cross aisle)'],['Cross aisle','IBC 1030.9.2 and 1030.9.5: each aisle ends at a cross aisle, vom or concourse']];
@@ -4775,11 +4785,11 @@ function setTierColor(i,v){v=String(v).trim();if(!v.startsWith('#'))v='#'+v;
   if(!Array.isArray(P.tierColors))P.tierColors=TIER_COL.slice();P.tierColors[i]=v.toUpperCase();renderControls();update();}
 $('controls').addEventListener('change',e=>{const t=e.target;if(t.dataset.tcol!=null)setTierColor(+t.dataset.tcol,t.value);else if(t.dataset.tcolpick!=null)setTierColor(+t.dataset.tcolpick,t.value);});
 $('controls').addEventListener('change',e=>{const t=e.target;   /* step 4 Vomitories / Tunnels (decision 338) */
-  if(t.dataset.svrows){(P.sv=P.sv||{}).rows=Math.max(1,Math.round(+t.value||1));update();renderControls();return;}   /* supervom rows cut (decision 350) */
+  if(t.dataset.svrows){const o=svOpt(),k=t.dataset.svrows,v=Math.max(1,Math.round(+t.value||1));svSet(o,k,'rows',v);update();renderControls();return;}   /* supervom rows cut (decision 350) */
   if(t.dataset.vom){const on=P.vomOn||(P.vomOn={});if(t.checked)on[t.dataset.vom]=true;else delete on[t.dataset.vom];update();return;}
   if(t.dataset.vomk!=null){P.vomK=Math.max(1,Math.round(+t.value||5));update();return;}
   if(t.dataset.vomc!=null){VT(+t.dataset.vomc).c=Math.max(0,Math.round(+t.value||1)-1);update();return;}});
-$('controls').addEventListener('click',e=>{const sb=e.target.closest('[data-sv],[data-svauto]');if(sb){const v=P.sv=P.sv||{};if(sb.dataset.svauto)v.rows=null;else{const [k,n]=sb.dataset.sv.split(':');if(v[k]===+n)return;v[k]=+n;}update();renderControls();return;}});
+$('controls').addEventListener('click',e=>{const sb=e.target.closest('[data-sv],[data-svauto],[data-svlink]');if(sb){const o=svOpt();if(sb.dataset.svauto)svSet(o,sb.dataset.svauto,'rows',null);else if(sb.dataset.svlink){const [lk,v]=sb.dataset.svlink.split(':');o[lk]=v==='1';if(o[lk]){const [a,b]=lk==='linkS'?(zoneName(P,'T',true)==='W'?['T','B']:['B','T']):['R','L'];o[b]=Object.assign({},o[a]);}}else{const [k,n]=sb.dataset.sv.split(':');svSet(o,k,'n',+n);}update();renderControls();return;}});
 $('controls').addEventListener('click',e=>{const b=e.target.closest('[data-vomall],[data-vomnone]');if(!b)return;const all=b.dataset.vomall!=null,ti=+(all?b.dataset.vomall:b.dataset.vomnone),on=P.vomOn||(P.vomOn={});
   vomCands(M.AL,ti).forEach(c=>{if(all)on[c.key]=true;else delete on[c.key];});update();});
 $('controls').addEventListener('click',e=>{if(e.target.id==='tcolReset'){P.tierColors=TIER_COL.slice();renderControls();update();}});
@@ -6085,7 +6095,7 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>`${P.zt[0].corners==='round'?'Round':'Chamfered'} corners · ${(P.bulge.S>0||P.bulge.E>0)?'curved':'straight'} stands · ${P.cfg==='stands'?STAND_KEYS.map(k=>k+standH()[k]).join(' '):(CFG_LIST(P.sport).find(c=>c[0]===(P.cfg||'closed'))||[0,'Custom'])[1]}`,
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
     ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
-    ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),sv=(o.side||o.end)?` · supervoms ${[o.side?'W/E '+o.side:'',o.end?'N/S '+o.end:''].filter(Boolean).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
+    ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>`Locked · maximum rows ${P.rowMax.slice(0,n).join(' / ')}`,
