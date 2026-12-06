@@ -2525,7 +2525,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.06.03';
+const VERSION='2026.12.06.04';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3100,22 +3100,24 @@ function secVom(zone,ti){const Lz=M.AL&&M.AL[ti]&&M.AL[ti][zone];if(!Lz)return n
   const f0=ti>0?((secVom(zone,0)||{}).f??0.5):0.5;   /* upper tiers: the vom on the same line as Tier 1's, so section 2 is one parallel cut */
   const best=vs.reduce((b,o)=>{const sc=(o.a.i===gi?0:1)+Math.abs((o.a.f==null?2:o.a.f)-f0)+(o.a.f!=null&&o.a.f>0.5?1e-6:0);return !b||sc<b.sc?{o,sc}:b;},null).o.a;
   return {f:best.f,s:best.vr.s||0,k:best.vr.rows.length,floor:best.vr.floor||0,label:vomName(best,ti)};}
+/* section 1 (through the seating, at the middle of the stand) passes through a supervom centred on the stand (decision 352) */
+function secSV(zone,ti){if(ti!==0||!M||!M.AL||!M.AL[0])return null;const Lz=M.AL[0][zone],v=Lz&&Lz.svs&&Lz.svs[0];if(!v)return null;return {s:0,k:v.vr.k,floor:0,label:v.svName,sv:true};}
 function secPlat(tr){const n=tr.length;if(n<4)return null;const E=P.eye,IN=25.4,p1=tr[n-3],p2=tr[n-2],top=tr[n-1],edge=p1.x+WC_SETBACK,zP=top.z;
   return {p1,p2,top,edge,zP,railC:edge+RAIL_SET,eye:{x:edge+E.wcOff,z:zP+E.wcH},rows:[p1,p2,top]};}
 // a clip path that keeps everything but the vom openings (decision 211)
 let VCID=0;
 function vomClip(ops,X,Y,W,H){if(!ops||!ops.length)return {defs:'',attr:''};const id='vc'+(++VCID),d=`M-10 -10H${(W+10).toFixed(0)}V${(H+10).toFixed(0)}H-10Z`+ops.map(op=>{let q=op.map(([x,z])=>[+X(x),+Y(z)]);const a=q.reduce((t,p,i)=>{const n=q[(i+1)%q.length];return t+p[0]*n[1]-n[0]*p[1];},0);if(a>0)q=q.reverse();return 'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';}).join('');   /* the hole wound against the outer rectangle, so it holds under the nonzero rule too (svg2pdf) */
   return {defs:`<defs><clipPath id="${id}"><path clip-rule="evenodd" fill-rule="evenodd" d="${d}"/></clipPath></defs>`,attr:` clip-path="url(#${id})"`};}
-function secExtras(rows,ti,X,Y,o,xe){const IN=25.4,tr=rows.filter(r=>r.tier===ti),skip=new Set(),ops=[];let s='',top='';if(!o.cut)return {s,top,skip,ops};
-  const pg=wcTier(ti)?secPlat(tr):null;   // platforms at the concourses only (decision 140)
-  if(o.cut==='vom'){const v=secVom(o.zone,ti);if(v&&tr.length>v.s+v.k){const sl=slabT(),hd=VHEAD(),t=vomWall(),xs0=tr[v.s].x,xt=tr[v.s+v.k].x,zk=tr[v.s+v.k].z,zf=v.floor;
-    for(let j=0;j<v.k;j++)skip.add(tr[v.s+j]);
+function secExtras(rows,ti,X,Y,o,xe){const IN=25.4,tr=rows.filter(r=>r.tier===ti),skip=new Set(),ops=[],oskip=new Set();let s='',top='';if(!o.cut)return {s,top,skip,ops,oskip};
+  const pg=wcTier(ti)&&o.cut!=='sv'?secPlat(tr):null;   /* 'sv': the plain views, supervom only (decision 352) */   // platforms at the concourses only (decision 140)
+  {const v=o.cut==='vom'?secVom(o.zone,ti):(o.cut==='seat'||o.cut==='sv')?secSV(o.zone,ti):null;if(v&&tr.length>v.s+v.k){const sl=slabT(),hd=VHEAD(),t=vomWall(),xs0=tr[v.s].x,xt=tr[v.s+v.k].x,zk=tr[v.s+v.k].z,zf=v.floor;
+    for(let j=0;j<v.k;j++){skip.add(tr[v.s+j]);oskip.add(tr[v.s+j]);}
     const wall=[[xs0,zf],...Array.from({length:v.k+1},(_,j)=>[tr[v.s+j].x,tr[v.s+j].z+hd]),[xt,zf]];
     const op=[[xs0,zf]];for(let j=0;j<v.k;j++){const r=tr[v.s+j],n=tr[v.s+j+1];op.push([r.x,r.z],[n.x,r.z]);}op.push([xt,zf]);
     ops.push(op);s+=``   /* the opening: cut out of the tier by a clip path, so the grid shows through (decision 211) */
-      +`<polygon points="${wall.map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="#E4E4E4" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.5" vector-effect="non-scaling-stroke"><title>Vomitory side wall beyond</title></polygon>`
-      +`<polygon points="${[[xs0,zf-sl],[xt+t,zf-sl],[xt+t,zf],[xs0,zf]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>Vomitory floor</title></polygon>`
-      +`<polygon points="${[[xt,zk],[xt+t,zk],[xt+t,zk+hd],[xt,zk+hd]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>Vomitory header</title></polygon>`;
+      +`<polygon points="${wall.map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="#E4E4E4" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.5" vector-effect="non-scaling-stroke"><title>${v.sv?'Supervom':'Vomitory'} side wall beyond</title></polygon>`
+      +`<polygon points="${[[xs0,zf-sl],[xt+t,zf-sl],[xt+t,zf],[xs0,zf]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>${v.sv?'Supervom':'Vomitory'} floor</title></polygon>`
+      +`<polygon points="${[[xt,zk],[xt+t,zk],[xt+t,zk+hd],[xt,zk+hd]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>${v.sv?'Supervom':'Vomitory'} header</title></polygon>`;
     {const vf=o.tru?(ti?6:8)*o.tru:PT(ti?6:8,Math.max(120,(xt-xs0)/9));top+=`<text x="${X((xs0+xt)/2)}" y="${(+Y(zf-sl)+vf*1.3).toFixed(1)}" font-size="${vf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="400">${v.label}</text>`;}   /* plain text under the vom floor slab, clear of the bowl (decision 214) */}}
   if(pg){pg.rows.forEach(r=>skip.add(r));const {p1,p2,top:tp,edge,zP,railC,eye}=pg,hr=4.5*IN,cy=eye.z+4.45*IN-hr,col=eye.z*0>0?'':'--sl-ok';
     s+=`<polygon points="${[[edge,p1.z],[edge,zP],[tp.x,zP],[tp.x,p2.z],[p2.x,p2.z],[p2.x,p1.z]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
@@ -3126,7 +3128,7 @@ function secExtras(rows,ti,X,Y,o,xe){const IN=25.4,tr=rows.filter(r=>r.tier===ti
       +`<circle cx="${X(eye.x)}" cy="${Y(cy)}" r="${hr}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>`
       +`<line x1="${X(eye.x-3.5*IN)}" y1="${Y(eye.z+2.25*IN)}" x2="${X(eye.x+3.5*IN)}" y2="${Y(eye.z+2.25*IN)}" stroke="#FF0000" stroke-width="0.8" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(eye.x)}" cy="${Y(eye.z)}" r="${IN*0.9}" fill="var(--eye-sit)"><title>Wheelchair eye</title></circle>`;}
-  return {s,top,skip,ops};}
+  return {s,top,skip,ops,oskip};}
 const goalTopZ=zone=>{if(!zone||isSide(zone))return 0;const sp=P.sport,F=304.8;if(sp==='nfl')return 45*F;if(sp==='ncaafb')return 40*F;const S=SPORTS[sp]||{};if(S.law)return SOC.bar*1000;if(S.posts)return S.posts.top*1000;return 0;};
 // goal post in an end-stand section (x from the point of focus, the end line; field to the left)
 function secGoal(zone,X,Y,fs){if(isSide(zone))return '';const F=0.3048*1000,sp=P.sport,ln=(a,b,col,w)=>`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="${col}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`;let s='',top=0,xl=0;
@@ -3139,7 +3141,7 @@ function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
   const X1=maxX+2500,X0=Math.min(-8000,rows[0].x-10000,-0.16*(X1+8000)),W=X1-X0,fs=o.fs||W/80,dot=o.fs?fs*.16:W/450;
-  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
+  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut&&o.cut!=='sv'?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
   const X=x=>(x-X0).toFixed(0),Y=z=>(Z1-z).toFixed(0),K=SecDim(X,Y,fs*.9,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:PT(8,T9(o,null))});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" data-fs="${fs.toFixed(2)}" role="img" aria-label="Bowl section with sightlines">`;
   const GS=imperial()?20*304.8:5000,gl=g=>imperial()?`${Math.round(g/304.8)}'`:fmode()==='m-dec'||fmode()==='mm-m'&&g>=10000?`${Math.round(g/1000)} m`:fmode()==='cm'?`${EN(g/10)} cm`:`${EN(g)} mm`;
@@ -3151,17 +3153,17 @@ function drawSection0(rows,o={}){
   s+=`<text x="${+X(0)/2}" y="${(+Y(0)+band/2+bf*.36).toFixed(0)}" font-size="${bf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="600">${surf()}</text>`;
   if(fx>fs*3.2)s+=`<text x="${+X(0)+fx/2}" y="${(+Y(0)+band/2+bf*.36).toFixed(0)}" font-size="${bf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="600">Buffer zone ${L(fx)}</text>`;
   const tiers=[...new Set(rows.map(r=>r.tier))];
-  const EX={},SK=new Set();let EXtop='';tiers.forEach(ti=>{EX[ti]=secExtras(rows,ti,X,Y,o,0);});
+  const EX={},SK=new Set(),OSK=new Set();let EXtop='';tiers.forEach(ti=>{EX[ti]=secExtras(rows,ti,X,Y,o,0);});
   tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`;});
-  tiers.forEach(ti=>{const e=EX[ti];s+=e.s;EXtop+=e.top;e.skip.forEach(r=>SK.add(r));});if(o.cut)s+=secGoal(o.zone,X,Y,fs);
+  tiers.forEach(ti=>{const e=EX[ti];s+=e.s;EXtop+=e.top;e.skip.forEach(r=>SK.add(r));(e.oskip||[]).forEach(r=>OSK.add(r));});if(o.cut&&o.cut!=='sv')s+=secGoal(o.zone,X,Y,fs);
   tiers.forEach(ti=>{if(!ti)return;const tr=rows.filter(r=>r.tier===ti),f=tr[0],lo=rows.filter(r=>r.tier===ti-1),lb=lo[lo.length-1],cz=lb.z;
     const cx0=lb.x+lb.T,cx1=Math.max(cx0+4000,f.x);                                   // concourse floor behind the tier below
     s+=`<line x1="${X(cx0)}" y1="${Y(cz)}" x2="${X(cx1)}" y2="${Y(cz)}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${X(cx0+fs*.3)}" y="${+Y(cz)-fs*.35}" font-size="${PT(6,TP(o,10,fs*.62))}" fill="var(--muted)">${ti===1?'Main':'Upper'} concourse</text>`;
 });
-  tiers.forEach(ti=>{const f=rows.find(r=>r.tier===ti);                              // 26 in sightline guard rail at row 1 of every tier
+  tiers.forEach(ti=>{const f=rows.find(r=>r.tier===ti);if(!f||OSK.has(f))return;   // 26 in sightline guard rail at row 1 of every tier; none across a supervom (decision 352)
     s+=(imperial()?aegSvg(f,X,Y):'')+`<rect x="${X(f.x+RAIL_SET-25.4)}" y="${Y(f.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"><title>Guard rail ${L(P.railH)}, 2 in</title></rect>`
       ;K.note(f.x-fs*.25,f.z+P.railH+fs*.2,`${inchText(P.railH)} guard rail`,{size:PT(6,TP(o,8,fs*.45)),anchor:'end',fill:'var(--muted)',wt:400});if(imperial())K.note(f.x-fs*.25,f.z+AEG_H+fs*.2,'42" aisle-end guard (at aisles)',{size:PT(6,TP(o,8,fs*.45)),anchor:'end',fill:'var(--muted)',wt:400});});
-  rows.forEach(r=>{const tf=PT(6,T9(o,Math.min(fs*.28,r.T*.3)));                               // row numbers: above their tread, clear of the riser behind
+  rows.forEach(r=>{if(OSK.has(r))return;const tf=PT(6,T9(o,Math.min(fs*.28,r.T*.3)));   // row numbers (none on rows cut by an opening; the others keep theirs): above their tread, clear of the riser behind
     s+=`<text x="${X(r.x+r.T*.35)}" y="${(+Y(r.z)-tf*.3).toFixed(0)}" font-size="${tf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="400">${r.row}</text>`;});
   s+=EXtop;rows.forEach(r=>{if(SK.has(r))return;K.avoid(r.ex,r.ez,0,0);s+=`<line x1="${X(r.ex)}" y1="${Y(r.ez)}" x2="${X(0)}" y2="${Y(0)}" stroke="${status(r)==='pass'||status(r)==='front'?'var(--sl-ok)':'var(--sl-low)'}" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`;});   // sightlines by C-value only: blue meets the minimum, red is below it
   const stand=P.eyeMode==='stand';                                  // one mode at a time: its eye dots and its sightlines only
@@ -3217,7 +3219,7 @@ function drawDetail0(all,o={}){
   const ey=rs.map(r=>{const e=detEye(r,m);return {x:e.ex,z:e.ez};}),Cs=rs.map((r,i)=>rowC(rs,i,m));
   const cMin=Math.min(...Cs.filter(c=>c!=null));
   const NF=!!o.noFocus,X1=last.x+last.T+4400,X0=NF?rs[0].x-Math.max(2500,(o.fs||300)*15):-Math.max(4500,0.1*X1),W=X1-X0,fs=o.fs||W/110,labels=!o.sparse;   // sparse: rows too tight on paper for per-row text
-  const Z1=Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&!NF?goalTopZ(o.zone)+fs*1.6:0),Z0=NF?rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6:-(band+fs*3.2),H=Z1-Z0;   // no focus: frame the tier only
+  const Z1=Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&o.cut!=='sv'&&!NF?goalTopZ(o.zone)+fs*1.6:0),Z0=NF?rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6:-(band+fs*3.2),H=Z1-Z0;   // no focus: frame the tier only
   const X=x=>(x-X0).toFixed(1),Y=z=>(Z1-z).toFixed(1),c='var(--dim)',tk=fs*.3,f1=v=>(+v).toFixed(1),K=SecDim(X,Y,fs,[W,H],{noLab:1,center:1,grid:NF?[r0.x,r0.z]:[0,0],avoid:1,vs:T9(o,null)});
   const tickH=(x,z)=>`<line x1="${f1(+X(x)-tk)}" y1="${Y(z)}" x2="${f1(+X(x)+tk)}" y2="${Y(z)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
   const tickV=(x,z)=>`<line x1="${X(x)}" y1="${f1(+Y(z)-tk)}" x2="${X(x)}" y2="${f1(+Y(z)+tk)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
@@ -3232,7 +3234,7 @@ function drawDetail0(all,o={}){
     +`<line x1="${X(0)}" y1="${f1(+Y(0)+band)}" x2="${X(0)}" y2="${f1(+Y(0)-fs*1.6)}" stroke="${FOCAL}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${X(0)}" cy="${Y(0)}" r="${f1(fs*.22)}" fill="var(--ink)"/>`;}
   const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}><polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>';
   s+=(imperial()?aegSvg(r0,X,Y):'')+`<rect x="${X(r0.x+RAIL_SET-25.4)}" y="${Y(r0.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"/>`;   // 26 in guard rail, 2 in thick, centreline 3 in behind the riser
-  s+=EXd.s+EXd.top;if(o.cut&&!NF)s+=secGoal(o.zone,X,Y,fs);
+  s+=EXd.s+EXd.top;if(o.cut&&o.cut!=='sv'&&!NF)s+=secGoal(o.zone,X,Y,fs);
   // sightlines to the point of focus
   rs.forEach((r,i)=>{if(SKd.has(r))return;const e=ey[i],C=Cs[i],ok=C==null||C>=r.target-0.05;
     const xe=NF?X0:0;K.avoid(e.x,e.z,xe,e.z*xe/e.x);s+=`<line x1="${X(e.x)}" y1="${Y(e.z)}" x2="${X(xe)}" y2="${Y(e.z*xe/e.x)}" stroke="var(${ok?'--sl-ok':'--sl-low'})" stroke-width="0.5" opacity=".8" vector-effect="non-scaling-stroke"/>`;});
@@ -3259,8 +3261,9 @@ function drawDetail0(all,o={}){
   const zo=x=>NF?r0.z-slabT():-band;
   for(let i=1;i<pts.length;i++){const typ=i===pts.length-1&&i>=2,lab=!NF&&i===1?'Focus to riser':typ?'Tread (TYP.)':'First tread';
     K.dim([pts[i-1],yc],[pts[i],yc],{lab,val:L(pts[i]-pts[i-1]),ea:[pts[i-1],zo(pts[i-1])],eb:[pts[i],zo(pts[i])],side:-1,ctl:!NF&&i===1?'D:0':typ?'T:'+ti:'T0:'+ti});}
-  if(o.cut==='vom'){const v=secVom(o.zone,ti);if(v&&rs.length>v.s+v.k){const rk=rs[v.s+v.k],z0=NF?r0.z:0,xv=rk.x+rk.T*0.5,xs=rs[v.s].x;   // the vomitory: floor above the base, clear height to the tread over it (decision 195)
-     K.dim([xv,z0],[xv,v.floor],{lab:'Vomitory floor',val:L(v.floor-z0),ea:[xs,z0],eb:[xs,v.floor],fix:1}).dim([xv,v.floor],[xv,rk.z],{lab:'Vomitory to the tread above',val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1});}}
+  {const v=o.cut==='vom'?secVom(o.zone,ti):(o.cut==='seat'||o.cut==='sv')?secSV(o.zone,ti):null;if(v&&rs.length>v.s+v.k){const rk=rs[v.s+v.k],z0=NF?r0.z:0,xv=rk.x+rk.T*0.5,xs=rs[v.s].x;   // the vomitory: floor above the base, clear height to the tread over it (decision 195)
+     if(v.sv)K.dim([xv,v.floor],[xv,rk.z],{lab:`${v.label}: field to the row ${v.s+v.k+1} tread`,val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1}).dim([xv-rk.T*0.35,v.floor],[xv-rk.T*0.35,rk.z-slabT()],{lab:'Clear height',val:L(rk.z-slabT()-v.floor),eb:[rk.x,rk.z-slabT()],fix:1});   /* supervom (decision 352) */
+     else K.dim([xv,z0],[xv,v.floor],{lab:'Vomitory floor',val:L(v.floor-z0),ea:[xs,z0],eb:[xs,v.floor],fix:1}).dim([xv,v.floor],[xv,rk.z],{lab:'Vomitory to the tread above',val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1});}}
   if(ti>=1)K.dim([r0.x-150,r0.z-LEG2],[r0.x-150,r0.z],{lab:'Leg wall',val:L(LEG2),ref:'leg',ea:[r0.x,r0.z-LEG2],eb:[r0.x,r0.z]});   // left of the leg wall (decision 172)
   s+=K.out();
   return s+'</svg>';
@@ -4894,10 +4897,10 @@ function update00(){seatSync(P);
   document.querySelectorAll('#modeTabs [data-mode]').forEach(b=>{const on=b.dataset.mode===P.eyeMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   {const two=P.tierCount>1&&ZR[P.sec].some(r=>r.tier===1),three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubPlan','bub3d','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='CDEFGHIJ'[i+(two?1:0)+(three?1:0)-(two?0:1)]);}   /* frames and reference letters at once; the drawings when in view */
   lazyRun('sect',()=>{
-  $('section').innerHTML=drawSection(ZR[P.sec]);{const v=$('section').querySelector('svg');if(v&&v.viewBox.baseVal.width){const k=v.getBoundingClientRect().width/v.viewBox.baseVal.width;if(k>0)$('section').innerHTML=drawSection(ZR[P.sec],{k});}}   /* 9 px text on screen (decision 167) */
+  $('section').innerHTML=drawSection(ZR[P.sec],{zone:P.sec,cut:'sv'});{const v=$('section').querySelector('svg');if(v&&v.viewBox.baseVal.width){const k=v.getBoundingClientRect().width/v.viewBox.baseVal.width;if(k>0)$('section').innerHTML=drawSection(ZR[P.sec],{k,zone:P.sec,cut:'sv'});}}   /* 9 px text on screen (decision 167) */
   // screen text (decision 167): dimension values, grid scale marks and tread numbers at 9 px; each view's px per unit measured after a first draw
   const kOf=el=>{const v=el&&el.querySelector('svg');if(!v||!v.viewBox||!v.viewBox.baseVal.width)return 0;return v.getBoundingClientRect().width/v.viewBox.baseVal.width;};
-  {const t1=ZR[P.sec].filter(r=>r.tier===0);let d1=drawDetail(ZR[P.sec]);$('detail').innerHTML=d1;const k1=kOf($('detail'));if(k1){d1=drawDetail(ZR[P.sec],{k:k1});$('detail').innerHTML=d1;}
+  {const t1=ZR[P.sec].filter(r=>r.tier===0);let d1=drawDetail(ZR[P.sec],{zone:P.sec,cut:'sv'});$('detail').innerHTML=d1;const k1=kOf($('detail'));if(k1){d1=drawDetail(ZR[P.sec],{k:k1,zone:P.sec,cut:'sv'});$('detail').innerHTML=d1;}
    const two=P.tierCount>1&&ZR[P.sec].some(r=>r.tier===1);
    const three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubPlan','bub3d','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='CDEFGHIJ'[i+(two?1:0)+(three?1:0)-(two?0:1)]);   /* the tier junction after the tier details (decision 138) */
    JUNSC=null;
@@ -5057,7 +5060,7 @@ function sectionSheet(key){
   const aw=pp.w-2*pp.m,ah=pp.h-2*pp.m-pp.band-0.25;
   let pick=null;
   for(const sc of sheetScales()){                              // largest scale first
-    const fsmm=pp.txt*25.4*sc.ratio,svg=drawSection(rows,{fs:fsmm}),vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const fsmm=pp.txt*25.4*sc.ratio,svg=drawSection(rows,{fs:fsmm,zone:P.sec,cut:'sv'}),vb=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
     const wIn=+vb[1]/sc.ratio/25.4,hIn=+vb[2]/sc.ratio/25.4;
     if(wIn<=aw&&hIn<=ah){pick={sc,svg,wIn,hIn};break;}}
   if(!pick)return null;
@@ -5247,7 +5250,7 @@ function plotOne(sh,what,maxIn,fixed,ori,force){ori=ori||'h';   // force: a set 
       if(hit){fit=hit;break;}}
     if(!fit&&(force||(fixed&&imperial()&&maxIn))){const sc=scs[0],k=1/sc.ratio/25.4,r=draw(sc,0.125);pv=r.v;svg0=r.s0;fit={sc,k,w:pv[2]*1000*k,h:pv[3]*1000*k,svg:svg0,u:25.4*sc.ratio/1000,over:true};}}
   else{const rows=ZR[P.sec].filter(r=>r.tier===0);
-    for(const sc of PLOT_SCALES()){const k=1/sc.ratio/25.4,svg=drawDetail(ZR[P.sec],{tru:25.4*sc.ratio/72,fs:sh.txt*25.4*sc.ratio,sparse:(rows[1]||rows[0]).T*k<sh.txt*2.2});
+    for(const sc of PLOT_SCALES()){const k=1/sc.ratio/25.4,svg=drawDetail(ZR[P.sec],{zone:P.sec,cut:'sv',tru:25.4*sc.ratio/72,fs:sh.txt*25.4*sc.ratio,sparse:(rows[1]||rows[0]).T*k<sh.txt*2.2});
       const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;if(w<=aw&&h<=ah){fit={sc,k,w,h,svg,u:25.4*sc.ratio};break;}}}
   if(!fit)return null;
   const name=what==='plan'?(ori==='v'?'Bowl plan, vertical (north up)':'Bowl plan, landscape (north left)'):`Tier 1 sightline detail (${zoneName(P,P.sec)}, ${DETMODE==='stand'?'standing':'sitting'})`;
@@ -5269,7 +5272,7 @@ function plotTier(sh,ti,fixScale,zone,cut){zone=zone||'T';/* fixScale: use this 
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;
     if((w<=A.aw&&h<=A.ah)||fixScale){fit={sc,k,w,h,svg,u:25.4*sc.ratio,o,fits:w<=A.aw&&h<=A.ah};break;}}
   if(!fit)return null;
-  const title=`Tier ${ti+1} sightline section ${cut==='vom'?'2':'1'}, ${zoneName(P,zone)}, ${cut==='vom'?'through the centre of '+((secVom(zone,ti)||{}).label||'the vomitory'):'through the seating, '+(DETMODE==='stand'?'standing':'sitting')}`,cs=rows.filter(r=>r.C!=null),lo=cs.reduce((a,r)=>!a||r.C<a.C?r:a,null);
+  const title=`Tier ${ti+1} sightline section ${cut==='vom'?'2':'1'}, ${zoneName(P,zone)}, ${cut==='vom'?'through the centre of '+((secVom(zone,ti)||{}).label||'the vomitory'):'through the seating'+(secSV(zone,ti)?' and '+secSV(zone,ti).label:'')+', '+(DETMODE==='stand'?'standing':'sitting')}`,cs=rows.filter(r=>r.C!=null),lo=cs.reduce((a,r)=>!a||r.C<a.C?r:a,null);
   const d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ','<svg data-dims="1" '),w:fit.w,h:fit.h};if(fit.o)Object.assign(d,{ox:fit.o[0]*fit.k,oy:fit.o[1]*fit.k,sq:swSq(A.u,fit.sc)});
   const svg=swissSheet(sh,{title,big:[`Tier ${ti+1}`,'Sightlines'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),tile3:lo?[CV(lo.C),'LOWEST C-VALUE',`Row ${lo.row}, ${DETMODE==='stand'?'standing':'sitting'}.`]:null});
   return {svg,scale:fit.sc.label,sc:fit.sc,sheet:sh,what:'tier',title,fits:fit.fits};}
@@ -5444,7 +5447,7 @@ function plotSection(sh,zone,force,cut){const Z=ZR[zone||P.sec],A=swArea(sh);let
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;
     if((w<=A.aw&&h<=A.ah)||force){fit={sc,k,w,h,svg,u:25.4*sc.ratio,o,fits:w<=A.aw&&h<=A.ah};break;}}
   if(!fit)return null;
-  const title=`Bowl section ${cut==='vom'?'2':'1'}, overall, ${zoneName(P,zone||P.sec)}, ${cut==='vom'?'through the centre of '+((secVom(zone||P.sec,0)||{}).label||'the vomitory'):'through the seating, '+(P.eyeMode==='stand'?'standing':'sitting')}`;
+  const title=`Bowl section ${cut==='vom'?'2':'1'}, overall, ${zoneName(P,zone||P.sec)}, ${cut==='vom'?'through the centre of '+((secVom(zone||P.sec,0)||{}).label||'the vomitory'):'through the seating'+(secSV(zone||P.sec,0)?' and '+secSV(zone||P.sec,0).label:'')+', '+(P.eyeMode==='stand'?'standing':'sitting')}`;
   const d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ','<svg data-dims="1" '),w:fit.w,h:fit.h};if(fit.o)Object.assign(d,{ox:fit.o[0]*fit.k,oy:fit.o[1]*fit.k,sq:swSq(A.u,fit.sc)});
   const svg=swissSheet(sh,{title,big:['Bowl','Section'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),tile3:M.steep?[`${M.steep.rake.toFixed(1)}°`,'STEEPEST RAKE',`Top row ${L(M.height*1000)} above the field.`]:null});
   return {svg,scale:fit.sc.label,sc:fit.sc,sheet:sh,what:'section',title,fits:fit.fits};}
