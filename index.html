@@ -2525,7 +2525,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.06.04';
+const VERSION='2026.12.06.05';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3777,10 +3777,10 @@ function vomMit(Lz,a){const c=d=>chainPtS(Lz.ch,chainS(Lz.ch,a,d),d),fr=d=>{cons
 const vomOnArc=(Lz,a,d)=>{const sc=chainS(Lz.ch,a,d),sp=a.vr&&a.vr.field?vomSpan(Lz,a,d):[-vomCut(a)/2,vomCut(a)/2];return [sp[0],0,sp[1]].some(o=>{const q=chainAt(Lz.ch,sc+o,d);return Lz.ch[q.i]&&Lz.ch[q.i].t==='ARC';});};
 /* supervoms (decision 350): Tier 1 only, centred on the West, East, NEZ and SEZ stands, spanning the middle section or the middle three (two or
    four when a stand has an even count), from field level up through the front rows: the rows cut are the fewest that put the tread above at
-   10'-0" or more above the field (and the clear height under its 6 in precast at 80 in or more), or the number the user sets. Built like the
+   8'-0" or more above the field (decision 353) (and the clear height under its 6 in precast at 80 in or more), or the number the user sets. Built like the
    field tunnels: side walls on the inside edges of the two aisles that bound it, a 6 in header wall on the tread above, no guard across it.
    Row numbers never change: the first row above a 5-row opening is still row 6. P.sv = {side:0|1|3, end:0|1|3, rows:null|n} */
-const SV_H=3048,SV_MIN=2032;
+const SV_H=8*304.8,SV_MIN=2032;   /* auto: 8'-0" from the field to the tread above (decision 353; was 10'-0") */
 /* per side (decision 351): P.sv = {T:{n,rows},B:{..},R:{..},L:{..},linkS:true,linkE:true}; n = sections cut (0 off), the same parity as the
    side's middle sections so the opening stays centred; rows = rows cut (null = auto). Sidelines linked and end zones linked by default */
 function svOpt(){const v=P.sv=P.sv||{};if(v.side!=null||v.end!=null){['T','B'].forEach(k=>v[k]={n:v.side||0,rows:v.rows||null});['R','L'].forEach(k=>v[k]={n:v.end||0,rows:v.rows||null});delete v.side;delete v.end;delete v.rows;}
@@ -3924,14 +3924,14 @@ function svBlockHTML(){const o=svOpt(),imp=imperial(),ft=v=>imp?ftIn(v):L(v),A=A
     let h=`<div class="seg midrow">${opts.map(x=>`<button data-sv="${k}:${x}" class="${svFix(e.n,c)===x?'on':''}" aria-pressed="${svFix(e.n,c)===x}">${x?x+(x>1?' sections':' section'):'Off'}</button>`).join('')}</div>`;
     if(e.n&&v){const kk=v.vr.k,z=Lz.tr[kk].z,cl=z-slabT();
       h+=`<div class="sl"><div class="sl-top"><label for="svr${k}">Rows cut${e.rows?'':' (auto)'}</label><span class="sl-val"><span class="numbox"><input id="svr${k}" data-svrows="${k}" type="number" min="1" max="12" step="1" value="${kk}"><span class="u" aria-hidden="true">rows</span></span></span></div></div>`
-        +`<div class="seg"><button data-svauto="${k}" class="${e.rows?'':'on'}">Auto (10'-0" to the tread above)</button></div>`
+        +`<div class="seg"><button data-svauto="${k}" class="${e.rows?'':'on'}">Auto (8'-0" to the tread above)</button></div>`
         +`<table class="fixed"><tr><td>Rows cut</td><td>1–${kk}; first row above: row ${kk+1}</td></tr><tr><td>Row ${kk+1} tread above the field</td><td>${ft(z)}</td></tr><tr><td>Clear height under the precast</td><td class="${cl<SV_MIN-0.5?'bad':''}">${ft(cl)}${cl<SV_MIN-0.5?' (under 6\'-8")':''}</td></tr></table>`;}
     return h;};
   const nm=k=>zoneName(P,k);
   const pair=(a,b,lk,lab)=>{const c=midCount(A,0,a);let h=`<div class="lab">${lab} · ${c} middle sections</div><div class="seg"><button data-svlink="${lk}:1" class="${o[lk]?'on':''}">Same both sides</button><button data-svlink="${lk}:0" class="${o[lk]?'':'on'}">Each side</button></div>`;
     if(o[lk])h+=side(a);else h+=`<div class="lab">${nm(a)}</div>`+side(a)+`<div class="lab">${nm(b)}</div>`+side(b);return h;};
   return `<div class="lab">Supervoms, Tier 1</div>`+pair(zoneName(P,'T',true)==='W'?'T':'B',zoneName(P,'T',true)==='W'?'B':'T','linkS',imp?'West and East sidelines':'Sidelines')+pair('R','L','linkE',imp?'North and South end zones':'Ends')
-    +`<p class="hint">A supervom opens the front rows of Tier 1 from field level, centred on its side. The sections it spans keep it centred, so they have the same parity as the side's middle sections (4 sections: 2 or 4; 5 sections: 1, 3 or 5). The rows cut are the fewest that put the tread above at ${imp?'10\'-0"':'3,048 mm'} or more above the field, with at least ${imp?'6\'-8" (80", IBC 1003.2)':'2,032 mm'} clear under its precast, or the number you set for that side. "Same both sides" keeps West and East (and NEZ and SEZ) alike; "Each side" sets them apart. Side walls stand on the inside edges of the two aisles that bound it, a 6" header wall sits on the tread above, and no guard runs across it. Row numbers do not change: with 5 rows cut, the first row above is still row 6. Not counted as an egress route.</p>`;}
+    +`<p class="hint">A supervom opens the front rows of Tier 1 from field level, centred on its side. The sections it spans keep it centred, so they have the same parity as the side's middle sections (4 sections: 2 or 4; 5 sections: 1, 3 or 5). The rows cut are the fewest that put the tread above at ${imp?'8\'-0"':'2,438 mm'} or more above the field, with at least ${imp?'6\'-8" (80", IBC 1003.2)':'2,032 mm'} clear under its precast, or the number you set for that side. "Same both sides" keeps West and East (and NEZ and SEZ) alike; "Each side" sets them apart. Side walls stand on the inside edges of the two aisles that bound it, a 6" header wall sits on the tread above, and no guard runs across it. Row numbers do not change: with 5 rows cut, the first row above is still row 6. Not counted as an egress route.</p>`;}
 function vomStepHTML(){if(P.vomTun==null||AIS().vomW==null)vomWidthsFix();const imp=imperial(),[a,b,st]=VOMW_R(),[c,d,t]=VTUN_R(),world=regionOf(P.sport)==='world';
   const refs=world?[['Basis','Green Guide (6th edition): egress flow rates, level route'],['Vom headroom','2,000 mm minimum clear']]
     :[['Sports','NFL, College Football and MLS (open-air)'],['Width per occupant','IBC 1030.6.1; smoke-protected Table 1030.6.2; open-air 1030.6.3 (level route 0.06")'],['Travel distance','IBC 1030.7: open-air 400 ft to the exterior (no limit in Type I or II); smoke-protected 200 ft to a vom or concourse'],['Headroom','IBC 1003.2: 7\'-6" minimum (vom header clear above the cross aisle)'],['Cross aisle','IBC 1030.9.2 and 1030.9.5: each aisle ends at a cross aisle, vom or concourse']];
