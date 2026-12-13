@@ -2615,7 +2615,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.08.01';
+const VERSION='2026.12.13.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3833,7 +3833,7 @@ async function v3VidDlg(){if(!v3CanSpin())return;v3Spin(false);let d=$('v3VidDlg
   const draw=()=>{d.innerHTML=`<div class="bz-box"><p class="bz-t" id="vdT">Download 3D rotation</p><p>One full clockwise turn, 360°, at ${VID.fps} frames per second. The last frame leads into the first, so the video loops without a jump.</p>
     <div class="vf"><span>File type</span>${seg('vf',[['mp4','MP4 · H.264',!['720','1080','2160'].some(r=>S['mp4'+r])],['webm','WebM · VP9',!['720','1080','2160'].some(r=>S['webm'+r])]])}<p>${hint[VID.fmt]}</p></div>
     <div class="vf"><span>Resolution</span>${seg('vr',Object.entries(VRES).map(([k,v])=>[k,`${v[3]} · ${v[0]}×${v[1]}`,!S[VID.fmt+k]]))}<p>${VID.res==='2160'?'For large screens and video walls; renders slowest.':VID.res==='720'?'Smallest file; fine for email and phones.':'Full HD: presentations and screens.'}</p></div>
-    <div class="vf"><span>Duration</span>${seg('vd',[6,7,8,9,10,11,12].map(n=>[n,n+' s']))}<p>${VID.dur*VID.fps} frames · one turn every ${VID.dur} seconds.</p></div>
+    <div class="vf"><span>Duration</span>${seg('vd',[8,16,24].map(n=>[n,n+' s']))}<p>${VID.dur*VID.fps} frames · one turn every ${VID.dur} seconds.</p></div>
     <div class="vf"><span>Framing</span>${seg('vx',[[true,'Whole bowl'],[false,'As shown']])}<p>${VID.fit?'The camera keeps its height and steps back just enough to keep the whole bowl in frame all the way round.':'The camera keeps the current height, distance and centre; parts may leave the frame as it turns.'}</p></div>
     <p style="padding:12px 0">${any?`About ${Math.max(1,Math.round(vidMB()))} MB · <b>${esc(vidName())}</b>`:'This browser cannot make video files here. Use a current Chrome, Edge, Safari (16.4 or later) or Firefox (130 or later), with the app opened from https or as a local file.'}</p>
     <div class="vact"><button type="button" id="vdX">Cancel</button><button type="button" class="vgo" id="vdGo"${any&&S[VID.fmt+VID.res]?'':' disabled'}>Render and download</button></div></div>`;};
