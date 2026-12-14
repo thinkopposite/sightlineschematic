@@ -2630,7 +2630,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.13.06';
+const VERSION='2026.12.13.07';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3898,7 +3898,7 @@ v3SpinUI();
 // The site (city, latitude, longitude, time zone) and the field's orientation are project values in P.site; date, time and the switch are view state.
 const SUN_SITES=[['Arlington, TX',32.748,-97.093,'America/Chicago'],['Atlanta, GA',33.755,-84.401,'America/New_York'],['Austin, TX',30.284,-97.733,'America/Chicago'],['Baltimore, MD',39.278,-76.623,'America/New_York'],['Baton Rouge, LA',30.412,-91.184,'America/Chicago'],['Charlotte, NC',35.226,-80.853,'America/New_York'],['Chicago, IL',41.862,-87.617,'America/Chicago'],['Cincinnati, OH',39.095,-84.516,'America/New_York'],['Cleveland, OH',41.506,-81.699,'America/New_York'],['College Station, TX',30.610,-96.340,'America/Chicago'],['Columbus, OH',40.002,-83.020,'America/New_York'],['Denver, CO',39.744,-105.020,'America/Denver'],['Detroit, MI',42.340,-83.046,'America/Detroit'],['East Rutherford, NJ',40.814,-74.074,'America/New_York'],['Foxborough, MA',42.091,-71.264,'America/New_York'],['Glendale, AZ',33.528,-112.263,'America/Phoenix'],['Green Bay, WI',44.501,-88.062,'America/Chicago'],['Houston, TX',29.685,-95.411,'America/Chicago'],['Indianapolis, IN',39.760,-86.164,'America/Indiana/Indianapolis'],['Inglewood, CA',33.953,-118.339,'America/Los_Angeles'],['Jacksonville, FL',30.324,-81.637,'America/New_York'],['Kansas City, MO',39.049,-94.484,'America/Chicago'],['Las Vegas, NV',36.091,-115.184,'America/Los_Angeles'],['Miami Gardens, FL',25.958,-80.239,'America/New_York'],['Minneapolis, MN',44.974,-93.258,'America/Chicago'],['Nashville, TN',36.166,-86.771,'America/Chicago'],['New Orleans, LA',29.951,-90.081,'America/Chicago'],['Orchard Park, NY',42.774,-78.787,'America/New_York'],['Philadelphia, PA',39.901,-75.168,'America/New_York'],['Pittsburgh, PA',40.447,-80.016,'America/New_York'],['Santa Clara, CA',37.403,-121.970,'America/Los_Angeles'],['Seattle, WA',47.595,-122.332,'America/Los_Angeles'],['State College, PA',40.812,-77.856,'America/New_York'],['Tampa, FL',27.976,-82.503,'America/New_York'],['Tuscaloosa, AL',33.208,-87.550,'America/Chicago'],['Ann Arbor, MI',42.266,-83.749,'America/Detroit'],['Washington, DC',38.908,-76.864,'America/New_York'],
   ['Toronto, Canada',43.633,-79.418,'America/Toronto'],['Vancouver, Canada',49.277,-123.112,'America/Vancouver'],['Mexico City, Mexico',19.303,-99.150,'America/Mexico_City'],['São Paulo, Brazil',-23.545,-46.474,'America/Sao_Paulo'],['Buenos Aires, Argentina',-34.545,-58.450,'America/Argentina/Buenos_Aires'],['London, UK',51.556,-0.280,'Europe/London'],['Cardiff, UK',51.478,-3.183,'Europe/London'],['Paris, France',48.924,2.360,'Europe/Paris'],['Madrid, Spain',40.453,-3.688,'Europe/Madrid'],['Munich, Germany',48.219,11.625,'Europe/Berlin'],['Milan, Italy',45.478,9.124,'Europe/Rome'],['Johannesburg, South Africa',-26.235,27.982,'Africa/Johannesburg'],['Doha, Qatar',25.421,51.490,'Asia/Qatar'],['Riyadh, Saudi Arabia',24.790,46.840,'Asia/Riyadh'],['Dubai, UAE',25.205,55.271,'Asia/Dubai'],['Mumbai, India',18.939,72.825,'Asia/Kolkata'],['Singapore',1.304,103.874,'Asia/Singapore'],['Hong Kong',22.306,114.186,'Asia/Hong_Kong'],['Shanghai, China',31.183,121.436,'Asia/Shanghai'],['Seoul, South Korea',37.568,126.897,'Asia/Seoul'],['Tokyo, Japan',35.678,139.715,'Asia/Tokyo'],['Sydney, Australia',-33.847,151.063,'Australia/Sydney'],['Melbourne, Australia',-37.820,144.983,'Australia/Melbourne'],['Auckland, New Zealand',-36.875,174.745,'Pacific/Auckland']];
-const SUN={on:false,date:null,min:13*60,path:true,play:false,raf:0,fold:false,str:50,rstep:30};
+const SUN={on:false,date:null,min:13*60,path:true,play:false,raf:0,fold:false,str:50};
 // sun path orientation (355b): true north, clockwise from plan north (up); the stadium stays north up and the sun path and compass turn
 const SUNRAD=Math.PI/180;
 function sunSite(){if(P.site&&isFinite(P.site.lat)){if(P.site.rot==null)P.site.rot=((360-(+P.site.north||0))%360+360)%360;return P.site;}let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(e){}
@@ -3939,19 +3939,25 @@ function sunEnsure(){const T=THREE;if(V3.sunG)return;const g=new T.Group();g.nam
 function sunBox(){const T=THREE,box=new T.Box3();if(V3.grp)V3.grp.children.forEach(o=>{if(o.name!=='Ground')box.expandByObject(o);});return box;}
 function sunPathBuild(S,dt,day,c,R){const T=THREE,aux=V3.sunAux;aux.children.slice().forEach(o=>{aux.remove(o);o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose();}});
   const font=getComputedStyle(document.body).fontFamily||'Helvetica, Arial, sans-serif',lab=(t,col,sz)=>{const s=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`700 88px ${font}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='rgba(255,255,255,0.9)';x.strokeText(t,64,68);x.fillStyle=col;x.fillText(t,64,68);},128,128),depthWrite:false,transparent:true}));s.scale.set(sz,sz,1);return s;};
-  // compass ring on the ground at true N, E, S, W, with ticks every 30 deg
+  // compass ring on the ground (355d): ticks every 30 and 45 deg with their bearings, N, E, S, W as plain small text; N and S at the ends of the sun path axis
+  const txt=(t,sz,col,w)=>{const W=w||128,s2=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`400 72px ${font}`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=col||'#111';x.fillText(t,W/2,66);},W,128),depthWrite:false,transparent:true}));s2.scale.set(sz*W/128,sz,1);return s2;};
+  const rot=((S.rot||0)%360+360)%360,AX=R*1.18,y=0.08;
+  // architectural centreline: long dash, gap, short dash, gap
+  const cline=(a,b2,col)=>{const L=a.distanceTo(b2),d=b2.clone().sub(a).normalize(),u=R*0.004,pat=[12*u,3*u,2*u,3*u],seg=[];let t=0,k=0;while(t<L){const len=pat[k%4];if(k%2===0)seg.push(a.clone().add(d.clone().multiplyScalar(t)),a.clone().add(d.clone().multiplyScalar(Math.min(L,t+len))));t+=len;k++;}
+    aux.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(seg),new T.LineBasicMaterial({color:col})));};
   {const pts=[];for(let i=0;i<=180;i++){const a=i/180*2*Math.PI;pts.push(new T.Vector3(c.x+R*Math.cos(a),0.06,c.z+R*Math.sin(a)));}const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0x6b6b6b,dashSize:R*0.012,gapSize:R*0.018}));ln.computeLineDistances();aux.add(ln);
-    const tk=[];for(let b=0;b<360;b+=30){const v=sunVec(0,b,S);tk.push(c.clone().add(v.clone().multiplyScalar(R*0.97)).setY(0.06),c.clone().add(v.clone().multiplyScalar(R*1.03)).setY(0.06));}aux.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(tk),new T.LineBasicMaterial({color:0x6b6b6b})));
-    [['N',0,'#E10600'],['E',90,'#111'],['S',180,'#111'],['W',270,'#111']].forEach(([t,b,col])=>{const s=lab(t,col,R*0.09),v=sunVec(0,b,S);s.position.copy(c.clone().add(v.multiplyScalar(R*1.1))).setY(R*0.03);aux.add(s);});}
-  // angle on the ground between the stadium axis (plan north-south, black) and the sun path axis (true north-south, red): both axes as thin strips across the bowl,
-  // the arc between their north ends drawn on the field (always in view) with its value (355b)
-  {const rot=((S.rot||0)%360+360)%360,pn=sunVec(0,-rot,S),tn=sunVec(0,0,S),y=0.08,F=v3Field(),ra=Math.min(F.W,F.H)*0.32,wd=Math.max(0.25,R*0.0035);
-    const strip=(pts,col,w)=>{const pos=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b2=pts[i+1],d=b2.clone().sub(a).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x).multiplyScalar(w/2),A=a.clone().add(n),B=a.clone().sub(n),C=b2.clone().add(n),D=b2.clone().sub(n);pos.push(A,B,C,B,D,C);}
-      const m=new T.Mesh(new T.BufferGeometry().setFromPoints(pos),new T.MeshBasicMaterial({color:col,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));aux.add(m);};
-    const axis=(v,col)=>strip([c.clone().add(v.clone().multiplyScalar(-R*1.18)).setY(y),c.clone().add(v.clone().multiplyScalar(R*1.18)).setY(y)],col,wd);
-    axis(pn,0x111111);if(rot){axis(tn,0xE10600);const sw=rot<=180?rot:rot-360,ar=[];for(let i=0;i<=48;i++)ar.push(c.clone().add(sunVec(0,-rot+sw*i/48,S).multiplyScalar(ra)).setY(y+0.01));strip(ar,0xE10600,wd);
-      const txt=Math.abs(sw)+'°',sp=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`700 80px ${font}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=16;x.strokeStyle='rgba(255,255,255,0.95)';x.strokeText(txt,128,66);x.fillStyle='#E10600';x.fillText(txt,128,66);},256,128),depthTest:false,depthWrite:false,transparent:true}));
-      sp.renderOrder=9;sp.scale.set(ra*0.9,ra*0.45,1);sp.position.copy(c.clone().add(sunVec(0,-rot+sw/2,S).multiplyScalar(ra*1.45))).setY(1);aux.add(sp);}}
+    const bs=[...new Set([...Array.from({length:12},(_,k)=>k*30),...Array.from({length:8},(_,k)=>k*45)])].sort((a,b)=>a-b),tk=[];
+    bs.forEach(b=>{const v=sunVec(0,b,S),big=b%90===0;tk.push(c.clone().add(v.clone().multiplyScalar(R*(big?0.95:0.97))).setY(0.06),c.clone().add(v.clone().multiplyScalar(R*1.03)).setY(0.06));
+      if(!big){const l=txt(b+'°',R*0.035,'#555',192);l.position.copy(c.clone().add(v.clone().multiplyScalar(R*0.91))).setY(R*0.012);aux.add(l);}});
+    aux.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(tk),new T.LineBasicMaterial({color:0x6b6b6b})));
+    [['N',0,AX*1.05],['E',90,R*1.1],['S',180,AX*1.05],['W',270,R*1.1]].forEach(([t,b,r])=>{const l=txt(t,R*0.05),v=sunVec(0,b,S);l.position.copy(c.clone().add(v.multiplyScalar(r))).setY(R*0.015);aux.add(l);});}
+  // stadium axis (plan north-south, black) and sun path axis (true north-south, red), 1 px centrelines, with the angle between their north ends on the field
+  {const pn=sunVec(0,-rot,S),tn=sunVec(0,0,S),F=v3Field(),ra=Math.min(F.W,F.H)*0.32;
+    cline(c.clone().add(pn.clone().multiplyScalar(-AX)).setY(y),c.clone().add(pn.clone().multiplyScalar(AX)).setY(y),0x111111);
+    if(Math.abs(rot)>1e-6&&Math.abs(rot-360)>1e-6){cline(c.clone().add(tn.clone().multiplyScalar(-AX)).setY(y),c.clone().add(tn.clone().multiplyScalar(AX)).setY(y),0xE10600);
+      const sw=rot<=180?rot:rot-360,ar=[];for(let i=0;i<=48;i++)ar.push(c.clone().add(sunVec(0,-rot+sw*i/48,S).multiplyScalar(ra)).setY(y+0.01));aux.add(new T.Line(new T.BufferGeometry().setFromPoints(ar),new T.LineBasicMaterial({color:0xE10600})));
+      const lt=String(+Math.abs(sw).toFixed(4))+'°',sp=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`700 72px ${font}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='rgba(255,255,255,0.95)';x.strokeText(lt,192,66);x.fillStyle='#E10600';x.fillText(lt,192,66);},384,128),depthTest:false,depthWrite:false,transparent:true}));
+      sp.renderOrder=9;sp.scale.set(ra*1.2,ra*0.4,1);sp.position.copy(c.clone().add(sunVec(0,-rot+sw/2,S).multiplyScalar(ra*1.45))).setY(1);aux.add(sp);}}
   if(day.rise==null&&!day.polarDay)return;
   // the day's path, sunrise to sunset, dotted, with a dot at every whole hour
   {const a=day.polarDay?0:day.rise,b=day.polarDay?1440:day.set,pts=[],hrs=[];for(let m=a;m<=b+0.01;m+=Math.max(2,(b-a)/240)){const p=sunPos(sunUTC(dt,m,S.tz),S.lat,S.lon);pts.push(c.clone().add(sunVec(Math.max(p.alt,0),p.az,S).multiplyScalar(R)));}
@@ -3985,9 +3991,7 @@ function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
    <div class="lab">Site</div><select id="spCity" aria-label="Site">${opts}<option value="custom">Custom location…</option></select>
    <div class="sp-ll" id="spCu" hidden><input id="spLat" type="number" step="0.001" min="-89.9" max="89.9" aria-label="Latitude, degrees north" title="Latitude, degrees north"><input id="spLon" type="number" step="0.001" min="-180" max="180" aria-label="Longitude, degrees east" title="Longitude, degrees east"><select id="spTz" aria-label="Time zone"></select></div>
    <p class="sp-n" id="spLoc"></p>
-   <div class="sl"><div class="sl-top"><label for="spRotB">Sun path orientation: true north, clockwise from plan north</label><span class="sl-val">${nb('spRotB','°')}</span></div>${rng('spRot','Sun path orientation')}</div>
-   <div class="seg sp-o" id="spRotP" role="group" aria-label="Orientation presets">${[0,45,90,135,180,225,270,315].map(a=>`<button type="button" data-ro="${a}">${a}°</button>`).join('')}</div>
-   <div class="sp-st"><span>Slider step</span><div class="seg" role="group" aria-label="Slider step"><button type="button" data-rs="30">30°</button><button type="button" data-rs="1">1°</button></div></div>
+   <div class="sl"><div class="sl-top"><label for="spRotB">Sun path orientation: true north, clockwise from plan north</label><span class="sl-val"><span class="numbox"><input type="number" id="spRotB" min="-360" max="360" step="0.0001" title="Degrees, up to 4 decimals; + clockwise, - counterclockwise"><span class="u" aria-hidden="true">°</span></span></span></div>${rng('spRot','Sun path orientation')}</div>
    <p class="sp-n" id="spRotN"></p>
    <div class="lab">Date</div><div class="sp-dt"><button type="button" id="spPrev" class="nudge" title="Previous day" aria-label="Previous day">◀</button><input id="spDate" type="date" aria-label="Date"><button type="button" id="spNext" class="nudge" title="Next day" aria-label="Next day">▶</button></div>
    <div class="seg sp-k" id="spKeys" role="group" aria-label="Key solar dates"></div>
@@ -3999,10 +4003,8 @@ function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
    <div class="sl"><div class="sl-top"><label for="spStrB">Shadow strength (50 % default)</label><span class="sl-val">${nb('spStrB','%')}</span></div>${rng('spStr','Shadow strength')}</div>
    <div class="lab">Sun path and compass</div><div class="seg" role="group" aria-label="Sun path and compass"><button type="button" data-sp="1">Show</button><button type="button" data-sp="0">Hide</button></div>
   </div>`;}
-function sunRotUI(v){const r=$('spRot');if(!r)return;r.min=0;r.max=360;r.step=1;if(document.activeElement!==r)r.value=v;if(document.activeElement!==$('spRotB'))$('spRotB').value=v;
-  document.querySelectorAll('#spRotP [data-ro]').forEach(b=>{const on=+b.dataset.ro===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-  document.querySelectorAll('#sunStep [data-rs]').forEach(b=>{const on=+b.dataset.rs===SUN.rstep;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-  const fb=(360-v)%360;$('spRotN').textContent=`True north is ${v}° clockwise from plan north (up). The field's north end faces ${fb}° ${compass(fb)}.`;}
+function sunRotUI(v){const r=$('spRot');if(!r)return;r.min=0;r.max=360;r.step=1;const n=((v%360)+360)%360;if(document.activeElement!==r)r.value=Math.round(n);if(document.activeElement!==$('spRotB'))$('spRotB').value=+(+v).toFixed(4);
+  const a=+Math.abs(v).toFixed(4),fb=+(((360-n)%360)).toFixed(4);$('spRotN').textContent=`True north is ${a}° ${v<0?'counterclockwise':'clockwise'} from plan north (up)${v<0?` (${+n.toFixed(4)}° clockwise)`:''}. The field's north end faces ${fb}° ${compass(fb)}.`;}
 function sunUI(){const st=$('sunStep');if(!st||!$('spCity'))return;const S=sunSite(),dt=sunToday(),day=sunDay(dt,S),known=SUN_SITES.some(r=>r[0]===S.city);
   if(!day.polarNight){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);SUN.min=Math.min(Math.max(SUN.min,lo),hi);}
   const p=sunPos(sunUTC(dt,SUN.min,S.tz),S.lat,S.lon);
@@ -4024,11 +4026,11 @@ function sunUI(){const st=$('sunStep');if(!st||!$('spCity'))return;const S=sunSi
   const s=$('spStr');s.min=0;s.max=100;s.step=5;if(document.activeElement!==s)s.value=SUN.str;if(document.activeElement!==$('spStrB'))$('spStrB').value=SUN.str;}
 function sunShift(days){const d=sunToday(),u=new Date(Date.UTC(d[0],d[1]-1,d[2]+days));SUN.date=[u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate()];sunGo();}
 function sunGo(rebuild){if(SUN.on)sunApply(rebuild);else sunUI();try{panelSums();}catch(e){}}
-function sunSetRot(v,save){v=((Math.round(v)%360)+360)%360;if(save)sunSetSite({rot:v});else P.site=Object.assign({},sunSite(),{rot:v});sunGo(true);}
+function sunSetRot(v,save){v=Math.round(Math.max(-360,Math.min(360,+v||0))*1e4)/1e4;if(save)sunSetSite({rot:v});else P.site=Object.assign({},sunSite(),{rot:v});sunGo(true);}
 function sunOnInput(e){const el=e.target,id=el.id;if(!el.closest||!el.closest('#sunStep'))return;
   if(id==='spTime'){SUN.min=+el.value;sunGo();}
-  else if(id==='spRot'){let v=+el.value;if(SUN.rstep===30)v=Math.round(v/30)*30;el.value=v;sunSetRot(v,e.type==='change');}
-  else if(id==='spRotB'&&e.type==='change'){sunSetRot(+el.value||0,true);}
+  else if(id==='spRot'){const v=Math.round(+el.value);$('spRotB').value=v;sunSetRot(v,e.type==='change');}
+  else if(id==='spRotB'&&e.type==='change'){let v=parseFloat(el.value);if(!isFinite(v))v=sunSite().rot||0;const c=Math.round(Math.max(-360,Math.min(360,v))*1e4)/1e4;if(c!==v)toast('Orientation: -360° to 360°, up to 4 decimals (+ clockwise, - counterclockwise)');sunSetRot(c,true);}
   else if(id==='spStr'||(id==='spStrB'&&e.type==='change')){SUN.str=Math.max(0,Math.min(100,Math.round((+el.value||0)/5)*5));sunGo();}
   else if(id==='spDate'&&e.type==='change'&&el.value){const [y,m,d]=el.value.split('-').map(Number);SUN.date=[y,m,d];sunGo();}
   else if(id==='spCity'&&e.type==='change'){const v=el.value;if(v==='custom'){SUN.custom=true;sunSetSite({city:'Custom'});}else{SUN.custom=false;const r=SUN_SITES.find(x=>x[0]===v);sunSetSite({city:r[0],lat:r[1],lon:r[2],tz:r[3]});}sunGo(true);}
@@ -4037,10 +4039,8 @@ function sunOnInput(e){const el=e.target,id=el.id;if(!el.closest||!el.closest('#
 function sunOnClick(e){const b=e.target.closest('#sunStep button');if(!b)return;
   if(b.dataset.son){sunToggle(b.dataset.son==='1',true);return;}
   if(b.dataset.sp){SUN.path=b.dataset.sp==='1';sunGo();return;}
-  if(b.dataset.ro!=null&&b.dataset.ro!==''){sunSetRot(+b.dataset.ro,true);return;}
-  if(b.dataset.rs){SUN.rstep=+b.dataset.rs;sunUI();return;}
   if(b.dataset.sk){const [y,m,d]=b.dataset.sk.split('-').map(Number);SUN.date=[y,m,d];sunGo();return;}
-  if(b.dataset.sr){const id=b.dataset.sr,dn=+b.dataset.sn;if(id==='spRot')sunSetRot((sunSite().rot||0)+dn*SUN.rstep,true);else if(id==='spTime'){SUN.min+=dn*5;sunGo();}else if(id==='spStr'){SUN.str=Math.max(0,Math.min(100,SUN.str+dn*5));sunGo();}return;}
+  if(b.dataset.sr){const id=b.dataset.sr,dn=+b.dataset.sn;if(id==='spRot')sunSetRot((sunSite().rot||0)+dn,true);else if(id==='spTime'){SUN.min+=dn*5;sunGo();}else if(id==='spStr'){SUN.str=Math.max(0,Math.min(100,SUN.str+dn*5));sunGo();}return;}
   if(b.id==='spPrev')sunShift(-1);else if(b.id==='spNext')sunShift(1);else if(b.id==='spPlay'){if(!SUN.on&&!SUN.play)sunToggle(true,true).then(()=>sunPlay(true));else sunPlay(!SUN.play);}}
 document.addEventListener('input',sunOnInput);document.addEventListener('change',sunOnInput);document.addEventListener('click',sunOnClick);
 // play the day: sunrise to sunset in about 12 seconds, then stops at sunset
@@ -6450,7 +6450,7 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
-    ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${S.rot||0}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
+    ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${+(+(S.rot||0)).toFixed(4)}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
     ()=>`Locked · maximum rows ${P.rowMax.slice(0,n).join(' / ')}`,
     ()=>'PDF sets, schedules, 3D models'][i]();}catch(e){return '';}}
 function panelSums(){panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.step-h .sum');if(e)e.textContent=panelSum(i);});}
