@@ -838,7 +838,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
           <button id="v3Stop" class="v3sec" disabled title="Stop rotating and return to the orientation it started from"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M3.5 3.5h9v9h-9z"/></svg>Stop</button></div>
         <div class="v3row"><span class="v3sl" id="v3slS">Speed</span><div class="seg v3spd" role="group" aria-labelledby="v3slS"><button data-v3s="40" title="One turn in 40 seconds">Slow</button><button data-v3s="20" class="on" title="One turn in 20 seconds">Normal</button><button data-v3s="10" title="One turn in 10 seconds">Fast</button></div></div></div>
       <div class="v3g" role="group" aria-labelledby="v3gl3"><p class="v3gl" id="v3gl3"><b>3</b>Export</p>
-        <div class="v3row"><button id="v3Vid" class="v3pri v3red" title="Download one full clockwise turn of the bowl as a video (perspective only)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>Download rotation</button></div>
+        <div class="v3row"><button id="v3Vid" class="v3pri v3red" title="Download one full clockwise turn of the bowl as a video (perspective only)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>Download video</button></div>
         <div class="v3row"><div class="v3menu"><button id="v3MdlB" class="v3sec" aria-haspopup="menu" aria-expanded="false" aria-controls="v3Pop" title="Download the 3D model: .glb, .ifc, .3dm or a standalone 3D viewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5zM2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg>3D model<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
             <div class="v3pop" id="v3Pop" role="menu" aria-label="Download the 3D model" hidden><button role="menuitem" id="v3Glb" title="glTF binary: viewing and presenting">.glb<span>glTF · viewing, presenting</span></button><button role="menuitem" id="v3Ifc" title="IFC4: BIM coordination, opens or links in Revit">.ifc<span>IFC4 · BIM, Revit</span></button><button role="menuitem" id="v33dm" title="Rhino 3dm: Rhino and Grasshopper; imports into Revit and SketchUp">.3dm<span>Rhino · Grasshopper, SketchUp</span></button><button role="menuitem" id="v3Html" title="A standalone 3D viewer of this bowl (one .html file): open it in any browser, send it, or upload it to your website for a share link">Viewer<span>One .html file · any browser</span></button></div></div></div></div>
     </div>
@@ -915,7 +915,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
 #v3Tabs .v3hint{grid-column:1/-1;margin:0;font-size:14px;color:var(--muted)}
 /* rotation video dialog */
 #v3VidDlg{position:fixed;inset:0;z-index:6000;background:rgba(20,20,19,.45);display:grid;place-items:center}
-#v3VidDlg .bz-box{width:min(624px,92vw);background:var(--panel,#fff);border:3px solid var(--sw-ink,#111);padding:24px;box-sizing:border-box;color:var(--sw-ink)}
+#v3VidDlg .bz-box{max-height:92vh;overflow:auto;width:min(624px,92vw);background:var(--panel,#fff);border:3px solid var(--sw-ink,#111);padding:24px;box-sizing:border-box;color:var(--sw-ink)}
 #v3VidDlg .bz-t{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;line-height:24px}
 #v3VidDlg p{font-size:14px;line-height:24px;margin:0}
 #v3VidDlg .vf{display:grid;grid-template-columns:120px 1fr;align-items:start;gap:0 12px;padding:12px 0;border-top:1px solid var(--edge)}
@@ -948,6 +948,17 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
 #sunStep .seg.sp-k{display:grid!important;grid-template-columns:repeat(2,1fr)!important;flex-wrap:nowrap}#sunStep .seg.sp-k button:nth-child(n+3){margin-top:-1px}#sunStep .seg.sp-o{display:grid!important;grid-template-columns:repeat(8,1fr)!important}#sunStep .sp-k button{min-width:0;padding:0 2px;box-shadow:inset 0 -3px 0 #E8891A}
 #sunStep .sp-k button.on{box-shadow:inset 0 -3px 0 #E8891A}
 #sunStep input[type=range]{accent-color:#E8891A}
+/* two-handle time range (356): start and end on one track */
+.dual{position:relative;height:25px}.dual::before{content:'';position:absolute;left:0;right:0;top:11px;height:3px;background:var(--edge)}
+.dual-f{position:absolute;top:10px;height:5px;background:#E8891A}
+.dual input[type=range]{position:absolute;left:0;top:0;width:100%;height:25px;margin:0;padding:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;border:0}
+.dual input[type=range]::-webkit-slider-runnable-track{background:none;border:0}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #E8891A;box-sizing:border-box;cursor:ew-resize;margin-top:0}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #E8891A;box-sizing:border-box;cursor:ew-resize}
+.dual input[type=range]::-moz-range-track{background:none}
+.dual input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--sw-red,#E10600);outline-offset:1px}
+#sunStep .sp-rs b,#v3VidDlg .vdr b{font-weight:600;color:var(--sw-ink)}
+#v3VidDlg .vdr{display:flex;justify-content:space-between;margin:0;color:var(--muted)}
 #sunStep #spPlay.on{background:#E8891A;border-color:#E8891A;color:#fff}
 </style>
 <script>/*! mp4-muxer 5.2.2 · MIT · Vanilagy · github.com/Vanilagy/mp4-muxer (decision 354: rotation video) */
@@ -2630,7 +2641,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.13.08';
+const VERSION='2026.12.13.10';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3819,7 +3830,7 @@ function v3SpinUI(){const ok=v3CanSpin(),sp=$('v3Spin'),why='Rotation works in P
   sp.innerHTML=SPIN.on?'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg><span>Pause</span>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5v11l9-5.5z"/></svg><span>Rotate clockwise</span>';
   sp.title=!ok?(V3.grp?why:'Waiting for the 3D model'):SPIN.on?'Pause the rotation where it is':'Turn the bowl clockwise about its centre, like a turntable. Click again to pause';
   $('v3Stop').disabled=!SPIN.start;document.querySelectorAll('#v3Tabs [data-v3s]').forEach(b=>{b.classList.toggle('on',+b.dataset.v3s===SPIN.secs);b.disabled=!ok;});
-  const v=$('v3Vid');v.disabled=!ok;v.title=ok?'Download one full clockwise turn of the bowl as a video':(V3.grp?why:'Waiting for the 3D model');}
+  const v=$('v3Vid');v.disabled=!V3.grp;v.title=V3.grp?'Download a video: stadium rotation, daylight study, or both':'Waiting for the 3D model';}
 function v3Turn(a,cam=V3.cam,t=V3.ctl.target){cam.position.sub(t).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(t);}
 function v3SpinTick(now){if(!SPIN.on)return;const dt=Math.min(0.1,(now-SPIN.last)/1000);SPIN.last=now;v3Turn(2*Math.PI*dt/SPIN.secs);V3.ctl.update();SPIN.raf=requestAnimationFrame(v3SpinTick);}
 function v3Spin(on){if(on&&!v3CanSpin())on=false;if(on===SPIN.on){v3SpinUI();return;}SPIN.on=on;cancelAnimationFrame(SPIN.raf);
@@ -3833,57 +3844,78 @@ function v3TurnFit(box,c,off,asp){const T=THREE,tV=Math.tan(V3.persp.fov*Math.PI
   return dist*0.92;}
 // video: WebCodecs, frame-exact (one frame per step of the turn), muxed in the page (mp4-muxer, webm-muxer; MIT);
 // (WebCodecs needs https or a local file: GitHub Pages is https)
-const VID={fmt:'mp4',res:'1080',dur:8,fit:true,fps:30,cancel:false};
+const VID={fmt:'mp4',res:'1080',dur:8,fit:true,fps:30,cancel:false,mode:null,path:null,t0:0,t1:0};
 const VRES={'720':[1280,720,6e6,'720p'],'1080':[1920,1080,12e6,'1080p'],'2160':[3840,2160,40e6,'4K']};
 function vidCfg(fmt,res){const [w,h,br]=VRES[res];return {codec:fmt==='mp4'?(res==='720'?'avc1.4d401f':res==='1080'?'avc1.640028':'avc1.640033'):'vp09.00.51.08',width:w,height:h,bitrate:fmt==='mp4'?br:Math.round(br*0.7),framerate:VID.fps,...(fmt==='mp4'?{avc:{format:'avc'}}:{})};}
 async function vidSupport(){const S={};const wc=typeof VideoEncoder!=='undefined';
   for(const f of ['mp4','webm'])for(const r of Object.keys(VRES)){let ok=false;if(wc){try{ok=(await VideoEncoder.isConfigSupported(vidCfg(f,r))).supported;}catch(e){ok=false;}}
     S[f+r]=ok;}return S;}
 const vidMB=()=>{const [,,br]=VRES[VID.res];return br*(VID.fmt==='mp4'?1:0.7)*VID.dur/8/1e6;};
-function vidName(){return `Sightline_${slug()}_rotation_${VRES[VID.res][3]}_${VID.dur}s.${VID.fmt}`;}
-async function v3VidDlg(){if(!v3CanSpin())return;v3Spin(false);let d=$('v3VidDlg');if(d)d.remove();d=document.createElement('div');d.id='v3VidDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','vdT');
-  document.body.appendChild(d);document.documentElement.classList.add('busy');const S=await vidSupport();
+function vidName(){const k={rot:'rotation',day:'daylight',both:'rotation-daylight'}[VID.mode||'rot'];return `Sightline_${slug()}_${k}_${VRES[VID.res][3]}_${VID.dur}s.${VID.fmt}`;}
+// video export (decision 356): three kinds, each with one Sun path and compass on / off
+//   rot  = Stadium rotation: one 360° clockwise turn, seamless loop (Perspective)
+//   day  = Daylight study: the camera holds still while the sun moves from start to end time (any projection)
+//   both = Stadium rotation + Daylight study: one 360° turn while the sun moves from start to end (Perspective)
+function vidRange(){const S=sunSite(),day=sunDay(sunToday(),S);if(day.polarNight)return null;const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);return {lo,hi,day};}
+function dualHTML(a,b,lab){return `<div class="dual" data-dual="${a},${b}"><i class="dual-f"></i><input type="range" id="${a}" aria-label="${lab}: start"><input type="range" id="${b}" aria-label="${lab}: end"></div>`;}
+function dualSet(a,b,lo,hi,v0,v1){const A=$(a),B=$(b);if(!A)return;[A,B].forEach(x=>{x.min=lo;x.max=hi;x.step=1;});A.value=v0;B.value=v1;const f=A.parentNode.querySelector('.dual-f'),w=hi-lo||1;f.style.left=(100*(v0-lo)/w)+'%';f.style.width=(100*(v1-v0)/w)+'%';}
+function dualRead(e,a,b,gap){const A=$(a),B=$(b);let v0=+A.value,v1=+B.value;if(v1-v0<gap){if(e.target===A)v0=v1-gap;else v1=v0+gap;}return [Math.max(+A.min,v0),Math.min(+A.max,v1)];}
+async function v3VidDlg(){if(!V3.grp)return;v3Spin(false);sunPlay(false);let d=$('v3VidDlg');if(d)d.remove();d=document.createElement('div');d.id='v3VidDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','vdT');
+  document.body.appendChild(d);document.documentElement.classList.add('busy');const S=await vidSupport(),persp=v3CanSpin(),rg=vidRange();
   if(!S[VID.fmt+VID.res]){const alt=['mp4','webm'].flatMap(f=>['1080','720','2160'].map(r=>[f,r])).find(([f,r])=>S[f+r]);if(alt)[VID.fmt,VID.res]=alt;}
-  const any=Object.values(S).some(Boolean),seg=(k,opts)=>`<div class="seg" role="group">${opts.map(([v,l,dis])=>`<button type="button" data-${k}="${v}"${dis?' disabled':''}${String(VID[{vf:'fmt',vr:'res',vd:'dur',vx:'fit'}[k]])===String(v)?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join('')}</div>`;
+  if(!VID.mode||(!persp&&VID.mode!=='day'))VID.mode=persp?'rot':'day';if(VID.mode!=='rot'&&!rg)VID.mode='rot';if(VID.path==null)VID.path=SUN.on&&SUN.path;
+  if(rg){VID.t0=SUN.p0!=null?Math.max(rg.lo,SUN.p0):rg.lo;VID.t1=SUN.p1!=null?Math.min(rg.hi,SUN.p1):rg.hi;}
+  const any=Object.values(S).some(Boolean),seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l,dis])=>`<button type="button" data-${k}="${v}"${dis?' disabled':''}${String(cur)===String(v)?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join('')}</div>`;
   const hint={mp4:'Plays everywhere: PowerPoint, Keynote, Word, email, phones, Windows and Mac players.',webm:'About a third smaller. For web pages and Chrome, Edge and Firefox; PowerPoint and QuickTime may not play it.'};
-  const draw=()=>{d.innerHTML=`<div class="bz-box"><p class="bz-t" id="vdT">Download 3D rotation</p><p>One full clockwise turn, 360°, at ${VID.fps} frames per second. The last frame leads into the first, so the video loops without a jump.</p>
-    <div class="vf"><span>File type</span>${seg('vf',[['mp4','MP4 · H.264',!['720','1080','2160'].some(r=>S['mp4'+r])],['webm','WebM · VP9',!['720','1080','2160'].some(r=>S['webm'+r])]])}<p>${hint[VID.fmt]}</p></div>
-    <div class="vf"><span>Resolution</span>${seg('vr',Object.entries(VRES).map(([k,v])=>[k,`${v[3]} · ${v[0]}×${v[1]}`,!S[VID.fmt+k]]))}<p>${VID.res==='2160'?'For large screens and video walls; renders slowest.':VID.res==='720'?'Smallest file; fine for email and phones.':'Full HD: presentations and screens.'}</p></div>
-    <div class="vf"><span>Duration</span>${seg('vd',[8,16,24].map(n=>[n,n+' s']))}<p>${VID.dur*VID.fps} frames · one turn every ${VID.dur} seconds.</p></div>
-    <div class="vf"><span>Framing</span>${seg('vx',[[true,'Whole bowl'],[false,'As shown']])}<p>${VID.fit?'The camera keeps its height and steps back just enough to keep the whole bowl in frame all the way round.':'The camera keeps the current height, distance and centre; parts may leave the frame as it turns.'}</p></div>
+  const modeTxt={rot:'One full clockwise turn, 360°, that loops without a jump.',day:'The camera holds still while the sun moves from the start time to the end time, with its shadows.',both:'Stadium Rotation and Still Daylight Study together: one full clockwise turn while the sun moves from the start time to the end time.'};
+  const draw=()=>{const sunNeeded=VID.mode!=='rot',pathOK=sunNeeded||SUN.on,dt=sunToday(),site=sunSite();
+    d.innerHTML=`<div class="bz-box"><p class="bz-t" id="vdT">Download 3D video</p>
+    <div class="vf"><span>Video</span>${seg('vm',[['rot','Stadium Rotation',!persp],['day','Still Daylight Study',!rg],['both','Both',!persp||!rg]],VID.mode)}<p>${modeTxt[VID.mode]}${!persp?' Rotation needs the Perspective camera.':''}${!rg?' The sun does not rise on the chosen date.':''}</p></div>
+    ${sunNeeded?`<div class="vf"><span>Time range</span><div>${dualHTML('vdA','vdB','Time range')}<p class="vdr"><b id="vdA0"></b><b id="vdB0"></b></p></div><p>${esc(site.city==='Custom'?'Custom site':site.city)} · ${dtTxt(dt)} ${dt[0]} · sunrise ${hm(rg.day.rise||0)}, sunset ${hm(rg.day.set||1439)}. Site and date are set in step 8 Site / Solar Path.</p></div>`:''}
+    <div class="vf"><span>Sun path and compass</span>${seg('vp',[[true,'On',!pathOK],[false,'Off']],pathOK&&VID.path)}<p>${pathOK?'The dotted sun path, the sun, the compass ring and the axis lines, on or off in the video.':'Turn Sun on (3D toolbar or step 8) to show the sun path in a rotation.'}</p></div>
+    <div class="vf"><span>File type</span>${seg('vf',[['mp4','MP4 · H.264',!['720','1080','2160'].some(r=>S['mp4'+r])],['webm','WebM · VP9',!['720','1080','2160'].some(r=>S['webm'+r])]],VID.fmt)}<p>${hint[VID.fmt]}</p></div>
+    <div class="vf"><span>Resolution</span>${seg('vr',Object.entries(VRES).map(([k,v])=>[k,`${v[3]} · ${v[0]}×${v[1]}`,!S[VID.fmt+k]]),VID.res)}</div>
+    <div class="vf"><span>Duration</span>${seg('vd',[8,16,24].map(n=>[n,n+' s']),VID.dur)}<p>${VID.dur*VID.fps} frames at ${VID.fps} frames per second.</p></div>
+    <div class="vf"><span>Framing</span>${seg('vx',[[true,'Whole bowl',V3.proj!=='persp'],[false,'As shown']],V3.proj!=='persp'?false:VID.fit)}<p>${V3.proj!=='persp'?'Parallel and Plan views are recorded as shown.':VID.fit?'The camera keeps its height and steps back just enough to keep the whole bowl in frame.':'The camera keeps the current height, distance and centre.'}</p></div>
     <p style="padding:12px 0">${any?`About ${Math.max(1,Math.round(vidMB()))} MB · <b>${esc(vidName())}</b>`:'This browser cannot make video files here. Use a current Chrome, Edge, Safari (16.4 or later) or Firefox (130 or later), with the app opened from https or as a local file.'}</p>
-    <div class="vact"><button type="button" id="vdX">Cancel</button><button type="button" class="vgo" id="vdGo"${any&&S[VID.fmt+VID.res]?'':' disabled'}>Render and download</button></div></div>`;};
-  draw();d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.vf){VID.fmt=b.dataset.vf;if(!S[VID.fmt+VID.res])VID.res=['1080','720','2160'].find(r=>S[VID.fmt+r])||VID.res;draw();}
+    <div class="vact"><button type="button" id="vdX">Cancel</button><button type="button" class="vgo" id="vdGo"${any&&S[VID.fmt+VID.res]?'':' disabled'}>Render and download</button></div></div>`;
+    if(sunNeeded)vidDual();};
+  const vidDual=()=>{dualSet('vdA','vdB',rg.lo,rg.hi,VID.t0,VID.t1);$('vdA0').textContent='Start '+hm(VID.t0);$('vdB0').textContent='End '+hm(VID.t1);};
+  draw();d.addEventListener('input',e=>{if(e.target.id==='vdA'||e.target.id==='vdB'){[VID.t0,VID.t1]=dualRead(e,'vdA','vdB',10);vidDual();}});
+  d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.vm){VID.mode=b.dataset.vm;if(VID.mode!=='rot'&&VID.path==null)VID.path=true;draw();}
+    else if(b.dataset.vp){VID.path=b.dataset.vp==='true';draw();}
+    else if(b.dataset.vf){VID.fmt=b.dataset.vf;if(!S[VID.fmt+VID.res])VID.res=['1080','720','2160'].find(r=>S[VID.fmt+r])||VID.res;draw();}
     else if(b.dataset.vr){VID.res=b.dataset.vr;draw();}else if(b.dataset.vd){VID.dur=+b.dataset.vd;draw();}else if(b.dataset.vx){VID.fit=b.dataset.vx==='true';draw();}
     else if(b.id==='vdX'||b.id==='vdDone'){if(b.id==='vdX'&&VID.busy){VID.cancel=true;b.disabled=true;b.textContent='Cancelling…';return;}vidClose();}
     else if(b.id==='vdAgain'&&VID.blob)dlBlob(VID.blob,VID.blob.type,VID.file);
     else if(b.id==='vdGo')vidRun();});
   d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!VID.busy)vidClose();});(d.querySelector('#vdGo:not(:disabled)')||d.querySelector('#vdX')).focus();}
 function vidClose(){const d=$('v3VidDlg');if(d)d.remove();document.documentElement.classList.remove('busy');$('v3Vid').focus();}
-async function vidRun(){const d=$('v3VidDlg'),[W,H]=VRES[VID.res],N=VID.dur*VID.fps,file=vidName();VID.cancel=false;VID.busy=true;VID.blob=null;
-  d.querySelector('.bz-box').innerHTML=`<p class="bz-t" id="vdT">Rendering rotation</p><p id="vdS">Preparing ${W}×${H}…</p><div class="bz-bar"><i id="vdB" style="width:0%"></i></div><p id="vdN" style="color:var(--muted)">0 of ${N} frames</p><div class="vact"><button type="button" id="vdX">Cancel</button><span></span></div>`;d.querySelector('#vdX').focus();
-  const r=V3.r,cam=V3.persp,t0=V3.ctl.target.clone(),p0=cam.position.clone(),pr=r.getPixelRatio(),n0=cam.near,f0=cam.far,step=(k)=>{$('vdB').style.width=(100*k/N).toFixed(1)+'%';$('vdN').textContent=`${k} of ${N} frames`;};
-  let blob=null,err=null;
-  try{const box=v3Box(),c=VID.fit?box.getCenter(new THREE.Vector3()):t0.clone(),off=p0.clone().sub(t0);if(VID.fit){off.setLength(v3TurnFit(box,c,off,W/H));}
-    cam.near=off.length()/100;cam.far=off.length()*20;r.setPixelRatio(1);r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
-    const shoot=k=>{cam.position.copy(c).add(off.clone().applyAxisAngle(new THREE.Vector3(0,1,0),2*Math.PI*k/N));cam.lookAt(c);v3Render();};
+async function vidRun(){const d=$('v3VidDlg'),[W,H]=VRES[VID.res],N=VID.dur*VID.fps,file=vidName(),mode=VID.mode,turn=mode!=='day',sunMove=mode!=='rot';VID.cancel=false;VID.busy=true;VID.blob=null;
+  d.querySelector('.bz-box').innerHTML=`<p class="bz-t" id="vdT">Rendering video</p><p id="vdS">Preparing ${W}×${H}…</p><div class="bz-bar"><i id="vdB" style="width:0%"></i></div><p id="vdN" style="color:var(--muted)">0 of ${N} frames</p><div class="vact"><button type="button" id="vdX">Cancel</button><span></span></div>`;d.querySelector('#vdX').focus();
+  const r=V3.r,cam=V3.cam,ortho=cam===V3.ortho,t0=V3.ctl.target.clone(),p0=cam.position.clone(),pr=r.getPixelRatio(),n0=cam.near,f0=cam.far,step=(k)=>{$('vdB').style.width=(100*k/N).toFixed(1)+'%';$('vdN').textContent=`${k} of ${N} frames`;};
+  const sun0={on:SUN.on,path:SUN.path,min:SUN.min};let blob=null,err=null;
+  try{if(sunMove&&!SUN.on){SUN.on=true;}SUN.path=!!VID.path&&SUN.on;if(SUN.on)sunApply(true,true);
+    const box=v3Box(),fit=VID.fit&&!ortho,c=fit?box.getCenter(new THREE.Vector3()):t0.clone(),off=p0.clone().sub(t0);if(fit){off.setLength(v3TurnFit(box,c,off,W/H));}
+    r.setPixelRatio(1);r.setSize(W,H,false);if(ortho){const h=(cam.top-cam.bottom)/2;cam.left=-h*W/H;cam.right=h*W/H;cam.updateProjectionMatrix();}else{cam.near=off.length()/100;cam.far=off.length()*20;cam.aspect=W/H;cam.updateProjectionMatrix();}
+    const shoot=k=>{if(sunMove){SUN.min=VID.t0+(VID.t1-VID.t0)*(N>1?k/(N-1):0);sunApply(false,true);}
+      cam.position.copy(c).add(turn?off.clone().applyAxisAngle(new THREE.Vector3(0,1,0),2*Math.PI*k/N):off);cam.lookAt(c);v3Render();};
     const tick=()=>new Promise(res=>setTimeout(res,0));$('vdS').textContent='Rendering and encoding…';
     {const mux=VID.fmt==='mp4'?new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:VID.fps},fastStart:'in-memory'})
         :new WebMMuxer.Muxer({target:new WebMMuxer.ArrayBufferTarget(),video:{codec:'V_VP9',width:W,height:H,frameRate:VID.fps}});
       let encErr=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{encErr=e;}});enc.configure(vidCfg(VID.fmt,VID.res));
       for(let k=0;k<N;k++){if(VID.cancel||encErr)break;shoot(k);const fr=new VideoFrame(r.domElement,{timestamp:Math.round(k*1e6/VID.fps),duration:Math.round(1e6/VID.fps)});enc.encode(fr,{keyFrame:k%(VID.fps*2)===0});fr.close();
         while(enc.encodeQueueSize>4)await new Promise(res=>setTimeout(res,5));step(k+1);await tick();}
-      if(encErr)throw encErr;if(!VID.cancel){$('vdS').textContent='Finishing the file…';await enc.flush();mux.finalize();blob=new Blob([mux.target.buffer],{type:VID.fmt==='mp4'?'video/mp4':'video/webm'});}enc.close();}
-    }
+      if(encErr)throw encErr;if(!VID.cancel){$('vdS').textContent='Finishing the file…';await enc.flush();mux.finalize();blob=new Blob([mux.target.buffer],{type:VID.fmt==='mp4'?'video/mp4':'video/webm'});}enc.close();}}
   catch(e){err=e;}
-  finally{cam.position.copy(p0);V3.ctl.target.copy(t0);cam.near=n0;cam.far=f0;r.setPixelRatio(pr);v3Size();V3.ctl.update();v3Render();VID.busy=false;}
+  finally{cam.position.copy(p0);V3.ctl.target.copy(t0);if(!ortho){cam.near=n0;cam.far=f0;}r.setPixelRatio(pr);Object.assign(SUN,{on:sun0.on,path:sun0.path,min:sun0.min});v3Size();V3.ctl.update();sunApply(true);VID.busy=false;}
   const box=d.querySelector('.bz-box');if(!$('v3VidDlg'))return;
-  if(err||!blob){if(VID.cancel&&!err){vidClose();toast('Rotation video cancelled');return;}
+  if(err||!blob){if(VID.cancel&&!err){vidClose();toast('Video cancelled');return;}
     box.innerHTML=`<p class="bz-t" id="vdT">Video not made</p><p>${esc(String(err&&err.message||err||'Unknown error'))}</p><p>Try a lower resolution or the other file type.</p><div class="vact"><button type="button" id="vdDone">Close</button><span></span></div>`;box.querySelector('#vdDone').focus();return;}
   VID.blob=blob;VID.file=file;dlBlob(blob,blob.type,file);const mb=(blob.size/1048576).toFixed(1);
-  box.innerHTML=`<p class="bz-t" id="vdT">Rotation video ready</p><div class="vok"><i aria-hidden="true">✓</i><div><p class="vfile">${esc(file)}</p><p>${mb} MB · ${W}×${H} · ${VID.dur} s · ${N} frames. Saved to your downloads folder.</p></div></div>
-    <div class="vact"><button type="button" id="vdAgain">Download again</button><button type="button" class="vgo" id="vdDone">Done</button></div>`;box.querySelector('#vdDone').focus();toast('Rotation video downloaded ('+mb+' MB)');}
+  box.innerHTML=`<p class="bz-t" id="vdT">Video ready</p><div class="vok"><i aria-hidden="true">✓</i><div><p class="vfile">${esc(file)}</p><p>${mb} MB · ${W}×${H} · ${VID.dur} s · ${N} frames. Saved to your downloads folder.</p></div></div>
+    <div class="vact"><button type="button" id="vdAgain">Download again</button><button type="button" class="vgo" id="vdDone">Done</button></div>`;box.querySelector('#vdDone').focus();toast('Video downloaded ('+mb+' MB)');}
 // toolbar wiring: speed, rotate, stop, reset, video and the 3D model menu
 $('v3Tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.v3s){SPIN.secs=+b.dataset.v3s;v3SpinUI();}else if(b.id==='v3Spin')v3Spin(!SPIN.on);else if(b.id==='v3Stop')v3SpinStop();
@@ -3966,7 +3998,7 @@ function sunPathBuild(S,dt,day,c,R){const T=THREE,aux=V3.sunAux;aux.children.sli
     const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0xE8891A,dashSize:R*0.014,gapSize:R*0.014}));ln.computeLineDistances();aux.add(ln);
     if(hrs.length)aux.add(new T.Points(new T.BufferGeometry().setFromPoints(hrs),new T.PointsMaterial({color:0xE8891A,size:7,sizeAttenuation:false})));}}
 // apply the sun: light direction and strength, shadow camera fitted to the bowl and the shadows it throws, path and disc
-function sunApply(rebuildPath){if(!V3.r||!V3.sunL)return;const T=THREE,L=V3.sunL;
+function sunApply(rebuildPath,quiet){if(!V3.r||!V3.sunL)return;const T=THREE,L=V3.sunL;
   if(!SUN.on||!V3.grp){L.castShadow=false;L.intensity=0.55;L.position.set(-0.35,1,-0.55).multiplyScalar(300);L.target&&L.target.position.set(0,0,0);V3.hemi.intensity=0.62;V3.fill.intensity=0.28;if(V3.sunG&&V3.sunG.parent)V3.scene.remove(V3.sunG);V3.r.shadowMap.needsUpdate=true;v3Render();sunUI();return;}
   sunEnsure();if(!V3.sunG.parent)V3.scene.add(V3.sunG);const S=sunSite(),dt=sunToday(),day=sunDay(dt,S);
   if(day.rise!=null||day.set!=null||day.polarDay){const lo=day.polarDay?0:(day.rise!=null?day.rise:0),hi=day.polarDay?1439:(day.set!=null?day.set:1439);SUN.min=Math.min(Math.max(SUN.min,Math.ceil(lo)),Math.floor(hi));}
@@ -3982,7 +4014,7 @@ function sunApply(rebuildPath){if(!V3.r||!V3.sunL)return;const T=THREE,L=V3.sunL
   const sp=c.clone().add(sunVec(Math.max(p.alt,0),p.az,S).multiplyScalar(R));V3.sunDisc.position.copy(sp);V3.sunDisc.scale.setScalar(R*0.03);V3.sunGlow.position.copy(sp);V3.sunGlow.scale.set(R*0.22,R*0.22,1);
   V3.sunDisc.visible=V3.sunGlow.visible=SUN.path;V3.sunAux.visible=SUN.path;
   const key=JSON.stringify([S,dt,Math.round(R)]);if(rebuildPath||V3.sunKey!==key){V3.sunKey=key;sunPathBuild(S,dt,day,c,R);}
-  V3.r.shadowMap.needsUpdate=true;v3Render();sunUI();}
+  V3.r.shadowMap.needsUpdate=true;if(quiet)return;v3Render();sunUI();}
 // ---- step 8 Site / Solar Path in the control panel (355c; was a panel over the 3D view) ----
 function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
   const opts=SUN_SITES.map(r=>`<option value="${esc(r[0])}">${esc(r[0])}</option>`).join(''),nb=(id,u,ro)=>`<span class="numbox"><input type="${ro?'text':'number'}" id="${id}"${ro?' readonly tabindex="-1"':''}><span class="u" aria-hidden="true">${u}</span></span>`,
@@ -3999,7 +4031,9 @@ function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
    <p class="sp-n" id="spKeyN"></p>
    <div class="sl"><div class="sl-top"><label for="spTimeV">Time, sunrise to sunset</label><span class="sl-val">${nb('spTimeV','',true)}</span></div>${rng('spTime','Time of day, sunrise to sunset')}</div>
    <div class="sp-rs"><span id="spRise"></span><span id="spSet"></span></div>
-   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button></div>
+   <div class="lab">Play the day: time range</div>${dualHTML('spPA','spPB','Play the day')}
+   <div class="sp-rs"><b id="spPA0"></b><b id="spPB0"></b></div>
+   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button><button type="button" id="spPR" title="Reset the range to sunrise and sunset">Sunrise to sunset</button></div>
    <p class="sp-n" id="spAlt"></p>
    <div class="sl"><div class="sl-top"><label for="spStrB">Shadow strength (50 % default)</label><span class="sl-val">${nb('spStrB','%')}</span></div>${rng('spStr','Shadow strength')}</div>
    <div class="lab">Sun path and compass</div><div class="seg" role="group" aria-label="Sun path and compass"><button type="button" data-sp="1">Show</button><button type="button" data-sp="0">Hide</button></div>
@@ -4023,13 +4057,15 @@ function sunUI(){const st=$('sunStep');if(!st||!$('spCity'))return;const S=sunSi
   else{t.disabled=false;const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);t.min=lo;t.max=hi;t.step=1;t.value=SUN.min;$('spTimeV').value=hm(SUN.min);
     $('spRise').textContent=day.polarDay?'Sun up all day':`Sunrise ${hm(day.rise)}`;$('spSet').textContent=day.polarDay?'':`Sunset ${hm(day.set)}`;
     $('spAlt').textContent=`Sun ${Math.max(0,p.alt).toFixed(1)}° above the horizon, from ${Math.round(p.az)}° ${compass(p.az)}.`;}
-  const pl=$('spPlay');pl.setAttribute('aria-pressed',SUN.play?'true':'false');pl.classList.toggle('on',SUN.play);pl.textContent=SUN.play?'❚❚ Pause':'▶ Play the day';pl.title=SUN.play?'Pause':'Sweep the day, sunrise to sunset, in about 12 seconds (turns Sun on)';
+  {const key=JSON.stringify([dt,S.lat,S.lon,S.tz]);if(SUN.pKey!==key){SUN.pKey=key;SUN.p0=SUN.p1=null;}if(!day.polarNight){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set),a=SUN.p0!=null?Math.max(lo,SUN.p0):lo,b=SUN.p1!=null?Math.min(hi,SUN.p1):hi;dualSet('spPA','spPB',lo,hi,a,b);$('spPA0').textContent='Start '+hm(a);$('spPB0').textContent='End '+hm(b);}}
+  const pl=$('spPlay');pl.setAttribute('aria-pressed',SUN.play?'true':'false');pl.classList.toggle('on',SUN.play);pl.textContent=SUN.play?'❚❚ Pause':'▶ Play the day';pl.title=SUN.play?'Pause':'Play the chosen time range in about 12 seconds (turns Sun on)';
   const s=$('spStr');s.min=0;s.max=100;s.step=5;if(document.activeElement!==s)s.value=SUN.str;if(document.activeElement!==$('spStrB'))$('spStrB').value=SUN.str;}
 function sunShift(days){const d=sunToday(),u=new Date(Date.UTC(d[0],d[1]-1,d[2]+days));SUN.date=[u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate()];sunGo();}
 function sunGo(rebuild){if(SUN.on)sunApply(rebuild);else sunUI();try{panelSums();}catch(e){}}
 function sunSetRot(v,save){v=Math.round(Math.max(-360,Math.min(360,+v||0))*1e4)/1e4;if(save)sunSetSite({rot:v});else P.site=Object.assign({},sunSite(),{rot:v});sunGo(true);}
 function sunOnInput(e){const el=e.target,id=el.id;if(!el.closest||!el.closest('#sunStep'))return;
   if(id==='spTime'){SUN.min=+el.value;sunGo();}
+  else if(id==='spPA'||id==='spPB'){[SUN.p0,SUN.p1]=dualRead(e,'spPA','spPB',10);sunUI();try{panelSums();}catch(x){}}
   else if(id==='spRot'){const v=Math.round(+el.value);$('spRotB').value=v;sunSetRot(v,e.type==='change');}
   else if(id==='spRotB'&&e.type==='change'){let v=parseFloat(el.value);if(!isFinite(v))v=sunSite().rot||0;const c=Math.round(Math.max(-360,Math.min(360,v))*1e4)/1e4;if(c!==v)toast('Orientation: -360° to 360°, up to 4 decimals (+ clockwise, - counterclockwise)');sunSetRot(c,true);}
   else if(id==='spStr'||(id==='spStrB'&&e.type==='change')){SUN.str=Math.max(0,Math.min(100,Math.round((+el.value||0)/5)*5));sunGo();}
@@ -4042,11 +4078,12 @@ function sunOnClick(e){const b=e.target.closest('#sunStep button');if(!b)return;
   if(b.dataset.sp){SUN.path=b.dataset.sp==='1';sunGo();return;}
   if(b.dataset.sk){const [y,m,d]=b.dataset.sk.split('-').map(Number);SUN.date=[y,m,d];sunGo();return;}
   if(b.dataset.sr){const id=b.dataset.sr,dn=+b.dataset.sn;if(id==='spRot')sunSetRot((sunSite().rot||0)+dn,true);else if(id==='spTime'){SUN.min+=dn*5;sunGo();}else if(id==='spStr'){SUN.str=Math.max(0,Math.min(100,SUN.str+dn*5));sunGo();}return;}
+  if(b.id==='spPR'){SUN.p0=SUN.p1=null;sunUI();return;}
   if(b.id==='spPrev')sunShift(-1);else if(b.id==='spNext')sunShift(1);else if(b.id==='spPlay'){if(!SUN.on&&!SUN.play)sunToggle(true,true).then(()=>sunPlay(true));else sunPlay(!SUN.play);}}
 document.addEventListener('input',sunOnInput);document.addEventListener('change',sunOnInput);document.addEventListener('click',sunOnClick);
 // play the day: sunrise to sunset in about 12 seconds, then stops at sunset
 function sunPlay(on){SUN.play=on;cancelAnimationFrame(SUN.raf);const S=sunSite(),day=sunDay(sunToday(),S);if(on&&day.rise==null&&!day.polarDay){SUN.play=false;}
-  if(SUN.play){const lo=day.polarDay?0:day.rise,hi=day.polarDay?1439:day.set;if(SUN.min>=Math.floor(hi)-1)SUN.min=Math.ceil(lo);let last=performance.now();
+  if(SUN.play){const lo0=day.polarDay?0:day.rise,hi0=day.polarDay?1439:day.set,lo=SUN.p0!=null?Math.max(lo0,SUN.p0):lo0,hi=SUN.p1!=null?Math.min(hi0,SUN.p1):hi0;if(SUN.min<lo)SUN.min=Math.ceil(lo);if(SUN.min>=Math.floor(hi)-1)SUN.min=Math.ceil(lo);let last=performance.now();
     const tick=now=>{if(!SUN.play)return;const dt=Math.min(0.1,(now-last)/1000);last=now;SUN.min+=dt*(hi-lo)/12;if(SUN.min>=hi){SUN.min=Math.floor(hi);SUN.play=false;}sunGo();if(SUN.play)SUN.raf=requestAnimationFrame(tick);};SUN.raf=requestAnimationFrame(tick);}
   sunGo();}
 // Sun on / off: the toolbar's Sun button and the step's Off / On do the same; turning it on from the toolbar opens step 8
@@ -6344,7 +6381,7 @@ function titleCase(str){
       if(UNITS.has(lo))return p;                                       // keep units lowercase
       if(k===0&&!first&&!last&&SMALL.has(lo))return p;
       return p[0].toUpperCase()+p.slice(1);}).join('-');});}
-const SENTENCE='#hdrSeats .hs-tg,.calcbox,.cfgcustom,#busyDlg .bz-s,#busyDlg .bz-n,.pop-ph,.rcalc,.note-t,#pbRes,.hs-l,#pbStatus,.oname,#prStatus,#prDlg p,#setupDlg .su-hint,#setupDlg .su-card span,#setupDlg .su-tier span,#setupDlg .su-off,#setupDlg .su-form label em,.pi-sport,#secEd .se-n,#aisEd .se-n,#aisEd .se-h span,.hint,#verdict,#planNote,#ver,#toast,.brand p,.empty,script,style,textarea,input,.capt,.step-h p,.pdfhost,#engTable td,#refTable td,#egrTable td,#v3Fmt td,#codePanel td+td,#secPanel table.wrap td+td,#v33dm,#v3Glb,#v3Ifc,#v3Html,#v3VidDlg p,#v3VidDlg .seg button,#v3Tabs .v3sl,#sunStep p,#sunStep .sp-rs,#sunStep option,#sunStep .sp-st>span,#sunStep .sp-k,#sunStep .sp-o';   /* 354: the rotation video dialog's sentences, sizes and seconds */
+const SENTENCE='#hdrSeats .hs-tg,.calcbox,.cfgcustom,#busyDlg .bz-s,#busyDlg .bz-n,.pop-ph,.rcalc,.note-t,#pbRes,.hs-l,#pbStatus,.oname,#prStatus,#prDlg p,#setupDlg .su-hint,#setupDlg .su-card span,#setupDlg .su-tier span,#setupDlg .su-off,#setupDlg .su-form label em,.pi-sport,#secEd .se-n,#aisEd .se-n,#aisEd .se-h span,.hint,#verdict,#planNote,#ver,#toast,.brand p,.empty,script,style,textarea,input,.capt,.step-h p,.pdfhost,#engTable td,#refTable td,#egrTable td,#v3Fmt td,#codePanel td+td,#secPanel table.wrap td+td,#v33dm,#v3Glb,#v3Ifc,#v3Html,#v3VidDlg p,#v3VidDlg .seg button,#v3Tabs .v3sl,#sunStep p,#sunStep .sp-rs,#sunStep option,#sunStep .sp-st>span,#sunStep .sp-k,#sunStep .sp-o,#v3VidDlg .vdr';   /* 354: the rotation video dialog's sentences, sizes and seconds */
 function titleize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest(SENTENCE))continue;const t=titleCase(n.data);if(t!==n.data)n.data=t;}}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){const el=m.target.parentElement;if(el&&!el.closest(SENTENCE)){const t=titleCase(m.target.data);if(t!==m.target.data)m.target.data=t;}}
