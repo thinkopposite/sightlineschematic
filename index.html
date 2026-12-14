@@ -2630,7 +2630,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.13.07';
+const VERSION='2026.12.13.08';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3940,15 +3940,16 @@ function sunBox(){const T=THREE,box=new T.Box3();if(V3.grp)V3.grp.children.forEa
 function sunPathBuild(S,dt,day,c,R){const T=THREE,aux=V3.sunAux;aux.children.slice().forEach(o=>{aux.remove(o);o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose();}});
   const font=getComputedStyle(document.body).fontFamily||'Helvetica, Arial, sans-serif',lab=(t,col,sz)=>{const s=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`700 88px ${font}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='rgba(255,255,255,0.9)';x.strokeText(t,64,68);x.fillStyle=col;x.fillText(t,64,68);},128,128),depthWrite:false,transparent:true}));s.scale.set(sz,sz,1);return s;};
   // compass ring on the ground (355d): ticks every 30 and 45 deg with their bearings, N, E, S, W as plain small text; N and S at the ends of the sun path axis
-  const txt=(t,sz,col,w)=>{const W=w||128,s2=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`400 72px ${font}`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=col||'#111';x.fillText(t,W/2,66);},W,128),depthWrite:false,transparent:true}));s2.scale.set(sz*W/128,sz,1);return s2;};
+  const txt=(t,sz,col,w,wt)=>{const W=w||128,s2=new T.Sprite(new T.SpriteMaterial({map:sunTex(x=>{x.font=`${wt||400} 72px ${font}`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=col||'#111';x.fillText(t,W/2,66);},W,128),depthWrite:false,transparent:true}));s2.scale.set(sz*W/128,sz,1);return s2;};
   const rot=((S.rot||0)%360+360)%360,AX=R*1.18,y=0.08;
   // architectural centreline: long dash, gap, short dash, gap
   const cline=(a,b2,col)=>{const L=a.distanceTo(b2),d=b2.clone().sub(a).normalize(),u=R*0.004,pat=[12*u,3*u,2*u,3*u],seg=[];let t=0,k=0;while(t<L){const len=pat[k%4];if(k%2===0)seg.push(a.clone().add(d.clone().multiplyScalar(t)),a.clone().add(d.clone().multiplyScalar(Math.min(L,t+len))));t+=len;k++;}
     aux.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(seg),new T.LineBasicMaterial({color:col})));};
   {const pts=[];for(let i=0;i<=180;i++){const a=i/180*2*Math.PI;pts.push(new T.Vector3(c.x+R*Math.cos(a),0.06,c.z+R*Math.sin(a)));}const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0x6b6b6b,dashSize:R*0.012,gapSize:R*0.018}));ln.computeLineDistances();aux.add(ln);
-    const bs=[...new Set([...Array.from({length:12},(_,k)=>k*30),...Array.from({length:8},(_,k)=>k*45)])].sort((a,b)=>a-b),tk=[];
-    bs.forEach(b=>{const v=sunVec(0,b,S),big=b%90===0;tk.push(c.clone().add(v.clone().multiplyScalar(R*(big?0.95:0.97))).setY(0.06),c.clone().add(v.clone().multiplyScalar(R*1.03)).setY(0.06));
-      if(!big){const l=txt(b+'°',R*0.035,'#555',192);l.position.copy(c.clone().add(v.clone().multiplyScalar(R*0.91))).setY(R*0.012);aux.add(l);}});
+    // degree markers (355e): a short tick every 10 deg with its number; a long tick at 0, 45, 90, 180 and 270 deg with its number darker
+    const MAJ=[0,45,90,180,270],bs=[...new Set([...Array.from({length:36},(_,k)=>k*10),...MAJ])].sort((a,b)=>a-b),tk=[];
+    bs.forEach(b=>{const v=sunVec(0,b,S),big=MAJ.includes(b);tk.push(c.clone().add(v.clone().multiplyScalar(R*(big?0.94:0.985))).setY(0.06),c.clone().add(v.clone().multiplyScalar(R*(big?1.04:1.015))).setY(0.06));
+      const l=txt(b+'°',R*(big?0.036:0.03),big?'#111':'#8a8a8a',192,big?700:400);l.position.copy(c.clone().add(v.clone().multiplyScalar(R*(big?0.895:0.935)))).setY(R*0.012);aux.add(l);});
     aux.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(tk),new T.LineBasicMaterial({color:0x6b6b6b})));
     [['N',0,AX*1.05],['E',90,R*1.1],['S',180,AX*1.05],['W',270,R*1.1]].forEach(([t,b,r])=>{const l=txt(t,R*0.05),v=sunVec(0,b,S);l.position.copy(c.clone().add(v.multiplyScalar(r))).setY(R*0.015);aux.add(l);});}
   // stadium axis (plan north-south, black) and sun path axis (true north-south, red), 1 px centrelines, with the angle between their north ends on the field
