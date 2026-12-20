@@ -2657,7 +2657,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.19.04';
+const VERSION='2026.12.20.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2986,7 +2986,7 @@ function renderControls(){
   h+=`<p class="zhead">${groupName(P,ti,G[EDIT.g])}</p>`+zoneEditor(ti,G[EDIT.g])+'</div></section>';
   h+=step(4,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';   /* decision 358: Vomitories / Tunnels before Aisles / Seating sections */
   h+=step(5,'Aisles / Seating sections','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
-  h+=step(6,'Floor plate','A 6" concrete slab at ground level under Tier 1.')+floorStepHTML()+'</section>';   /* decision 360 */
+  h+=step(6,'Floor plate','One 6" concrete slab per tier: ground level, then the top tread of each tier below an upper tier.')+floorStepHTML()+'</section>';   /* decision 360 */
   h+=step(7,'Seat dimensions','Chairback and bench dimensions; the selected seat type sets the seats per row.')+seatDimEditor()+'</section>';
   h+=step(8,'Sightlines','Locked eye sight values, then solve every riser to the C-value.')+`<div class="eyes"><div class="lab" style="margin-top:0;color:var(--accent-deep)"><b>Eye sight values (do not change)</b></div><div class="seg"><button id="eyeLock" aria-pressed="${!EYELOCK}" class="${EYELOCK?'on':''}">${EYELOCK?'🔒 Locked':'🔓 Unlocked'}</button></div>`
     +slider('eye.sitH',`Sitting eye height (${imperial()?'1/2 inch':'5 mm'})`,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?12.7:5,'mm')+slider('eye.stH','Standing eye height, average 63.45" (1612 mm), '+EB_SHORT,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?1.27:1,'mm')+slider('eye.stHead','Standing head height, average 67.65" (1718 mm), '+EB_SHORT,imperial()?36*25.4:915,imperial()?90*25.4:2285,imperial()?1.27:1,'mm')+slider('eye.stSh','Standing shoulder height, average 55.65" (1414 mm), '+EB_SHORT,imperial()?30*25.4:760,imperial()?80*25.4:2030,imperial()?1.27:1,'mm')
@@ -3272,8 +3272,17 @@ function secGoal(zone,X,Y,fs){if(isSide(zone))return '';const F=0.3048*1000,sp=P
   else return '';
   return s+`<text x="${X(xl)}" y="${(+Y(top)-fs*.5).toFixed(0)}" font-size="${PT(6,fs*.6).toFixed(1)}" fill="var(--ink)" text-anchor="middle">Goal post</text>`;}
 // floor plate in the sections (360a): the ground slab under Tier 1, from the outside face of its leg wall to the back of its top tread, top at field level
-function floorSvg(tr,X,Y,lab){if(P.floor===false||!tr||!tr.length||tr[0].tier!==0)return '';const t=slabT(),x0=tr[0].x+t,l=tr[tr.length-1],x1=l.x+l.T;if(x1<=x0)return '';
-  return `<polygon points="${[[x0,0],[x1,0],[x1,-t],[x0,-t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="#B9B9B3" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+(lab?`<text x="${X(x0+lab.g)}" y="${(+Y(0)-lab.g*0.35).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${imperial()?'6\"':'150 mm'}</text>`:'');}
+// floor plates (360b): one per tier. Plate k carries Tier k+1: the ground plate (k = 0) at field level, from the outside face of the Tier 1 leg wall
+// to the back of the Tier 1 top tread; plate k >= 1 at the level of the top tread of Tier k, from the back of that top tread (or the outside face of
+// the Tier k+1 leg wall, whichever is further out) to the back of the Tier k+1 top tread. 6 in (150 mm) concrete, top of slab at its level.
+function floorPlates(rows){const t=slabT(),out=[],tiers=[...new Set(rows.map(r=>r.tier))].sort((a,b)=>a-b);
+  tiers.forEach(k=>{const up=rows.filter(r=>r.tier===k);if(!up.length)return;const ul=up[up.length-1],x1=ul.x+ul.T;let z=0,x0=up[0].x+t;
+    if(k>0){const lo=rows.filter(r=>r.tier===k-1);if(!lo.length)return;const ll=lo[lo.length-1];z=ll.z;x0=Math.max(ll.x+ll.T,up[0].x+t);}
+    if(x1>x0)out.push({k,z,x0,x1,t});});return out;}
+const floorName=k=>k?`Tier ${k} top tread`:'Ground level';
+function floorSvg(rows,X,Y,lab,only){if(P.floor===false||!rows||!rows.length)return '';let h='';
+  floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;h+=`<polygon points="${[[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="#B9B9B3" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
+    if(lab)h+=`<text x="${X(f.x0+lab.g)}" y="${(+Y(f.z)+lab.fz*1.25).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${imperial()?'6\"':'150 mm'}${f.k?', '+floorName(f.k).toLowerCase().replace('tier','Tier'):''}</text>`;});return h;}
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
@@ -3291,7 +3300,7 @@ function drawSection0(rows,o={}){
   if(fx>fs*3.2)s+=`<text x="${+X(0)+fx/2}" y="${(+Y(0)+band/2+bf*.36).toFixed(0)}" font-size="${bf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="600">Buffer zone ${L(fx)}</text>`;
   const tiers=[...new Set(rows.map(r=>r.tier))];
   const EX={},SK=new Set(),OSK=new Set();let EXtop='';tiers.forEach(ti=>{EX[ti]=secExtras(rows,ti,X,Y,o,0);});
-  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`+(ti===0?floorSvg(tr,X,Y,{g:fs*.3,fz:PT(6,TP(o,10,fs*.62))}):'');});
+  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`;});s+=floorSvg(rows,X,Y,{g:fs*.3,fz:PT(6,TP(o,10,fs*.62))});
   tiers.forEach(ti=>{const e=EX[ti];s+=e.s;EXtop+=e.top;e.skip.forEach(r=>SK.add(r));(e.oskip||[]).forEach(r=>OSK.add(r));});if(o.cut&&o.cut!=='sv')s+=secGoal(o.zone,X,Y,fs);
   tiers.forEach(ti=>{if(!ti)return;const tr=rows.filter(r=>r.tier===ti),f=tr[0],lo=rows.filter(r=>r.tier===ti-1),lb=lo[lo.length-1],cz=lb.z;
     const cx0=lb.x+lb.T,cx1=Math.max(cx0+4000,f.x);                                   // concourse floor behind the tier below
@@ -3369,7 +3378,7 @@ function drawDetail0(all,o={}){
     +`<text x="${f1(+X(0)/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">${surf()}</text>`
     +`<text x="${f1(+X(0)+bufX/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">Buffer zone</text>`
     +`<line x1="${X(0)}" y1="${f1(+Y(0)+band)}" x2="${X(0)}" y2="${f1(+Y(0)-fs*1.6)}" stroke="${FOCAL}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${X(0)}" cy="${Y(0)}" r="${f1(fs*.22)}" fill="var(--ink)"/>`;}
-  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}><polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>'+(ti===0?floorSvg(rs,X,Y):'');
+  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}><polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>'+floorSvg(all,X,Y,null,ti);
   s+=(imperial()?aegSvg(r0,X,Y):'')+`<rect x="${X(r0.x+RAIL_SET-25.4)}" y="${Y(r0.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"/>`;   // 26 in guard rail, 2 in thick, centreline 3 in behind the riser
   s+=EXd.s+EXd.top;if(o.cut&&o.cut!=='sv'&&!NF)s+=secGoal(o.zone,X,Y,fs);
   // sightlines to the point of focus
@@ -3651,11 +3660,12 @@ function drawIso(){
 }
 // ---------- step 6 Floor plate (decision 360): a concrete slab at ground level under Tier 1, 6 in (150 mm international) thick, top at field level;
 // inside edge on the outside face of the Tier 1 leg wall, outside edge at the back of the Tier 1 top tread. On by default; shown in the 3D view and the downloads.
-function floorInfo(){const t=slabT(),k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].some(r=>r.tier===0))||'T',rs=(ZR&&ZR[k0]||[]).filter(r=>r.tier===0);
-  const w=rs.length?(rs[rs.length-1].x+rs[rs.length-1].T)-(rs[0].x+t):0;return {t:imperial()?'6"':'150 mm',w:L(w),side:zoneName(P,k0)};}
+function floorInfo(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',fp=floorPlates(ZR&&ZR[k0]||[]);return {t:imperial()?'6"':'150 mm',side:zoneName(P,k0),fp};}
 function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
-  return `<div class="lab">Floor plate in the 3D view and downloads</div><div class="seg" role="group" aria-label="Floor plate"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>
-   <div class="lab">Floor plate</div><p class="fl-n">Level: ground, top of slab at field level</p><p class="fl-n">Thickness: ${f.t} concrete</p><p class="fl-n">Inside edge: outside face of the Tier 1 leg wall</p><p class="fl-n">Outside edge: back edge of the Tier 1 top tread</p><p class="fl-n" id="flW">Width: ${f.w} (${esc(f.side)})</p>`;}
+  return `<div class="lab">Floor plates in the 3D view, sections and downloads</div><div class="seg" role="group" aria-label="Floor plates"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>
+   <p class="fl-n">One floor plate per tier: ${f.fp.length} tier${f.fp.length>1?"s":""}, ${f.fp.length} plate${f.fp.length>1?"s":""}. Each is ${f.t} concrete, top of slab at its level.</p>
+   <div id="flList">${floorListHTML(f)}</div>`;}
+function floorListHTML(f){return f.fp.map(p=>`<div class="lab">${p.k+1}. ${floorName(p.k)}</div><p class="fl-n">Level: ${p.k?`${L(p.z)} above the field (top of the Tier ${p.k} top tread)`:'ground, top of slab at field level'}</p><p class="fl-n">Inside edge: ${p.k?`back of the Tier ${p.k} top tread (or the outside face of the Tier ${p.k+1} leg wall, if further out)`:'outside face of the Tier 1 leg wall'}</p><p class="fl-n">Outside edge: back edge of the Tier ${p.k+1} top tread</p><p class="fl-n">Width: ${L(p.x1-p.x0)} (${esc(f.side)})</p>`).join('');}
 // ---------- 3D view (WebGL; three.js r147 in vendor/three): the live bowl, rotate / pan / zoom; .glb download ----------
 // model coordinates as in the isometric view (x, y north, z up, metres); three.js is y-up: (x, y, z) -> (x, z, -y)
 const V3={on:false,ready:null,r:null,scene:null,cam:null,ctl:null,grp:null,tm:null,fitted:false,view:'SE',proj:'persp',oh:100};
@@ -3719,16 +3729,17 @@ function model3D(){const OFF=offPolys(),gone=goneAisles(M&&M.AL),out=[],edges=[]
       if(!closed){if(!hid[0])cap(0,0);if(!hid[np-1])cap(m-1,np-1);}
       const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Tier ${ti+1} ${sn}`,meta:{ti,props:{Tier:ti+1,Stand:sn,Rows:rows.length,Seats:Math.round(((M.zoneSeats||[])[ti]||{})[z]||0),'Row 1 tread height':+(rows[0].z/1000).toFixed(4),'Top tread height':+(rows[rows.length-1].z/1000).toFixed(4)}}});}
     out.push({name:`Tier ${ti+1}`,kind:'stand',tri,parts,col:rgbOf(tierFill(ti))});});
-  /* floor plate (decision 360): ground slab under Tier 1, from the outside face of its leg wall to the back of its top tread, top at field level */
-  if(P.floor!==false&&CH[0]){const tri=[],parts=[],t=slabT()/1000,z1=0,z0=-t;
-    for(const z of Object.keys(CH[0])){const rows=ZR[z].filter(r=>r.tier===0);if(!rows.length)continue;const t0=tri.length,closed=CH[0][z]==='ring',di=(rows[0].x+slabT())/1000,l=rows[rows.length-1],dO=(l.x+l.T)/1000;
-      const st=closed?stations(bp):chainStations(CH[0][z]).map(([x,y,nx,ny])=>[x,-y,nx,-ny]).reverse(),P2=(q,d)=>[q[0]+q[2]*d,q[1]+q[3]*d],m=st.length,ns=closed?m:m-1;
+  /* floor plates (decision 360, 360b): one per tier, see floorPlates(); stations of the tier each plate carries */
+  if(P.floor!==false){const tri=[],parts=[],T=slabT()/1000;
+    for(let k=0;k<CH.length;k++){if(!CH[k])continue;for(const z of Object.keys(CH[k])){const f=floorPlates(ZR[z]).find(p=>p.k===k);if(!f)continue;
+      const t0=tri.length,closed=CH[k][z]==='ring',di=f.x0/1000,dO=f.x1/1000,z1=f.z/1000,z0=z1-T;
+      const st=closed?stations(bp):chainStations(CH[k][z]).map(([x,y,nx,ny])=>[x,-y,nx,-ny]).reverse(),P2=(q,d)=>[q[0]+q[2]*d,q[1]+q[3]*d],m=st.length,ns=closed?m:m-1;
       for(let i=0;i<ns;i++){const a2=st[i],b2=st[(i+1)%m],ai=P2(a2,di),ao=P2(a2,dO),bi=P2(b2,di),bo=P2(b2,dO);
         tri.push([...ai,z1],[...ao,z1],[...bo,z1],[...ai,z1],[...bo,z1],[...bi,z1]);tri.push([...ai,z0],[...bo,z0],[...ao,z0],[...ai,z0],[...bi,z0],[...bo,z0]);
         tri.push([...ai,z0],[...ai,z1],[...bi,z1],[...ai,z0],[...bi,z1],[...bi,z0]);tri.push([...ao,z0],[...bo,z1],[...ao,z1],[...ao,z0],[...bo,z0],[...bo,z1]);}
       if(!closed)[0,m-1].forEach(j=>{const i0=P2(st[j],di),o0=P2(st[j],dO);tri.push([...i0,z0],[...o0,z0],[...o0,z1],[...i0,z0],[...o0,z1],[...i0,z1]);});
-      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${sn}`,meta:{ti:0,mark:'FP-'+zoneName(P,z,true),props:{Level:'Ground',Stand:sn,Thickness:imperial()?'6 in':'150 mm','Inside edge':'Outside face of the Tier 1 leg wall','Outside edge':'Back of the Tier 1 top tread'}}});}
-    if(tri.length)out.push({name:'Floor plate (ground)',kind:'floor',tri,parts,col:[196,196,190]});}
+      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${floorName(k)} ${sn}`,meta:{ti:k,mark:`FP${k}-`+zoneName(P,z,true),props:{Level:k?`Tier ${k} top tread, ${L(f.z)}`:'Ground',Stand:sn,Thickness:imperial()?'6 in':'150 mm','Carries':`Tier ${k+1}`}}});}}
+    if(tri.length)out.push({name:'Floor plates',kind:'floor',tri,parts,col:[196,196,190]});}
   {const tri=[],parts=[];for(const pc of aislePieces()){if(gone.has(pc.aisle))continue;const t0=tri.length;for(const fc of pc.faces){const q=fc.idx.map(i=>pc.V[i]);
       if(q.length===4)tri.push(q[0],q[1],q[2],q[0],q[2],q[3]);else{const ax=Math.abs(fc.out[0])>Math.abs(fc.out[1])?1:0,p2=q.map(v=>[v[ax],v[2]]);earClip(p2).forEach(([a,b,c2])=>tri.push(q[a],q[b],q[c2]));}
       if(fc.out[2]>0.9&&q.length===4)edges.push(q[1],q[2]);}
@@ -4183,7 +4194,7 @@ function buildIFC(){const parts=modelParts(),L=[];let n=0;const E=t=>{L.push(`#$
     const cl=E(`IFCCARTESIANPOINTLIST3D((${pts.map(q=>`(${q.map(ifcR).join(',')})`).join(',')}))`),fs=E(`IFCTRIANGULATEDFACESET(${cl},$,$,(${f.map(t=>`(${t.map(i=>i+1).join(',')})`).join(',')}),$)`);
     E(`IFCSTYLEDITEM(${fs},(${style(p.col)}),$)`);const sr=E(`IFCSHAPEREPRESENTATION(${body},'Body','Tessellation',(${fs}))`),pds=E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${sr}))`),lp=E(`IFCLOCALPLACEMENT(${pl[p.meta.ti]},${ax})`);
     const el=p.kind==='stand'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Seating tier (raker and treads) by stand')},'Seating tier',${lp},${pds},$,.NOTDEFINED.)`)
-      :p.kind==='floor'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Ground floor plate under Tier 1: 6 in concrete, from the outside face of the Tier 1 leg wall to the back of the Tier 1 top tread')},'Floor plate',${lp},${pds},$,.FLOOR.)`)
+      :p.kind==='floor'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Floor plate, 6 in concrete, one per tier (ground level, then the top tread of each tier below an upper tier)')},'Floor plate',${lp},${pds},$,.FLOOR.)`)
       :p.kind==='vom'?E(`IFCWALL('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Vomitory side walls (tops 26 in above the nosings) and header over the top tread')},'Vomitory',${lp},${pds},${ifcStr(p.meta.mark||'')},.NOTDEFINED.)`)
       :p.kind==='guard'?E(`IFCRAILING('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr(/^Aisle/.test(p.name)?'42 in aisle-end guard, side-mounted on the tier front (IBC 2024 1030.17.4)':'Sightline guard along the tier front, side-mounted (IBC 2024 1030.17.3)')},${ifcStr(/^Aisle/.test(p.name)?'Aisle-end guard':'Sightline guard')},${lp},${pds},${ifcStr(p.meta.mark||'')},.GUARDRAIL.)`)
       :p.kind==='platform'?E(`IFCBUILDINGELEMENTPROXY('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Wheelchair platform: infill over the two rows below the top row, level with the top tread, front face 6 in behind the row riser')},'Wheelchair platform',${lp},${pds},${ifcStr(p.meta.mark||'')},.ELEMENT.)`)
@@ -6554,13 +6565,13 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
     ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
-    ()=>{const f=floorInfo();return P.floor===false?'Off':`${f.t} concrete at ground level · ${f.w} wide (${f.side})`;},
+    ()=>{const f=floorInfo();return P.floor===false?'Off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete · `+f.fp.map(p=>p.k?'T'+p.k+' top tread':'ground').join(', ');},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${+(+(S.rot||0)).toFixed(4)}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
     ()=>`Locked · maximum rows ${P.rowMax.slice(0,n).join(' / ')}`,
     ()=>'PDF sets, schedules, 3D models'][i]();}catch(e){return '';}}
-function panelSums(){try{const fw=$('flW');if(fw){const f=floorInfo();fw.textContent=`Width: ${f.w} (${f.side})`;}}catch(e){}panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.step-h .sum');if(e)e.textContent=panelSum(i);});}
+function panelSums(){try{const fl=$('flList');if(fl)fl.innerHTML=floorListHTML(floorInfo());}catch(e){}panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.step-h .sum');if(e)e.textContent=panelSum(i);});}
 function panelApply(){panelSteps().forEach((sec,i)=>{const on=i===PANEL.open;sec.classList.toggle('shut',!on);const h=sec.querySelector('.step-h');if(h)h.setAttribute('aria-expanded',String(on));});}
 function panelOpen(i,scroll){PANEL.open=i;panelApply();if(scroll&&i>=0){const sec=panelSteps()[i],a=document.querySelector('aside');if(sec&&a&&getComputedStyle(a).overflowY!=='visible')a.scrollTo({top:Math.max(0,sec.offsetTop-4)});else if(sec)sec.scrollIntoView({block:'start'});}}
 function panelOpenEl(sec){const i=panelSteps().indexOf(sec);if(i>=0&&i!==PANEL.open)panelOpen(i,false);}
