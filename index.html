@@ -2657,7 +2657,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.20.04';
+const VERSION='2026.12.20.05';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3272,6 +3272,24 @@ function secGoal(zone,X,Y,fs){if(isSide(zone))return '';const F=0.3048*1000,sp=P
   else return '';
   return s+`<text x="${X(xl)}" y="${(+Y(top)-fs*.5).toFixed(0)}" font-size="${PT(6,fs*.6).toFixed(1)}" fill="var(--ink)" text-anchor="middle">Goal post</text>`;}
 // floor plate in the sections (360a): the ground slab under Tier 1, from the outside face of its leg wall to the back of its top tread, top at field level
+// ---------- levels (decision 362): a level at the ground, at each concourse (the top tread of each tier below another) and at the top of the bowl
+// (the top tread of the top tier). 1 px centreline (long dash, gap, short dash, gap) with the alternating-quadrant datum head on the right of the
+// section, the name above the line and the elevation below. Elevations from the ground: Project elevation (default EL. +0'-0") or Site elevation,
+// each with its own ground value (P.lv). On by default.
+const LV=()=>Object.assign({on:true,ref:'proj',proj:0,site:0},P.lv||{});
+function levelList(rows){const tiers=[...new Set(rows.map(r=>r.tier))].sort((a,b)=>a-b),out=[{name:'Ground level',z:0}];if(!tiers.length)return out;
+  tiers.slice(0,-1).forEach((k,i)=>{const tr=rows.filter(r=>r.tier===k);if(tr.length)out.push({name:i===0?'Main concourse':i===1?'Upper concourse':`Concourse ${i+1}`,z:tr[tr.length-1].z});});
+  const tt=rows.filter(r=>r.tier===tiers[tiers.length-1]);if(tt.length)out.push({name:'Top of bowl',z:tt[tt.length-1].z});return out;}
+function elTxt(z){const v=(LV().ref==='site'?LV().site:LV().proj)+z,sg=v<-0.5?'-':'+',a=Math.abs(v);
+  if(!imperial())return `EL. ${sg}${(a/1000).toFixed(3)} m`;let i=Math.round(a/25.4*2)/2,ft=Math.floor(i/12);i=i-ft*12;const w=Math.floor(i),h=i-w>0?' ½':'';return `EL. ${sg}${ft}'-${w}${h}"`;}
+function levelsSvg(rows,X,Y,xa,xb,fs,fz,zlo,zhi){if(!LV().on||!rows||!rows.length)return '';const r=fs*.55,xh=xb-r,d=[fs*1.2,fs*.25,fs*.25,fs*.25].map(v=>v.toFixed(1)).join(' ');let h='';
+  levelList(rows).forEach(l=>{if(zlo!=null&&(l.z<zlo||l.z>zhi))return;const y=+Y(l.z),cx=+X(xh),xl=+X(xa);
+    h+=`<g class="lvl"><line x1="${xl.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(cx-r).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="${(fs*.022).toFixed(2)}" stroke-dasharray="${d}"/>`
+      +`<circle cx="${cx.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--panel,#fff)" stroke="var(--ink)" stroke-width="${(fs*.03).toFixed(2)}"/>`
+      +`<path d="M${cx.toFixed(1)},${y.toFixed(1)}L${cx.toFixed(1)},${(y-r).toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0,1 ${(cx+r).toFixed(1)},${y.toFixed(1)}Z" fill="var(--ink)"/>`
+      +`<path d="M${cx.toFixed(1)},${y.toFixed(1)}L${cx.toFixed(1)},${(y+r).toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0,1 ${(cx-r).toFixed(1)},${y.toFixed(1)}Z" fill="var(--ink)"/>`
+      +`<text x="${(cx-r-fs*.3).toFixed(1)}" y="${(y-fz*.4).toFixed(1)}" font-size="${fz}" font-weight="700" text-anchor="end" fill="var(--ink)">${l.name}</text>`
+      +`<text x="${(cx-r-fs*.3).toFixed(1)}" y="${(y+fz*1.15).toFixed(1)}" font-size="${fz}" text-anchor="end" fill="var(--ink)">${elTxt(l.z)}</text></g>`;});return h;}
 // floor plates (360b): one per tier. Plate k carries Tier k+1: the ground plate (k = 0) at field level, from the outside face of the Tier 1 leg wall
 // to the back of the Tier 1 top tread; plate k >= 1 at the level of the top tread of Tier k, from the back of that top tread (or the outside face of
 // the Tier k+1 leg wall, whichever is further out) to the back of the Tier k+1 top tread. 6 in (150 mm) concrete, top of slab at its level.
@@ -3286,7 +3304,7 @@ function floorSvg(rows,X,Y,lab,only){if(P.floor===false||!rows||!rows.length)ret
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
-  const X1=maxX+2500,X0=Math.min(-8000,rows[0].x-10000,-0.16*(X1+8000)),W=X1-X0,fs=o.fs||W/80,dot=o.fs?fs*.16:W/450;
+  const X1=maxX+2500+(LV().on?9000:0),X0=Math.min(-8000,rows[0].x-10000,-0.16*(X1+8000)),W=X1-X0,fs=o.fs||W/80,dot=o.fs?fs*.16:W/450;   /* room for the level heads (362) */
   const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut&&o.cut!=='sv'?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
   const X=x=>(x-X0).toFixed(0),Y=z=>(Z1-z).toFixed(0),K=SecDim(X,Y,fs*.9,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:PT(8,T9(o,null))});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" data-fs="${fs.toFixed(2)}" role="img" aria-label="Bowl section with sightlines">`;
@@ -3300,7 +3318,7 @@ function drawSection0(rows,o={}){
   if(fx>fs*3.2)s+=`<text x="${+X(0)+fx/2}" y="${(+Y(0)+band/2+bf*.36).toFixed(0)}" font-size="${bf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="600">Buffer zone ${L(fx)}</text>`;
   const tiers=[...new Set(rows.map(r=>r.tier))];
   const EX={},SK=new Set(),OSK=new Set();let EXtop='';tiers.forEach(ti=>{EX[ti]=secExtras(rows,ti,X,Y,o,0);});
-  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`;});s+=floorSvg(rows,X,Y);   /* no plate labels (361) */
+  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`;});s+=floorSvg(rows,X,Y);   /* no plate labels (361) */s+=levelsSvg(rows,X,Y,X0+fs*.4,X1-fs*.6,fs,PT(6,TP(o,10,fs*.62)));   /* levels (362) */
   tiers.forEach(ti=>{const e=EX[ti];s+=e.s;EXtop+=e.top;e.skip.forEach(r=>SK.add(r));(e.oskip||[]).forEach(r=>OSK.add(r));});if(o.cut&&o.cut!=='sv')s+=secGoal(o.zone,X,Y,fs);
   tiers.forEach(ti=>{if(!ti)return;const tr=rows.filter(r=>r.tier===ti),f=tr[0],lo=rows.filter(r=>r.tier===ti-1),lb=lo[lo.length-1],cz=lb.z;
     const cx0=lb.x+lb.T,cx1=Math.max(cx0+4000,f.x);                                   // concourse floor behind the tier below
@@ -3663,9 +3681,15 @@ function drawIso(){
 function floorInfo(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',fp=floorPlates(ZR&&ZR[k0]||[]);return {t:imperial()?'6"':'150 mm',side:zoneName(P,k0),fp};}
 function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
   return `<div class="lab">Floor plates in the 3D view, sections and downloads</div><div class="seg" role="group" aria-label="Floor plates"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>
-   <p class="fl-n">One floor plate per tier: ${f.fp.length} tier${f.fp.length>1?"s":""}, ${f.fp.length} plate${f.fp.length>1?"s":""}. Each is ${f.t} concrete, top of slab at its level.</p>
-   <div id="flList">${floorListHTML(f)}</div>`;}
-function floorListHTML(f){return f.fp.map(p=>`<div class="lab">${p.k+1}. ${floorName(p.k)}</div><p class="fl-n">Level: ${p.k?`${L(p.z)} above the field (top of the Tier ${p.k} top tread)`:'ground, top of slab at field level'}</p><p class="fl-n">Inside edge: ${p.k?`back of the Tier ${p.k} top tread (or the outside face of the Tier ${p.k+1} leg wall, if further out)`:'outside face of the Tier 1 leg wall'}</p><p class="fl-n">Outside edge: back edge of the Tier ${p.k+1} top tread</p><p class="fl-n">Width: ${L(p.x1-p.x0)} (${esc(f.side)})</p>`).join('');}
+
+   <div id="flList">${floorListHTML(f)}</div>${levelsStepHTML()}`;}
+function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v.site:v.proj)/(imperial()?304.8:1000);
+  return `<div class="lab">Levels in the sections</div><div class="seg" role="group" aria-label="Levels"><button type="button" data-lv="0" class="${v.on?'':'on'}" aria-pressed="${!v.on}">Off</button><button type="button" data-lv="1" class="${v.on?'on':''}" aria-pressed="${v.on}">On</button></div>
+   <div class="lab">Elevation reference</div><div class="seg" role="group" aria-label="Elevation reference"><button type="button" data-lvr="proj" class="${v.ref==='proj'?'on':''}" aria-pressed="${v.ref==='proj'}">Project elevation</button><button type="button" data-lvr="site" class="${v.ref==='site'?'on':''}" aria-pressed="${v.ref==='site'}">Site elevation</button></div>
+   <div class="sl"><div class="sl-top"><label for="lvG">Ground level, ${v.ref==='site'?'site':'project'} elevation (${v.ref==='site'?'above datum':'EL. +0 default'})</label><span class="sl-val"><span class="numbox"><input type="number" id="lvG" step="${imperial()?'0.01':'0.001'}" value="${+g.toFixed(imperial()?2:3)}"><span class="u" aria-hidden="true">${u}</span></span></span></div></div>
+   <div id="lvList">${levelListHTML()}</div>`;}
+function levelListHTML(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',rs=ZR&&ZR[k0]||[];return levelList(rs).map(l=>`<p class="fl-n"><b>${l.name}</b> · ${elTxt(l.z)}</p>`).join('');}
+function floorListHTML(f){return `<p class="fl-n">One floor plate per tier: ${f.fp.length} tier${f.fp.length>1?"s":""}, ${f.fp.length} plate${f.fp.length>1?"s":""}. Each is ${f.t} concrete, top of slab at its level.</p>`+f.fp.map(p=>`<div class="lab">${p.k+1}. ${floorName(p.k)}</div><p class="fl-n">Level: ${p.k?`${L(p.z)} above the field (top of the Tier ${p.k} top tread)`:'ground, top of slab at field level'}</p><p class="fl-n">Inside edge: ${p.k?`back of the Tier ${p.k} top tread (or the outside face of the Tier ${p.k+1} leg wall, if further out)`:'outside face of the Tier 1 leg wall'}</p><p class="fl-n">Outside edge: back edge of the Tier ${p.k+1} top tread</p><p class="fl-n">Width: ${L(p.x1-p.x0)} (${esc(f.side)})</p>`).join('');}
 // ---------- 3D view (WebGL; three.js r147 in vendor/three): the live bowl, rotate / pan / zoom; .glb download ----------
 // model coordinates as in the isometric view (x, y north, z up, metres); three.js is y-up: (x, y, z) -> (x, z, -y)
 const V3={on:false,ready:null,r:null,scene:null,cam:null,ctl:null,grp:null,tm:null,fitted:false,view:'SE',proj:'persp',oh:100};
@@ -4134,6 +4158,7 @@ function sbUI(){const bar=$('v3Sb');if(!bar)return;bar.hidden=!(SUN.on&&V3.grp);
   const r=S.rot||0,n=((r%360)+360)%360,rr=$('sbRot');if(document.activeElement!==rr)rr.value=Math.round(n)%360;$('sbRotV').value=`${+(+r).toFixed(1)}°`;
   {const rg=$('sbRg'),showR=(SPIN.mode==='move'||SPIN.mode==='sun')&&!day.polarNight;rg.hidden=!showR;if(showR){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set),r=sunRangeNow()||[lo,hi];dualSet('sbPA','sbPB',lo,hi,r[0],r[1]);$('sbPA0').value=hm(r[0]);$('sbPB0').value=hm(r[1]);}}
   const pl=$('sbPlay');pl.setAttribute('aria-pressed',SUN.play?'true':'false');pl.textContent=SUN.play?'❚❚':'▶';pl.title=SUN.play?'Pause':'Play the day (the time range set in step 8)';}
+document.addEventListener('change',e=>{if(e.target.id!=='lvG')return;const v=LV(),n=parseFloat(e.target.value);v[v.ref]=(isFinite(n)?n:0)*(imperial()?304.8:1000);P.lv=v;update();renderControls();});   /* ground elevation (362) */
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='sbPA'||id==='sbPB'){[SUN.p0,SUN.p1]=dualRead(e,'sbPA','sbPB',10);sunUI();try{panelSums();}catch(x){}return;}if(id==='sbTime'){SUN.min=+e.target.value;sunGo();}else if(id==='sbRot')sunSetRot(Math.round(+e.target.value),false);});
 document.addEventListener('change',e=>{if(e.target.id==='sbRot')sunSetRot(Math.round(+e.target.value),true);});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sbPlay'))sunPlay(!SUN.play);});
@@ -5257,7 +5282,8 @@ $('controls').addEventListener('change',e=>{const t=e.target;   /* step 4 Vomito
   if(t.dataset.vom){const on=P.vomOn||(P.vomOn={});if(t.checked)on[t.dataset.vom]=true;else delete on[t.dataset.vom];update();return;}
   if(t.dataset.vomk!=null){P.vomK=Math.max(1,Math.round(+t.value||5));update();return;}
   if(t.dataset.vomc!=null){VT(+t.dataset.vomc).c=Math.max(0,Math.round(+t.value||1)-1);update();return;}});
-$('controls').addEventListener('click',e=>{const fb=e.target.closest('[data-fl]');if(fb){P.floor=fb.dataset.fl==='1';update();renderControls();return;}   /* floor plate on / off (decision 360) */
+$('controls').addEventListener('click',e=>{const fb=e.target.closest('[data-fl]');if(fb){P.floor=fb.dataset.fl==='1';update();renderControls();return;}
+  const lb=e.target.closest('[data-lv],[data-lvr]');if(lb){const v=LV();if(lb.dataset.lv)v.on=lb.dataset.lv==='1';else v.ref=lb.dataset.lvr;P.lv=v;update();renderControls();return;}   /* levels (362) */   /* floor plate on / off (decision 360) */
   const sb=e.target.closest('[data-sv],[data-svauto],[data-svlink]');if(sb){const o=svOpt();if(sb.dataset.svauto)svSet(o,sb.dataset.svauto,'rows',null);else if(sb.dataset.svlink){const [lk,v]=sb.dataset.svlink.split(':');o[lk]=v==='1';if(o[lk]){const [a,b]=lk==='linkS'?(zoneName(P,'T',true)==='W'?['T','B']:['B','T']):['R','L'];o[b]=Object.assign({},o[a]);}}else{const [k,n]=sb.dataset.sv.split(':');svSet(o,k,'n',+n);}update();renderControls();return;}});
 $('controls').addEventListener('click',e=>{const b=e.target.closest('[data-vomall],[data-vomnone]');if(!b)return;const all=b.dataset.vomall!=null,ti=+(all?b.dataset.vomall:b.dataset.vomnone),on=P.vomOn||(P.vomOn={});
   vomCands(M.AL,ti).forEach(c=>{if(all)on[c.key]=true;else delete on[c.key];});update();});
@@ -5836,7 +5862,7 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   if(o.label)s+=`<text x="${(+X(X0)+fs*.6).toFixed(1)}" y="${(fs*1.4).toFixed(1)}" font-size="${TP(o,10,fs*.8)}" font-weight="700" fill="var(--ink)">${o.label}</text>`;   // the junction's name in the drawing (decision 181)
   s+=`<polygon points="${profileOf(loD,-1).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu-1)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`
     +`<polygon points="${profileOf(upD,tu).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(loD.filter(q=>lo.indexOf(q)<pg0(lo)),X,Y)+benchSvg(upD,X,Y);
-  s+=floorSvg(all,X,Y,null,tu);   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
+  s+=floorSvg(all,X,Y,null,tu);s+=levelsSvg(all,X,Y,X0+fs*.4,X1-fs*1.3,fs,TP(o,8,fs*.55),Z0+fs,Z1-fs);   /* levels in view (362) */   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
   K.avoidPoly(profileOf(loD,-1));K.avoidPoly(profileOf(upD,tu));if(pg)K.reserve(pg.eye.x-31.5*IN,pg.zP,pg.eye.x+15*IN,pg.zP+41*IN).reserve(pg.edge,pg.p1.z,pg.top.x,pg.zP);
   const cx0=lb.x+lb.T,cx1=Math.max(cx0+fs*4,f.x);   // the concourse floor behind the lower tier
   /* concourse line removed (361) */
@@ -6566,13 +6592,13 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
     ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
-    ()=>{const f=floorInfo();return P.floor===false?'Off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete · `+f.fp.map(p=>p.k?'T'+p.k+' top tread':'ground').join(', ');},
+    ()=>{const f=floorInfo(),v=LV();return (P.floor===false?'Plates off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete`)+` · levels ${v.on?'on':'off'}, ${v.ref==='site'?'site':'project'} EL. ${elTxt(0).slice(4)} at ground`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${+(+(S.rot||0)).toFixed(4)}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
     ()=>`Locked · maximum rows ${P.rowMax.slice(0,n).join(' / ')}`,
     ()=>'PDF sets, schedules, 3D models'][i]();}catch(e){return '';}}
-function panelSums(){try{const fl=$('flList');if(fl)fl.innerHTML=floorListHTML(floorInfo());}catch(e){}panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.step-h .sum');if(e)e.textContent=panelSum(i);});}
+function panelSums(){try{const fl=$('flList');if(fl)fl.innerHTML=floorListHTML(floorInfo());const lv=$('lvList');if(lv)lv.innerHTML=levelListHTML();}catch(e){}panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.step-h .sum');if(e)e.textContent=panelSum(i);});}
 function panelApply(){panelSteps().forEach((sec,i)=>{const on=i===PANEL.open;sec.classList.toggle('shut',!on);const h=sec.querySelector('.step-h');if(h)h.setAttribute('aria-expanded',String(on));});}
 function panelOpen(i,scroll){PANEL.open=i;panelApply();if(scroll&&i>=0){const sec=panelSteps()[i],a=document.querySelector('aside');if(sec&&a&&getComputedStyle(a).overflowY!=='visible')a.scrollTo({top:Math.max(0,sec.offsetTop-4)});else if(sec)sec.scrollIntoView({block:'start'});}}
 function panelOpenEl(sec){const i=panelSteps().indexOf(sec);if(i>=0&&i!==PANEL.open)panelOpen(i,false);}
