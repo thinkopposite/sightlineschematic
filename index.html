@@ -2657,7 +2657,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.20.02';
+const VERSION='2026.12.20.03';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -5836,6 +5836,7 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   if(o.label)s+=`<text x="${(+X(X0)+fs*.6).toFixed(1)}" y="${(fs*1.4).toFixed(1)}" font-size="${TP(o,10,fs*.8)}" font-weight="700" fill="var(--ink)">${o.label}</text>`;   // the junction's name in the drawing (decision 181)
   s+=`<polygon points="${profileOf(loD,-1).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu-1)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`
     +`<polygon points="${profileOf(upD,tu).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(loD.filter(q=>lo.indexOf(q)<pg0(lo)),X,Y)+benchSvg(upD,X,Y);
+  s+=floorSvg(all,X,Y,null,tu);   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
   K.avoidPoly(profileOf(loD,-1));K.avoidPoly(profileOf(upD,tu));if(pg)K.reserve(pg.eye.x-31.5*IN,pg.zP,pg.eye.x+15*IN,pg.zP+41*IN).reserve(pg.edge,pg.p1.z,pg.top.x,pg.zP);
   const cx0=lb.x+lb.T,cx1=Math.max(cx0+fs*4,f.x);   // the concourse floor behind the lower tier
   s+=`<line x1="${X(cx0)}" y1="${Y(lb.z)}" x2="${X(cx1)}" y2="${Y(lb.z)}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
