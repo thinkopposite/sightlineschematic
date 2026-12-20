@@ -2653,7 +2653,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.14.04';
+const VERSION='2026.12.19.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2980,8 +2980,8 @@ function renderControls(){
   const G=groups(P,ti);EDIT.g=Math.min(EDIT.g,G.length-1);
   if(G.length>1)h+='<div class="tabs sub" role="tablist">'+G.map((g,i)=>`<button role="tab" data-eg="${i}" class="${i===EDIT.g?'on':''}" aria-selected="${i===EDIT.g}">${groupName(P,ti,g).replace(/ \(.*\)/,'')}</button>`).join('')+'</div>';
   h+=`<p class="zhead">${groupName(P,ti,G[EDIT.g])}</p>`+zoneEditor(ti,G[EDIT.g])+'</div></section>';
-  h+=step(4,'Aisles / Seating sections','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
-  h+=step(5,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';
+  h+=step(4,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';   /* decision 358: Vomitories / Tunnels before Aisles / Seating sections */
+  h+=step(5,'Aisles / Seating sections','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
   h+=step(6,'Seat dimensions','Chairback and bench dimensions; the selected seat type sets the seats per row.')+seatDimEditor()+'</section>';
   h+=step(7,'Sightlines','Locked eye sight values, then solve every riser to the C-value.')+`<div class="eyes"><div class="lab" style="margin-top:0;color:var(--accent-deep)"><b>Eye sight values (do not change)</b></div><div class="seg"><button id="eyeLock" aria-pressed="${!EYELOCK}" class="${EYELOCK?'on':''}">${EYELOCK?'🔒 Locked':'🔓 Unlocked'}</button></div>`
     +slider('eye.sitH',`Sitting eye height (${imperial()?'1/2 inch':'5 mm'})`,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?12.7:5,'mm')+slider('eye.stH','Standing eye height, average 63.45" (1612 mm), '+EB_SHORT,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?1.27:1,'mm')+slider('eye.stHead','Standing head height, average 67.65" (1718 mm), '+EB_SHORT,imperial()?36*25.4:915,imperial()?90*25.4:2285,imperial()?1.27:1,'mm')+slider('eye.stSh','Standing shoulder height, average 55.65" (1414 mm), '+EB_SHORT,imperial()?30*25.4:760,imperial()?80*25.4:2030,imperial()?1.27:1,'mm')
@@ -6521,8 +6521,8 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
   return [()=>`${Sp.name} (${Sp.org}) · ${fmt(P.capTarget)} seats · ${n} tier${n>1?'s':''}`,
     ()=>`${P.zt[0].corners==='round'?'Round':'Chamfered'} corners · ${(P.bulge.S>0||P.bulge.E>0)?'curved':'straight'} stands · ${P.cfg==='stands'?STAND_KEYS.map(k=>k+standH()[k]).join(' '):(CFG_LIST(P.sport).find(c=>c[0]===(P.cfg||'closed'))||[0,'Custom'])[1]}`,
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
-    ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
+    ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${+(+(S.rot||0)).toFixed(4)}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
@@ -6532,7 +6532,7 @@ function panelSums(){panelSteps().forEach((sec,i)=>{const e=sec.querySelector('.
 function panelApply(){panelSteps().forEach((sec,i)=>{const on=i===PANEL.open;sec.classList.toggle('shut',!on);const h=sec.querySelector('.step-h');if(h)h.setAttribute('aria-expanded',String(on));});}
 function panelOpen(i,scroll){PANEL.open=i;panelApply();if(scroll&&i>=0){const sec=panelSteps()[i],a=document.querySelector('aside');if(sec&&a&&getComputedStyle(a).overflowY!=='visible')a.scrollTo({top:Math.max(0,sec.offsetTop-4)});else if(sec)sec.scrollIntoView({block:'start'});}}
 function panelOpenEl(sec){const i=panelSteps().indexOf(sec);if(i>=0&&i!==PANEL.open)panelOpen(i,false);}
-const PANEL_T=['Program','Bowl','Tiers','Aisles / Seating sections','Vomitories / Tunnels','Seat dimensions','Sightlines','Site / Solar Path','Set limits','Export'];
+const PANEL_T=['Program','Bowl','Tiers','Vomitories / Tunnels','Aisles / Seating sections','Seat dimensions','Sightlines','Site / Solar Path','Set limits','Export'];
 function panelTidy(){const secs=panelSteps();
   secs.forEach((sec,i)=>{let h=sec.querySelector(':scope > .step-h');if(!h){h=document.createElement('div');h.className='step-h';sec.insertBefore(h,sec.firstChild);}
     const t=PANEL_T[i]||(h.querySelector('h2')||{}).textContent||'';
