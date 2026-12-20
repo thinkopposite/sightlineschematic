@@ -2657,7 +2657,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.19.03';
+const VERSION='2026.12.19.04';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3271,6 +3271,9 @@ function secGoal(zone,X,Y,fs){if(isSide(zone))return '';const F=0.3048*1000,sp=P
   else if(SPORTS[sp]&&SPORTS[sp].posts){const o=SPORTS[sp].posts,a=P.L/2,t=Math.min(50,a-1)+o.lw/2;xl=-(a-t)*1000;s+=ln([xl,0],[xl,o.top*1000],'var(--ink)',2)+ln([xl-150,o.bar*1000],[xl+150,o.bar*1000],'var(--ink)',2);top=o.top*1000;}
   else return '';
   return s+`<text x="${X(xl)}" y="${(+Y(top)-fs*.5).toFixed(0)}" font-size="${PT(6,fs*.6).toFixed(1)}" fill="var(--ink)" text-anchor="middle">Goal post</text>`;}
+// floor plate in the sections (360a): the ground slab under Tier 1, from the outside face of its leg wall to the back of its top tread, top at field level
+function floorSvg(tr,X,Y,lab){if(P.floor===false||!tr||!tr.length||tr[0].tier!==0)return '';const t=slabT(),x0=tr[0].x+t,l=tr[tr.length-1],x1=l.x+l.T;if(x1<=x0)return '';
+  return `<polygon points="${[[x0,0],[x1,0],[x1,-t],[x0,-t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="#B9B9B3" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+(lab?`<text x="${X(x0+lab.g)}" y="${(+Y(0)-lab.g*0.35).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${imperial()?'6\"':'150 mm'}</text>`:'');}
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
@@ -3288,7 +3291,7 @@ function drawSection0(rows,o={}){
   if(fx>fs*3.2)s+=`<text x="${+X(0)+fx/2}" y="${(+Y(0)+band/2+bf*.36).toFixed(0)}" font-size="${bf.toFixed(1)}" fill="var(--ink)" text-anchor="middle" font-weight="600">Buffer zone ${L(fx)}</text>`;
   const tiers=[...new Set(rows.map(r=>r.tier))];
   const EX={},SK=new Set(),OSK=new Set();let EXtop='';tiers.forEach(ti=>{EX[ti]=secExtras(rows,ti,X,Y,o,0);});
-  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`;});
+  tiers.forEach(ti=>{const tr=rows.filter(r=>r.tier===ti),vc=vomClip(EX[ti].ops,X,Y,W,H);K.avoidPoly(profileOf(tr,ti));s+=vc.defs+`<g${vc.attr}>`+benchSvg(tr,X,Y)+`<polygon points="${profileOf(tr,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/></g>`+(ti===0?floorSvg(tr,X,Y,{g:fs*.3,fz:PT(6,TP(o,10,fs*.62))}):'');});
   tiers.forEach(ti=>{const e=EX[ti];s+=e.s;EXtop+=e.top;e.skip.forEach(r=>SK.add(r));(e.oskip||[]).forEach(r=>OSK.add(r));});if(o.cut&&o.cut!=='sv')s+=secGoal(o.zone,X,Y,fs);
   tiers.forEach(ti=>{if(!ti)return;const tr=rows.filter(r=>r.tier===ti),f=tr[0],lo=rows.filter(r=>r.tier===ti-1),lb=lo[lo.length-1],cz=lb.z;
     const cx0=lb.x+lb.T,cx1=Math.max(cx0+4000,f.x);                                   // concourse floor behind the tier below
@@ -3366,7 +3369,7 @@ function drawDetail0(all,o={}){
     +`<text x="${f1(+X(0)/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">${surf()}</text>`
     +`<text x="${f1(+X(0)+bufX/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">Buffer zone</text>`
     +`<line x1="${X(0)}" y1="${f1(+Y(0)+band)}" x2="${X(0)}" y2="${f1(+Y(0)-fs*1.6)}" stroke="${FOCAL}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${X(0)}" cy="${Y(0)}" r="${f1(fs*.22)}" fill="var(--ink)"/>`;}
-  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}><polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>';
+  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}><polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>'+(ti===0?floorSvg(rs,X,Y):'');
   s+=(imperial()?aegSvg(r0,X,Y):'')+`<rect x="${X(r0.x+RAIL_SET-25.4)}" y="${Y(r0.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"/>`;   // 26 in guard rail, 2 in thick, centreline 3 in behind the riser
   s+=EXd.s+EXd.top;if(o.cut&&o.cut!=='sv'&&!NF)s+=secGoal(o.zone,X,Y,fs);
   // sightlines to the point of focus
