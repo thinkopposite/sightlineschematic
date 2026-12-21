@@ -2657,7 +2657,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.20.06';
+const VERSION='2026.12.20.07';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3293,8 +3293,8 @@ function levelsSvg(rows,X,Y,xa,xb,fs,fz,zlo,zhi){if(!LV().on||!rows||!rows.lengt
 // floor plates (360b): one per tier. Plate k carries Tier k+1: the ground plate (k = 0) at field level, from the outside face of the Tier 1 leg wall
 // to the back of the Tier 1 top tread; plate k >= 1 at the level of the top tread of Tier k, from the back of that top tread (or the outside face of
 // the Tier k+1 leg wall, whichever is further out) to the back of the Tier k+1 top tread. 6 in (150 mm) concrete, top of slab at its level.
-function floorPlates(rows){const t=slabT(),out=[],tiers=[...new Set(rows.map(r=>r.tier))].sort((a,b)=>a-b);
-  tiers.forEach(k=>{const up=rows.filter(r=>r.tier===k);if(!up.length)return;const ul=up[up.length-1],x1=ul.x+ul.T;let z=0,x0=up[0].x+t;
+function floorPlates(rows){const t=slabT(),out=[],tiers=[...new Set(rows.map(r=>r.tier))].sort((a,b)=>a-b),top=rows.filter(r=>r.tier===tiers[tiers.length-1]),tl=top[top.length-1];
+  tiers.forEach(k=>{const up=rows.filter(r=>r.tier===k);if(!up.length)return;const x1=tl.x+tl.T;let z=0,x0=up[0].x+t;   /* 364: every plate ends at the back of the top tier's top tread */
     if(k>0){const lo=rows.filter(r=>r.tier===k-1);if(!lo.length)return;const ll=lo[lo.length-1];z=ll.z;x0=Math.max(ll.x+ll.T,up[0].x+t);}
     if(x1>x0)out.push({k,z,x0,x1,t});});return out;}
 const floorName=k=>k?`Tier ${k} top tread`:'Ground level';
@@ -3689,7 +3689,7 @@ function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v
    <div class="sl"><div class="sl-top"><label for="lvG">Ground level, ${v.ref==='site'?'site':'project'} elevation (${v.ref==='site'?'above datum':'EL. +0 default'})</label><span class="sl-val"><span class="numbox"><input type="number" id="lvG" step="${imperial()?'0.01':'0.001'}" value="${+g.toFixed(imperial()?2:3)}"><span class="u" aria-hidden="true">${u}</span></span></span></div></div>
    <div id="lvList">${levelListHTML()}</div>`;}
 function levelListHTML(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',rs=ZR&&ZR[k0]||[];return levelList(rs).map(l=>`<p class="fl-n"><b>${l.name}</b> · ${elTxt(l.z)}</p>`).join('');}
-function floorListHTML(f){return `<p class="fl-n">One floor plate per tier: ${f.fp.length} tier${f.fp.length>1?"s":""}, ${f.fp.length} plate${f.fp.length>1?"s":""}. Each is ${f.t} concrete, top of slab at its level.</p>`+f.fp.map(p=>`<div class="lab">${p.k+1}. ${floorName(p.k)}</div><p class="fl-n">Level: ${p.k?`${L(p.z)} above the field (top of the Tier ${p.k} top tread)`:'ground, top of slab at field level'}</p><p class="fl-n">Inside edge: ${p.k?`back of the Tier ${p.k} top tread (or the outside face of the Tier ${p.k+1} leg wall, if further out)`:'outside face of the Tier 1 leg wall'}</p><p class="fl-n">Outside edge: back edge of the Tier ${p.k+1} top tread</p><p class="fl-n">Width: ${L(p.x1-p.x0)} (${esc(f.side)})</p>`).join('');}
+function floorListHTML(f){return `<p class="fl-n">One floor plate per tier: ${f.fp.length} tier${f.fp.length>1?"s":""}, ${f.fp.length} plate${f.fp.length>1?"s":""}. Each is ${f.t} concrete, top of slab at its level.</p>`+f.fp.map(p=>`<div class="lab">${p.k+1}. ${floorName(p.k)}</div><p class="fl-n">Level: ${p.k?`${L(p.z)} above the field (top of the Tier ${p.k} top tread)`:'ground, top of slab at field level'}</p><p class="fl-n">Inside edge: ${p.k?`back of the Tier ${p.k} top tread (or the outside face of the Tier ${p.k+1} leg wall, if further out)`:'outside face of the Tier 1 leg wall'}</p><p class="fl-n">Outside edge: back edge of the Tier ${f.fp.length} top tread (the top tier; the same for every plate)</p><p class="fl-n">Width: ${L(p.x1-p.x0)} (${esc(f.side)})</p>`).join('');}
 // ---------- 3D view (WebGL; three.js r147 in vendor/three): the live bowl, rotate / pan / zoom; .glb download ----------
 // model coordinates as in the isometric view (x, y north, z up, metres); three.js is y-up: (x, y, z) -> (x, z, -y)
 const V3={on:false,ready:null,r:null,scene:null,cam:null,ctl:null,grp:null,tm:null,fitted:false,view:'SE',proj:'persp',oh:100};
