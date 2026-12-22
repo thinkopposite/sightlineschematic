@@ -2659,7 +2659,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.21.03';
+const VERSION='2026.12.21.04';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3902,9 +3902,9 @@ const SPIN={on:false,raf:0,last:0,secs:20,start:null,mode:'move',ang:0,min0:null
 // what moves (359): 'plain' = 1. the stadium rotates, no sun or shadow (the sun is switched off while it turns);
 // 'static' = 2. the stadium rotates, the sun holds at the set time with its shadow; 'move' = 3. the stadium rotates while the sun moves from the
 // start to the end time, one sweep per turn; 'sun' = 4. the stadium holds still and only the sun moves from start to end. Modes 2-4 turn Sun on.
-// Modes 3 and 4 share step 8's time range (default 30 minutes after sunrise to 30 minutes before sunset, for the site and date). Speed sets the time.
+// Modes 3 and 4 share step 8's time range (default 1 hour after sunrise to 1 hour before sunset, for the site and date). Speed sets the time.
 const v3SpinMode=()=>SPIN.mode;
-function sunDefRange(day){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);return hi-lo>90?[lo+30,hi-30]:[lo,hi];}   /* 359: 30 minutes after sunrise to 30 minutes before sunset */
+function sunDefRange(day){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);return hi-lo>180?[lo+60,hi-60]:[lo,hi];}   /* 370: 1 hour after sunrise to 1 hour before sunset (was 30 min, 359) */
 function sunRangeNow(){const S=sunSite(),day=sunDay(sunToday(),S);if(day.polarNight||(day.rise==null&&!day.polarDay))return null;const lo0=day.polarDay?0:day.rise,hi0=day.polarDay?1439:day.set,df=sunDefRange(day);
   return [SUN.p0!=null?Math.max(lo0,SUN.p0):df[0],SUN.p1!=null?Math.min(hi0,SUN.p1):df[1]];}
 function v3SpinPath(){if(SUN.on&&V3.r)sunApply(true);}   /* mode 1 switches the sun off while turning (sunApply), back on pause / Stop */
@@ -3956,7 +3956,7 @@ async function v3VidDlg(){if(!V3.grp)return;v3Spin(false);sunPlay(false);let d=$
   if(rg){const df=sunDefRange(rg.day);VID.t0=SUN.p0!=null?Math.max(rg.lo,SUN.p0):df[0];VID.t1=SUN.p1!=null?Math.min(rg.hi,SUN.p1):df[1];}
   const any=Object.values(S).some(Boolean),seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l,dis])=>`<button type="button" data-${k}="${v}"${dis?' disabled':''}${String(cur)===String(v)?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join('')}</div>`;
   const hint={mp4:'Plays everywhere: PowerPoint, Keynote, Word, email, phones, Windows and Mac players.',webm:'About a third smaller. For web pages and Chrome, Edge and Firefox; PowerPoint and QuickTime may not play it.'};
-  const modeTxt=()=>({rot:`The stadium turns 360° clockwise and loops without a jump. ${SUN.on?`The sun stays at the time set in step 8 (${hm(SUN.min)}, ${dtTxt(sunToday())}).`:'Sun is off, so there is no sun or shadow; turn Sun on to record them at the time set in step 8.'}`,day:'The stadium holds still. The sun moves from the start time to the end time (default 30 minutes after sunrise to 30 minutes before sunset), with its shadows.',both:'The stadium turns 360° clockwise while the sun moves from the start time to the end time (default 30 minutes after sunrise to 30 minutes before sunset).'});
+  const modeTxt=()=>({rot:`The stadium turns 360° clockwise and loops without a jump. ${SUN.on?`The sun stays at the time set in step 8 (${hm(SUN.min)}, ${dtTxt(sunToday())}).`:'Sun is off, so there is no sun or shadow; turn Sun on to record them at the time set in step 8.'}`,day:'The stadium holds still. The sun moves from the start time to the end time (default 1 hour after sunrise to 1 hour before sunset), with its shadows.',both:'The stadium turns 360° clockwise while the sun moves from the start time to the end time (default 1 hour after sunrise to 1 hour before sunset).'});
   const draw=()=>{const sunNeeded=VID.mode!=='rot',pathOK=sunNeeded||SUN.on,dt=sunToday(),site=sunSite();
     d.innerHTML=`<div class="bz-box"><p class="bz-t" id="vdT">Download 3D video</p>
     <div class="vf"><span>Video</span>${seg('vm',[['rot','Stadium Rotation',!persp],['day','Still Daylight Study',!rg],['both','Both',!persp||!rg]],VID.mode)}<p>${modeTxt()[VID.mode]}${!persp?' Rotation needs the Perspective camera.':''}${!rg?' The sun does not rise on the chosen date.':''}</p></div>
@@ -4128,7 +4128,7 @@ function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
    <div class="sp-rs"><span id="spRise"></span><span id="spSet"></span></div>
    <div class="lab">Sun movement: time range</div>${dualHTML('spPA','spPB','Sun movement')}
    <div class="sp-rs"><b id="spPA0"></b><b id="spPB0"></b></div>
-   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button><button type="button" id="spPR" title="Back to the default: 30 minutes after sunrise to 30 minutes before sunset">Default range</button></div>
+   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button><button type="button" id="spPR" title="Back to the default: 1 hour after sunrise to 1 hour before sunset">Default range</button></div>
    <p class="sp-n" id="spAlt"></p>
    <div class="sl"><div class="sl-top"><label for="spStrB">Shadow strength (50 % default)</label><span class="sl-val">${nb('spStrB','%')}</span></div>${rng('spStr','Shadow strength')}</div>
    <div class="lab">Sun path and compass</div><div class="seg" role="group" aria-label="Sun path and compass"><button type="button" data-sp="1">Show</button><button type="button" data-sp="0">Hide</button></div>
