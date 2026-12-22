@@ -2466,7 +2466,7 @@ function metrics(P,ZR,CH){SLC=null;
 // Underside, front to back: under each tread at z - t, behind each riser at x + t. Tier 1 stands on a leg wall of the
 // same thickness at its front edge, down to field level. Nothing goes below the pitch.
 const slabT=()=>imperial()?6*25.4:150;   // standard: every precast bowl unit 6 in (decision 124)
-const floorT=()=>imperial()?8*25.4:200,floorTx=()=>imperial()?'8"':'200 mm',FLOOR_EDGE=[105,105,105];   // floor plates: 8 in concrete (373; were 6 in); their outside edge shows #696969 in the 3D view
+const floorT=()=>imperial()?8*25.4:200,floorTx=()=>imperial()?'8"':'200 mm',FLOOR_EDGE=[0,0,0];   // floor plates: 8 in concrete (373; were 6 in); their outside edge shows solid black in the 3D view (374; was #696969)
 function underside(tr){const t=slabT(),u=[[tr[0].x,tr[0].z-t]];
   for(let i=1;i<tr.length;i++)u.push([tr[i].x+t,tr[i-1].z-t],[tr[i].x+t,tr[i].z-t]);
   const l=tr[tr.length-1];u.push([l.x+l.T,l.z-t]);return u.map(([x,z])=>[x,Math.max(0,z)]);}
@@ -2660,7 +2660,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.22.01';
+const VERSION='2026.12.22.02';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3855,7 +3855,7 @@ function v3Proj(mode){if(!V3.ctl||mode===V3.proj){v3Tabs();return;}const from=V3
 function v3Tabs(){if(typeof SPIN!=='undefined'){if(SPIN.on&&!v3CanSpin())v3Spin(false);if(!v3CanSpin())SPIN.start=null;v3SpinUI();}document.querySelectorAll('#v3Tabs [data-v3]').forEach(b=>b.classList.toggle('on',b.dataset.v3===V3.view));document.querySelectorAll('#v3Tabs [data-v3p]').forEach(b=>b.classList.toggle('on',b.dataset.v3p===V3.proj));}
 function v3Render(){if(V3.r){V3.r.setClearColor(new THREE.Color('#E1E7EF'));   /* light blue-grey sky (371; was #C0C0C0, decision 90) */V3.r.render(V3.scene,V3.cam);}}
 async function v3Build(){if(!V3.on||!M)return;await v3Init();await archivoCSS();const {groups,edges,unitLines}=model3D(),T=THREE,g=new T.Group(),to=p=>[p[0],p[2],-p[1]];
-  const draw=groups.flatMap(G=>G.edge&&G.edge.size?[{...G,tri:G.tri.filter((_,i)=>!G.edge.has(Math.floor(i/3)))},{name:G.name+' edge',flat:true,tri:G.tri.filter((_,i)=>G.edge.has(Math.floor(i/3))),col:FLOOR_EDGE}]:[G]);   /* a floor plate's outside edge in its own colour, unlit so it reads #696969 in sun and shade (373); the IFC and 3dm plates stay whole */
+  const draw=groups.flatMap(G=>G.edge&&G.edge.size?[{...G,tri:G.tri.filter((_,i)=>!G.edge.has(Math.floor(i/3)))},{name:G.name+' edge',flat:true,tri:G.tri.filter((_,i)=>G.edge.has(Math.floor(i/3))),col:FLOOR_EDGE}]:[G]);   /* a floor plate's outside edge in its own colour, unlit so it reads solid black in sun and shade (373, 374); the IFC and 3dm plates stay whole */
   for(const G of draw){if(!G.tri.length)continue;const a=new Float32Array(G.tri.length*3);G.tri.forEach((p,i)=>{const v=to(p);a[i*3]=v[0];a[i*3+1]=v[1];a[i*3+2]=v[2];});
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(a,3));geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,G.flat?new T.MeshBasicMaterial({color:new T.Color(`rgb(${G.col.join(',')})`),side:T.DoubleSide}):new T.MeshLambertMaterial({color:new T.Color(`rgb(${G.col.join(',')})`),side:T.DoubleSide,flatShading:true,...(G.alpha<1?{transparent:true,opacity:G.alpha,depthWrite:false}:{})}));   /* guards: see-through (decision 318) */mesh.name=G.name;g.add(mesh);}
