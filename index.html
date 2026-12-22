@@ -554,7 +554,8 @@ aside .step-h .popout:hover,aside .step-h .popout:focus-visible{background:var(-
 aside .step-h .popclose{display:none}
 #popBack{position:fixed;inset:0;background:rgba(20,20,19,.45);z-index:1990}
 html.popopen aside{z-index:5000!important}
-aside section.step.popped{position:fixed!important;z-index:2000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1000px,92vw);max-height:90vh;overflow:auto;background:var(--panel,#fff);border:3px solid var(--sw-ink,#111)!important;padding:0 32px 32px!important;box-shadow:0 12px 48px rgba(0,0,0,.35)}
+aside section.step.popped{position:fixed!important;z-index:2000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1200px,94vw);max-height:90vh;overflow:auto;background:var(--panel,#fff);border:3px solid var(--sw-ink,#111)!important;padding:0 32px 32px!important;box-shadow:0 12px 48px rgba(0,0,0,.35)}
+aside section.step.popped{overflow-x:hidden}aside section.step.popped td{white-space:normal!important;overflow-wrap:anywhere}   /* one width for every larger window, no side scroll bar (367) */
 aside section.step.popped>.step-h{position:sticky;top:0;z-index:2;background:var(--panel,#fff);padding:20px 0 16px;margin-bottom:12px!important;border-bottom:1px solid var(--sw-rule,#9A9A96);cursor:default}
 aside section.step.popped>.step-h h2{font-size:24px!important}aside section.step.popped>.step-h .bub{font-size:24px!important}
 aside section.step.popped>.step-h .chev,aside section.step.popped>.step-h .popout,aside section.step.popped>.step-h .sum{display:none!important}
@@ -568,18 +569,19 @@ aside section.step.popped:not(.deliver) .popclose{justify-content:center}
 aside section.step.popped:not(.deliver) .seg:not(.stack):not(.cfgcards):not(.tabs){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px!important}
 aside section.step.popped:not(.deliver) .seg:not(.stack):not(.cfgcards):not(.tabs)>:is(button,a){margin:0!important;width:100%;justify-content:center;text-align:center}
 aside section.step.popped:not(.deliver) .seg.stack{display:grid!important;gap:8px!important}
+aside section.step.popped .seg+.seg,aside section.step.popped .sp-dt+.seg{margin-top:12px!important}   /* stacked button rows in the larger window stand apart (368) */
 aside section.step.popped:not(.deliver) .seg.stack>button{margin:0!important;width:100%!important}
 aside section.step.popped:not(.deliver) .step-next{border-radius:6px!important}
 /* Larger window footer (decision 310): where you are (step n of 8, a bar of eight cells) and the way on, kept in view at the foot of the window */
 aside section.step .pop-foot{display:none}
 aside section.step.popped>.step-next{display:none!important}
-aside section.step.popped>.pop-foot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;position:sticky;bottom:-32px;z-index:2;margin:32px -32px -32px;padding:16px 32px 20px;background:var(--panel,#fff);border-top:1px solid var(--sw-rule,#9A9A96)}
+aside section.step.popped>.pop-foot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;position:sticky;bottom:-32px;z-index:2;margin:32px -32px -32px;padding:16px 32px 20px;background:var(--panel,#fff);border-top:1px solid var(--sw-rule,#9A9A96)}
 aside section.step.popped>.pop-foot .pf-prog{display:flex;flex-direction:column;align-items:center;gap:8px}
 aside section.step.popped>.pop-foot .pf-prog span{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sw-ink,#111)}
 aside section.step.popped>.pop-foot .pf-bar{display:flex;gap:4px}
 aside section.step.popped>.pop-foot .pf-bar i{display:block;width:32px;height:10px;background:var(--sw-rule,#C8C8C4);border-radius:0}
 aside section.step.popped>.pop-foot .pf-bar i.done{background:var(--sw-ink,#111)}aside section.step.popped>.pop-foot .pf-bar i.cur{background:var(--sw-red,#E10600)}
-aside section.step.popped>.pop-foot button{width:280px!important;height:60px!important;max-width:100%;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px!important;padding:8px 20px!important;border-radius:6px!important;margin:0!important;text-align:left;line-height:1.2}
+aside section.step.popped>.pop-foot button{width:min(280px,100%)!important;min-width:0;height:60px!important;max-width:100%;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px!important;padding:8px 20px!important;border-radius:6px!important;margin:0!important;text-align:left;line-height:1.2}
 aside section.step.popped>.pop-foot button small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 aside section.step.popped>.pop-foot button b{font-size:16px;font-weight:700}
 aside section.step.popped>.pop-foot .pf-prev{justify-self:start;background:var(--panel,#fff)!important;color:var(--sw-ink,#111)!important;border:1px solid var(--sw-ink,#111)!important}
@@ -2657,7 +2659,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.20.09';
+const VERSION='2026.12.21.03';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3299,7 +3301,7 @@ function floorPlates(rows){const t=slabT(),out=[],tiers=[...new Set(rows.map(r=>
     if(x1>x0)out.push({k,z,x0,x1,t});});return out;}
 const floorName=k=>k?`Tier ${k} top tread`:'Ground level';
 function floorSvg(rows,X,Y,lab,only){if(P.floor===false||!rows||!rows.length)return '';let h='';
-  floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;h+=`<polygon points="${[[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${floorCol()}" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
+  floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;h+=`<polygon points="${[[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${floorCol(f.k)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
     if(lab)h+=`<text x="${X(f.x0+lab.g)}" y="${(+Y(f.z)+lab.fz*1.25).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${imperial()?'6\"':'150 mm'}${f.k?', '+floorName(f.k).toLowerCase().replace('tier','Tier'):''}</text>`;});return h;}
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
@@ -3679,10 +3681,9 @@ function drawIso(){
 // ---------- step 6 Floor plate (decision 360): a concrete slab at ground level under Tier 1, 6 in (150 mm international) thick, top at field level;
 // inside edge on the outside face of the Tier 1 leg wall, outside edge at the back of the Tier 1 top tread. On by default; shown in the 3D view and the downloads.
 function floorInfo(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',fp=floorPlates(ZR&&ZR[k0]||[]);return {t:imperial()?'6"':'150 mm',side:zoneName(P,k0),fp};}
-function floorCol(){const c=P.floorCol;return /^#[0-9a-f]{6}$/i.test(c||'')?c.toUpperCase():'#808080';}   /* floor plate colour (365) */
-function setFloorCol(v){v=String(v||'').trim();if(/^[0-9a-f]{6}$/i.test(v))v='#'+v;if(!/^#[0-9a-f]{6}$/i.test(v)){renderControls();return;}P.floorCol=v.toUpperCase();update();renderControls();}
+function floorCol(k){return tierFill(Math.max(0,(k||0)-1));}   /* 369: a plate takes the colour of the tier it carries up from: ground and main concourse = Tier 1, upper concourse = Tier 2; default or picked Bowl colour */
 function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
-  return `<div class="lab">Floor plates in the 3D view, sections and downloads</div><div class="seg" role="group" aria-label="Floor plates"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div><div class="lab">Floor plate colour (HEX)</div><div class="colrow"><label for="flCol">Floor plates</label><input type="color" class="swatch" data-flcolpick value="${floorCol()}" aria-label="Pick the floor plate colour"><input type="text" class="hex" id="flCol" data-flcol value="${floorCol()}" maxlength="7" spellcheck="false" autocomplete="off"></div>
+  return `<div class="lab">Floor plates in the 3D view, sections and downloads</div><div class="seg" role="group" aria-label="Floor plates"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>
 
    <div id="flList">${floorListHTML(f)}</div>${levelsStepHTML()}`;}
 function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v.site:v.proj)/(imperial()?304.8:1000);
@@ -3756,16 +3757,16 @@ function model3D(){const OFF=offPolys(),gone=goneAisles(M&&M.AL),out=[],edges=[]
       const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Tier ${ti+1} ${sn}`,meta:{ti,props:{Tier:ti+1,Stand:sn,Rows:rows.length,Seats:Math.round(((M.zoneSeats||[])[ti]||{})[z]||0),'Row 1 tread height':+(rows[0].z/1000).toFixed(4),'Top tread height':+(rows[rows.length-1].z/1000).toFixed(4)}}});}
     out.push({name:`Tier ${ti+1}`,kind:'stand',tri,parts,col:rgbOf(tierFill(ti))});});
   /* floor plates (decision 360, 360b): one per tier, see floorPlates(); stations of the tier each plate carries */
-  if(P.floor!==false){const tri=[],parts=[],T=slabT()/1000;
-    for(let k=0;k<CH.length;k++){if(!CH[k])continue;for(const z of Object.keys(CH[k])){const f=floorPlates(ZR[z]).find(p=>p.k===k);if(!f)continue;
+  if(P.floor!==false){const T=slabT()/1000;
+    for(let k=0;k<CH.length;k++){if(!CH[k])continue;const tri=[],parts=[];for(const z of Object.keys(CH[k])){const f=floorPlates(ZR[z]).find(p=>p.k===k);if(!f)continue;
       const t0=tri.length,closed=CH[k][z]==='ring',di=f.x0/1000,dO=f.x1/1000,z1=f.z/1000,z0=z1-T;
       const st=closed?stations(bp):chainStations(CH[k][z]).map(([x,y,nx,ny])=>[x,-y,nx,-ny]).reverse(),P2=(q,d)=>[q[0]+q[2]*d,q[1]+q[3]*d],m=st.length,ns=closed?m:m-1;
       for(let i=0;i<ns;i++){const a2=st[i],b2=st[(i+1)%m],ai=P2(a2,di),ao=P2(a2,dO),bi=P2(b2,di),bo=P2(b2,dO);
         tri.push([...ai,z1],[...ao,z1],[...bo,z1],[...ai,z1],[...bo,z1],[...bi,z1]);tri.push([...ai,z0],[...bo,z0],[...ao,z0],[...ai,z0],[...bi,z0],[...bo,z0]);
         tri.push([...ai,z0],[...ai,z1],[...bi,z1],[...ai,z0],[...bi,z1],[...bi,z0]);tri.push([...ao,z0],[...bo,z1],[...ao,z1],[...ao,z0],[...bo,z0],[...bo,z1]);}
       if(!closed)[0,m-1].forEach(j=>{const i0=P2(st[j],di),o0=P2(st[j],dO);tri.push([...i0,z0],[...o0,z0],[...o0,z1],[...i0,z0],[...o0,z1],[...i0,z1]);});
-      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${floorName(k)} ${sn}`,meta:{ti:k,mark:`FP${k}-`+zoneName(P,z,true),props:{Level:k?`Tier ${k} top tread, ${L(f.z)}`:'Ground',Stand:sn,Thickness:imperial()?'6 in':'150 mm','Carries':`Tier ${k+1}`}}});}}
-    if(tri.length)out.push({name:'Floor plates',kind:'floor',tri,parts,col:[1,3,5].map(i=>parseInt(floorCol().slice(i,i+2),16))});}
+      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${floorName(k)} ${sn}`,meta:{ti:k,mark:`FP${k}-`+zoneName(P,z,true),props:{Level:k?`Tier ${k} top tread, ${L(f.z)}`:'Ground',Stand:sn,Thickness:imperial()?'6 in':'150 mm','Carries':`Tier ${k+1}`}}});}
+      if(tri.length)out.push({name:`Floor plate ${floorName(k)}`,kind:'floor',tri,parts,col:rgbOf(floorCol(k))});}}   /* one group per plate, in its tier's colour (369) */
   {const tri=[],parts=[];for(const pc of aislePieces()){if(gone.has(pc.aisle))continue;const t0=tri.length;for(const fc of pc.faces){const q=fc.idx.map(i=>pc.V[i]);
       if(q.length===4)tri.push(q[0],q[1],q[2],q[0],q[2],q[3]);else{const ax=Math.abs(fc.out[0])>Math.abs(fc.out[1])?1:0,p2=q.map(v=>[v[ax],v[2]]);earClip(p2).forEach(([a,b,c2])=>tri.push(q[a],q[b],q[c2]));}
       if(fc.out[2]>0.9&&q.length===4)edges.push(q[1],q[2]);}
@@ -5278,7 +5279,7 @@ $('planTabs').addEventListener('click',e=>{const b=e.target.closest('[data-plan]
 function setTierColor(i,v){v=String(v).trim();if(!v.startsWith('#'))v='#'+v;
   if(!/^#[0-9a-f]{6}$/i.test(v)){const el=$('tcol'+i);if(el)el.classList.add('bad');toast('Enter a 6-digit HEX colour, e.g. #CCCCCC.');return;}
   if(!Array.isArray(P.tierColors))P.tierColors=TIER_COL.slice();P.tierColors[i]=v.toUpperCase();renderControls();update();}
-$('controls').addEventListener('change',e=>{const t=e.target;if(t.dataset.flcol!=null||t.dataset.flcolpick!=null)setFloorCol(t.value);else if(t.dataset.tcol!=null)setTierColor(+t.dataset.tcol,t.value);else if(t.dataset.tcolpick!=null)setTierColor(+t.dataset.tcolpick,t.value);});
+$('controls').addEventListener('change',e=>{const t=e.target;if(t.dataset.tcol!=null)setTierColor(+t.dataset.tcol,t.value);else if(t.dataset.tcolpick!=null)setTierColor(+t.dataset.tcolpick,t.value);});
 $('controls').addEventListener('change',e=>{const t=e.target;   /* step 4 Vomitories / Tunnels (decision 338) */
   if(t.dataset.svrows){const o=svOpt(),k=t.dataset.svrows,v=Math.max(1,Math.round(+t.value||1));svSet(o,k,'rows',v);update();renderControls();return;}   /* supervom rows cut (decision 350) */
   if(t.dataset.vom){const on=P.vomOn||(P.vomOn={});if(t.checked)on[t.dataset.vom]=true;else delete on[t.dataset.vom];update();return;}
