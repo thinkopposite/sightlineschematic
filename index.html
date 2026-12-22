@@ -2659,7 +2659,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.21.05';
+const VERSION='2026.12.21.06';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2873,6 +2873,7 @@ function set(path,v){if(path==='chairRaised'){const A=AIS(),bd=A.backD??2*25.4;A
     if(p==='D'){const st=DSTEP1();v=Math.round(v/st)*st;}   /* whole 1'-0" steps from the point of focus */
     for(const k of ks)P.zt[+ti].z[k][p]=v;if(p==='X')renderControls();return;}
   const ks=path.split('.');const last=ks.pop();ks.reduce((o,k)=>o[k],P)[last]=v;if(ks[0]==='bulge'){const e=document.getElementById('bulgeRad');if(e)e.textContent=bulgeRadTxt();}}
+const CV2=v=>v==null?'':imperial()?(v/25.4).toFixed(2)+'"':v.toFixed(1);   // C-value beside a spectator in the sightline details: 2.36" or 60.0 (mm)
 const CV=v=>v==null?'':imperial()?(v/25.4).toFixed(4)+'"':v.toFixed(4)+' mm';   // every C-value: 4 decimals, e.g. 2.5000" or 60.0000 mm
 function cvEditor(pre,z,ti){const set=cvSet(P.sport),p=pre+'.target';META[p]={min:25.4,max:10*25.4,step:1e-6,kind:'mm'};
   const lab=mm=>imperial()?`${(mm/25.4).toFixed(4)}" (${mm.toFixed(4)} mm)`:`${mm.toFixed(4)} mm (${(mm/25.4).toFixed(4)}")`;
@@ -3172,8 +3173,8 @@ function SecDim0(X,Y,fs,frame,vs){   /* frame [W,H]: text never leaves the drawi
         for(const d of [0,.6,-.6,1.2,-1.2,1.8,-1.8,2.4,-2.4]){cy=c0+d*sz;if(!ov()){best=null;break;}const a=area();if(!best||a<best.a)best={a,cy};}if(best)cy=best.cy;}   /* a note that would touch another moves up beside its line (decision 219) */
       boxes.push([x0-sz*.15,cy-sz*.9,x0+W+sz*.15,cy+sz*.3]);
       t+=`<text x="${f1(cx)}" y="${f1(cy)}" font-size="${f1(sz)}" fill="${o.fill||'var(--ink)'}" font-weight="${o.wt||600}" text-anchor="${an}">${txt}</text>`;
-      if(o.ref){const rn=refNo(o.ref),rr=sz*(SWG?.56:.85),bx=x0+W+sz*.3+rr,by=cy-sz*.36;boxes.push([bx-rr,by-rr,bx+rr,by+rr]);   /* reference bubble after the note */
-        t+=`<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(rr)}" fill="var(--panel)" stroke="var(--ref)" stroke-width="0.8" vector-effect="non-scaling-stroke"/><text x="${f1(bx)}" y="${f1(by+rr*.4)}" text-anchor="middle" font-size="${f1(SWG?rr*1.2:sz)}" font-weight="400" fill="var(--ref)">${rn}</text>`;}
+      if(o.ref){const rn=refNo(o.ref),rr=sz*(SWG?.56:(o.rs||.85)),bx=x0+W+sz*.3+rr,by=cy-sz*.36;boxes.push([bx-rr,by-rr,bx+rr,by+rr]);   /* reference bubble after the note */
+        t+=`<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(rr)}" fill="var(--panel)" stroke="var(--ref)" stroke-width="0.8" vector-effect="non-scaling-stroke"/><text x="${f1(bx)}" y="${f1(by+rr*.4)}" text-anchor="middle" font-size="${f1(SWG||o.rs?rr*1.2:sz)}" font-weight="400" fill="var(--ref)">${rn}</text>`;}
       return K;},
     dim(a,b,o={}){const g0=g.length,t0=t.length;K.dim0(a,b,o);   /* a dimension set by a control carries data-ctl, for hover and click */
       if(o.ctl&&!(K.noCtl)){const at=`class="ctl" data-ctl="${o.ctl}"`;g=g.slice(0,g0)+`<g ${at}>`+g.slice(g0)+'</g>';t=t.slice(0,t0)+`<g ${at}>`+t.slice(t0)+'</g>';}
@@ -3405,20 +3406,20 @@ function drawDetail0(all,o={}){
   rs.forEach((r,i)=>{if(SKd.has(r))return;const e=ey[i],C=Cs[i],ok=C==null||C>=r.target-0.05;
     const xe=NF?X0:0;K.avoid(e.x,e.z,xe,e.z*xe/e.x);s+=`<line x1="${X(e.x)}" y1="${Y(e.z)}" x2="${X(xe)}" y2="${Y(e.z*xe/e.x)}" stroke="var(${ok?'--sl-ok':'--sl-low'})" stroke-width="0.5" opacity=".8" vector-effect="non-scaling-stroke"/>`;});
   rs.forEach((r,i)=>{if(SKd.has(r))return;const e=ey[i],cy=e.z+headTop-hr,C=Cs[i],low=C!=null&&C<r.target-0.05,isMin=C!=null&&Math.abs(C-cMin)<1e-6;
-    // row number on the tread, riser height left of its riser
-    if(labels)K.note(r.x+(m==='stand'?4*IN:r.T*.17),r.z+fs*.18,r.row,{size:TRF(o,fs*.5),wt:400});   /* plain on the PDF (decision 209) */
+    // row number at the back of the tread, riser height under the slab beside its riser
+    if(labels)K.note(r.x+r.T*.92,r.z+fs*.18,r.row,{size:TRF(o,fs*.5),wt:400,anchor:'end'});   /* plain on the PDF (decision 209); at the back of the tread, clear of the C-value of the row in front (372) */
     s+=`<line x1="${X(e.x)}" y1="${Y(cy-hr)}" x2="${X(e.x)}" y2="${Y(r.z)}" stroke="var(--ink)" stroke-width="0.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(e.x)}" cy="${Y(cy)}" r="${hr}" fill="var(--panel)" stroke="var(--ink)" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<line x1="${X(e.x-3*IN)}" y1="${Y(e.z+2.25*IN)}" x2="${X(e.x+3*IN)}" y2="${Y(e.z+2.25*IN)}" stroke="#FF0000" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(e.x)}" cy="${Y(e.z)}" r="${f1(fs*.1)}" fill="var(${m==='stand'?'--eye-stand':'--eye-sit'})" stroke="var(--eye-sit)" stroke-width=".5" vector-effect="non-scaling-stroke"/>`+(m==='stand'?shoulderSvg(X,Y,e.x,e.z,hr):'');
-    // C-value to the right of the head, 4 decimals; the lowest in blue
-    if(labels&&C!=null)K.note(e.x+hr+1.5*IN,cy-fs*.2,CV(C),{size:TP(o,8,fs*.52),anchor:'start',fill:low?'var(--sl-low)':isMin?'#0000FF':'var(--ink)',wt:isMin?800:600,ref:isMin?'cval':null});
+    // C-value to the right of the head, 2 decimals so it fits between the head and the next riser (372; 4 decimals in the tables and the junctions)
+    if(labels&&C!=null)K.note(e.x+hr+1.5*IN,cy-fs*.2,CV2(C),{size:TP(o,8,fs*.52),rs:.62,anchor:'start',fill:low?'var(--sl-low)':isMin?'#0000FF':'var(--ink)',wt:isMin?800:600,ref:isMin?'cval':null});
     K.reserve(e.x-hr,cy-hr,e.x+hr,cy+hr);});
-  if(labels)rs.forEach(r=>{if(SKd.has(r)||r.riser==null)return;K.note(r.x-fs*.2,r.z-r.riser/2-fs*.18,inchText(r.riser),{size:TP(o,8,fs*.46),anchor:'end',dodge:1,fill:SWG?'var(--ink)':'var(--muted)',wt:400});});   /* riser heights last, so they step clear of the C-values and bubbles (decision 219) */
+  if(labels)rs.forEach(r=>{if(SKd.has(r)||r.riser==null)return;const z=TP(o,8,fs*.46);K.note(r.x+slabT()+z*.3,r.z-slabT()-z*1.05,inchText(r.riser),{size:z,anchor:'start',fill:SWG?'var(--ink)':'var(--muted)',wt:400});});   /* riser heights under the slab, beside the back of their riser (372; were left of the riser among the C-values, decision 219) */
   // top spectator: eye (sitting) or head (standing) height, right of the bowl
   const eT=ey[ey.length-1],xd=onMaj(last.x+last.T+600,NF?r0.x:0),zTop=m==='stand'?last.z+stHeadOf(E):eT.z,wcT=SKd.has(last)&&wcTier(ti)?secPlat(rs):null;
   if(wcT)K.dim([xd,wcT.zP],[xd,wcT.eye.z],{lab:'Wheelchair eye',val:L(E.wcH),ref:'wceye',ctl:'WCH',ea:[last.x+last.T,wcT.zP],eb:[wcT.eye.x,wcT.eye.z],side:-1,fix:1});   /* the top spectator is the wheelchair user: platform to wheelchair eye (decision 195) */
-  else K.dim([xd,last.z],[xd,zTop],{lab:m==='stand'?'Standing head':'Sitting eye',val:L(m==='stand'?stHeadOf(E):E.sitH),ref:m==='stand'?'head':'sit',ctl:m==='stand'?'STAND':'SIT',ea:[last.x+last.T,last.z],eb:[eT.x,zTop],side:-1,fix:1});   /* one line with the rise below it, on a major gridline (decision 172) */
+  else K.dim([xd,last.z],[xd,zTop],{lab:m==='stand'?'Standing head':'Sitting eye',val:L(m==='stand'?stHeadOf(E):E.sitH),ref:m==='stand'?'head':'sit',ctl:m==='stand'?'STAND':'SIT',ea:[last.x+last.T,last.z],eb:[labels&&m!=='stand'&&Cs[Cs.length-1]!=null&&!SKd.has(last)?Math.min(xd-fs,eT.x+hr+1.5*IN+CV2(Cs[Cs.length-1]).length*TP(o,8,fs*.52)*.56):eT.x,zTop],side:-1,fix:1});   /* the extension line starts after the top row's C-value (372) */   /* one line with the rise below it, on a major gridline (decision 172) */
   // vertical: bottom tread above the field, one tread in front of the leg wall; overall to the top tread, right of the bowl
   if(!NF)K.dim([r0.x-r0.T,0],[r0.x-r0.T,r0.z],{lab:'Bottom tread',val:L(r0.z),eb:[r0.x,r0.z],ctl:'Z:0'});
   {const z0=NF?r0.z:0,xo=xd;K.dim([xo,z0],[xo,last.z],{lab:NF?`Tier ${ti+1} rise`:'Overall',val:L(last.z-z0),ea:[r0.x,z0],eb:[last.x+last.T,last.z],side:-1,fix:1});}
