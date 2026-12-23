@@ -1596,7 +1596,7 @@ function defaults(){const S=SPORTS.ncaafb,f={};
   zt:[tierDef(20,'all',f),tierDef(20,'all',f),tierDef(20,'all',f)].map(t=>{t.corners='chamfer';                 // chairback on every side
     ['T','B'].forEach(k=>Object.assign(t.z[k],{seat:'standard',seatW:22*25.4}));['L','R'].forEach(k=>Object.assign(t.z[k],{seat:'standard',seatW:22*25.4}));return t;}),   /* 22 in chairback on every side */
   eye:eyeDefaults(),eyeRev:EYE_REV,tierColors:['#CCCCCC','#999999','#707070'],eyeMode:'sit',slabT:5*25.4,step:12.7,maxRiser:24*25.4,bank:1,maxRake:35,loss:12,vd:700*0.3048,capTarget:30000,rowMax:[80,80,80],fitMove:false,railH:26*25.4,minHead:7*304.8,suiteH:4.27,ais:aisDefaults('america'),bulge:{S:0,E:0}};}
-function defaultsPinned(){const d=Object.assign(defaults(),{riseRev:1,riseRev2:1,seatRev:1,seatRev3:1,chairRev:1});   /* fresh bowls skip the one-time migrations */d.zt.forEach(t=>GEO.forEach(k=>t.z[k].target=cvDefault(d.sport)));d.cvRev=2;alignUpperTiers(d);return d;}
+function defaultsPinned(){const d=Object.assign(defaults(),{riseRev:1,riseRev2:1,seatRev:1,seatRev3:1,chairRev:1,posRev:1});   /* fresh bowls skip the one-time migrations */d.zt.forEach(t=>GEO.forEach(k=>t.z[k].target=cvDefault(d.sport)));d.cvRev=2;alignUpperTiers(d);return d;}
 // Saved bowls from before zones: one profile for the whole bowl becomes the same profile on every side.
 function migrate(o){if(!o||o.zt)return o;const d=defaults();
   d.zt.forEach((t,i)=>{const lt=(o.tiers||[])[i]||{};GEO.forEach(k=>Object.assign(t.z[k],{rows:lt.rows??t.z[k].rows,gap:lt.gap??t.z[k].gap,rise:lt.rise??t.z[k].rise,
@@ -1617,7 +1617,7 @@ function solveZone(P,k){
     while(j<n){
       if(j===0){
         if(ti===0){prev=mk(0,z.D*1000,z.Z*1000,null,null);prev.railC=prev.ez*(prev.x+RAIL_SET)/prev.ex-(prev.z+P.railH);}   // row 1 looks over the guard rail, 3 in behind the riser
-        else{const lo0=rows.find(r=>r.tier===ti-1),x0=z.Xr!=null&&lo0?lo0.x+z.Xr*1000:z.X!=null?z.X*1000:prev.x-Tn(0)+(+z.dx||0)*1000;      // unset: the second riser over the top riser below (decision 137), plus the setback the sizing found (dx, decision 132)
+        else{const lo0=rows.find(r=>r.tier===ti-1),x0=z.Xr!=null&&lo0?lo0.x+z.Xr*1000:z.X!=null?z.X*1000:prev.x+(+z.dx||0)*1000;      // unset: the front (bottom) riser over the top riser below (decision 375; was the second riser, 137), plus the setback the sizing found (dx, decision 132)
           prev=mk(0,Math.max(x0,lo0.x+1000),prev.z+(Math.max(z.rise,REGION_DEF[regionOf(P.sport)].rise)+Math.max(0,z.suites)*P.suiteH)*1000,null,null);prev.up1=true;   // at least 10'-0" (3.0 m) above the top tread below
           prev.railC=prev.ez*(prev.x+RAIL_SET)/prev.ex-(prev.z+P.railH);}           // front row looks over the guard, 3 in behind the landing edge
         rows.push(prev);j++;continue;}
@@ -1699,6 +1699,7 @@ function fixP(P){if(P.topArc&&P.topArc.nS==null){const z=(P.zt&&P.zt[(P.tierCoun
   {const im=regionOf(P.sport)!=='world',lo=im?10*0.3048:3.0,hi=im?30*0.3048:9.0;P.zt.forEach((t,i)=>{if(i)GEO.forEach(k=>{const z=t.z[k];if(z)z.rise=Math.min(hi,Math.max(lo,z.rise));});});}   // tier gap 10'-0" to 30'-0" (3.0 to 9.0 m); the sizing's inch steps are kept (decision 139)
   if(P.seatRev!==1){P.zt.forEach(t=>GEO.forEach(k=>{const z=t.z[k];if(z&&regionOf(P.sport)==='world')z.seatW=seatSpec(z.seat,P.sport).def;}));P.seatRev=1;}
   if(P.seatRev3!==1){if(regionOf(P.sport)!=='world')P.zt.forEach(t=>GEO.forEach(k=>{const z=t.z[k];if(z)Object.assign(z,{seat:'standard',seatW:22*25.4});}));P.seatRev3=1;}   // American sports: 22 in chairback on every side, once
+  if(P.posRev!==1){for(let ti=1;ti<(P.zt||[]).length;ti++)GEO.forEach(k=>{const z=P.zt[ti].z&&P.zt[ti].z[k];if(z&&+z.dx>0)z.dx=Math.max(0,z.dx-(z.tread0??z.tread)/1000);});P.posRev=1;}   // decision 375: the default moved back one bottom tread; a setback found by sizing keeps its place
   if(P.chairRev!==1){const A=P.ais;if(A&&A.chairD!=null&&Math.abs(A.chairD-((A.backD??2*25.4)+12*25.4))<0.5)A.chairD=(A.backD??2*25.4)+14*25.4;P.chairRev=1;}   // decision 286: bowls saved at the old 12 in raised-seat default move to the 14 in default, once
   if(P.riseRev2!==1){const old=regionOf(P.sport)==='world'?4.0:13*0.3048,nu=REGION_DEF[regionOf(P.sport)].rise;P.zt.forEach((t,i)=>{if(i)GEO.forEach(k=>{const z=t.z[k];if(z&&Math.abs(z.rise-old)<1e-6)z.rise=nu;});});P.riseRev2=1;}   // old 13 ft / 4.0 m default moves to the new 10 ft / 3.0 m default, once
   if(!P.seatW||typeof P.seatW!=='object'){const zs=P.zt.flatMap(t=>GEO.map(k=>t.z[k]).filter(Boolean)),f=b=>zs.find(z=>(z.seat==='bench')===b);   /* decision 302: one width per seat type; saved bowls keep the width of their first chairback / bench side */
@@ -2567,7 +2568,7 @@ function tierLinks(P){const R=REGION_DEF[regionOf(P.sport)],base=R.rise,stp=impe
         z.dx=near.dx;z.rise=near.rise;ok=false;}}
     out.push({k,ti,dx:z.dx,rise:z.rise,ok});}}
   return out;}
-// sizing keeps the default tier relationship unless asked (decision 186): each upper tier's second riser over the top riser of the tier
+// sizing keeps the default tier relationship unless asked (decision 186): each upper tier's front (bottom) riser over the top riser of the tier (375)
 // below, its bottom tread 10'-0" (3.0 m) above that tier's top tread; row 1 shortfalls are reported, not designed out
 function tierDefault(P){const base=REGION_DEF[regionOf(P.sport)].rise;for(let ti=1;ti<P.tierCount;ti++)GEO.forEach(k=>{const z=P.zt[ti].z[k];if(z)Object.assign(z,{X:null,Xr:null,dx:0,rise:base});});return [];}
 let FITKEEP=false;   /* Final Calculation (decision 231): keep the designer's tier positions, heights and platforms */
@@ -2660,7 +2661,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.22.02';
+const VERSION='2026.12.22.03';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2930,8 +2931,8 @@ function zoneEditor(ti,g){
     +slider(pre+'.Z',`Tier-1 bottom tread above the ${surfLow()} (${imp?'4 inch':'100 mm'})`,Sp.Zmin??0,imp?20*0.3048:6,imp?0.1016:0.1,'m')
     +`<p class="hint keep">${Sp.name} minimum: ${L((Sp.Dmin??0)*1000)} depth, ${L((Sp.Zmin??0)*1000)} bottom tread.</p>`;
   else h+=slider(pre+'.Xrel',`Tier ${ti} to Tier ${ti+1}: Tier ${ti} front riser to the Tier ${ti+1} front riser (${L(z.tread/2)}, half a row)`,0,imp?300*0.3048:90,DSTEPN(z),'m')
-    +(z.X==null&&z.Xr==null?`<p class="hint">${(+z.dx||0)>0.001?`Moved ${L(z.dx*1000)} back from the default (set by sizing to meet the minimum C); it follows Tier ${ti} automatically.`:`Second riser aligned over the Tier-${ti} top riser (the default); it follows Tier ${ti} automatically.`}</p>`
-      :`<p class="hint" id="sbHint">${setbackText(ti,g[0])}</p><button data-realign="${ti}" style="margin:4px 0 6px">Back to default: second riser over the Tier-${ti} top riser</button>`)
+    +(z.X==null&&z.Xr==null?`<p class="hint">${(+z.dx||0)>0.001?`Moved ${L(z.dx*1000)} back from the default (set by sizing to meet the minimum C); it follows Tier ${ti} automatically.`:`Front riser aligned with the Tier-${ti} top riser (the default); it follows Tier ${ti} automatically.`}</p>`
+      :`<p class="hint" id="sbHint">${setbackText(ti,g[0])}</p><button data-realign="${ti}" style="margin:4px 0 6px">Back to default: front riser aligned with the Tier-${ti} top riser</button>`)
     +slider(pre+'.rise',`Tier-${ti} top tread to Tier-${ti+1} bottom tread (${imperial()?'1 foot; 10\'-0" to 30\'-0"':'250 mm; 3,000 to 9,000 mm'})`,imperial()?10*0.3048:3.0,imperial()?30*0.3048:9.0,imperial()?0.3048:0.25,'m')
     +`<p class="hint">Clear height below the Tier-${ti+1} leg wall: ${L(z.rise*1000-LEG2)} (leg wall ${L(LEG2)} below the bottom tread; minimum ${L(P.minHead)}).</p>`
     +slider(pre+'.Zabs',`Tier-${ti+1} bottom tread above the ${surfLow()} (${imperial()?'4 inch':'100 mm'})`,3*0.3048,150*0.3048,imperial()?0.1016:0.1,'m');
@@ -3007,7 +3008,7 @@ function renderControls(){
   h+=step(9,'Site / Solar Path','Site, orientation, date and time for the sun path and shadows in the 3D view.')+sunStepHTML()+'</section>';   /* decision 355c */
   h+=step(10,'Set limits','Limits used when the bowl is sized. Locked.')   /* decision 302: shown, not editable */
     +'<table class="fixed">'+Array.from({length:P.tierCount},(_,i)=>`<tr><td>Maximum rows, Tier ${i+1}</td><td>${P.rowMax[i]||80} rows</td></tr>`).join('')
-    +(P.tierCount>1?`<tr><td>Upper tiers when sizing the bowl</td><td>${P.fitMove?'Moved back and up for row 1':'Default position: second riser over the top riser below, '+L(RD().rise*1000)+' above it'}</td></tr>`:'')+'</table>'
+    +(P.tierCount>1?`<tr><td>Upper tiers when sizing the bowl</td><td>${P.fitMove?'Moved back and up for row 1':'Default position: front riser aligned with the top riser below, '+L(RD().rise*1000)+' above it'}</td></tr>`:'')+'</table>'
     +'<p class="hint keep">🔒 Locked. Size the bowl, Try 1, 2 and 3 tiers and Compare options keep within these limits; a target out of reach is reported.</p>'
     +'<button id="fit" class="primary" style="margin-top:10px;width:100%" title="Up to eight configurations that meet the target from your design">Compare options</button><p class="hint">Keeps your sections, curves and platforms; varies rows per tier, Sideline Depth 1 and tier-to-tier heights. Pick one, or keep your design.</p></section>';
   const fixed=[...(P.sport==='nfl'||P.sport==='ncaafb'?[['Football field length',L(360*304.8)],['Football field width',L(160*304.8)]]:[]),
@@ -3102,7 +3103,7 @@ $('controls').addEventListener('click',e=>{
   else if(b.id==='luckyCalc'){b.disabled=true;luckyCalc().catch(e=>{console.error(e);toast('Something went wrong; the bowl is as it was.');}).finally(()=>{b.disabled=false;});return;}
   else if(b.id==='fit'){if(PANEL.pop>=0)popClose();b.disabled=true;finalCandidates().then(c=>{if(c)showFinal(c);}).catch(e=>{console.error(e);toast('Something went wrong; your design is unchanged.');}).finally(()=>{b.disabled=false;});return;}
   else if(b.id==='quickCalc'){toast('Sizing rows and tier positions…');b.disabled=true;setTimeout(()=>{const ok=fitCapacity(P),ft=v=>L(v*1000),ch=FITLINKS.filter(x=>x.dx>0.001||x.rise>REGION_DEF[regionOf(P.sport)].rise+0.001),bad=FITLINKS.filter(x=>!x.ok);
-    const what=x=>{const z=P.zt[x.ti].z[x.k],off=x.dx-(z.tread0??z.tread)/1000;return `${x.dx<0.001?'second riser over the top riser below':Math.abs(off)<0.001?'first riser over the top riser below':`first riser ${ft(Math.abs(off))} ${off>0?'behind':'in front of'} the top riser below`}, ${ft(x.rise)} above the top tread below`;},byT={};ch.forEach(x=>(byT[x.ti]=byT[x.ti]||[]).push(x));
+    const what=x=>{const z=P.zt[x.ti].z[x.k],off=x.dx;return `${Math.abs(off)<0.001?'front riser aligned with the top riser below':`front riser ${ft(Math.abs(off))} ${off>0?'behind':'in front of'} the top riser below`}, ${ft(x.rise)} above the top tread below`;},byT={};ch.forEach(x=>(byT[x.ti]=byT[x.ti]||[]).push(x));
     const lines=Object.entries(byT).map(([ti,xs])=>{const same=xs.length===zoneKeys(P).length&&xs.every(x=>what(x)===what(xs[0]));return same?`Tier ${+ti+1}${zoned(P)?' (every side)':''}: ${what(xs[0])}`:xs.map(x=>`Tier ${+ti+1} ${zoneName(P,x.k,true)}: ${what(x)}`).join('; ');});
     const bt=[...new Set(bad.map(x=>x.ti))].map(ti=>`Tier ${ti+1}`);
     const sp=FITSPLIT?`: ${FITSPLIT.rows.map((n,i)=>`Tier ${i+1} ${n} rows`).join(', ')}; ${FITSPLIT.pass>=FITSPLIT.all?'every seat meets':`${(100*FITSPLIT.pass/FITSPLIT.all).toFixed(1)}% of seats meet`} the absolute minimum C (seated, wheelchair positions included) within ${rakeRule()}`:'';
@@ -5922,7 +5923,7 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   if(pg){
     K.note(pg.edge+fs*.3,pg.zP-fs*.9,`Platform face ${inchText(pg.edge-pg.p1.x)} behind the row riser`,{size:TP(o,8,fs*.42),anchor:'start',fill:'var(--muted)',wt:400});}
   const dx=f.x-lb.x;   /* the riser offset between the tiers is no longer dimensioned here (decision 169) */
-  if(Math.abs(dx)<=1)K.note(f.x+fs*.4,f.z-LEG2-fs*1.2,`First riser over the top riser below`,{size:TP(o,8,fs*.5),anchor:'start',fill:'var(--dim)',wt:450});
+  if(Math.abs(dx)<=1)K.note(f.x+fs*.4,f.z-LEG2-fs*1.2,`Front riser aligned with the top riser below`,{size:TP(o,8,fs*.5),anchor:'start',fill:'var(--dim)',wt:450});
   else if(Math.abs(f.x+f.T-lb.x)<=1)K.note(f.x+f.T+fs*.3,f.z-fs*.9,`Second riser over the top riser below`,{size:TP(o,8,fs*.5),anchor:'start',fill:'var(--dim)',wt:450});
   if(0&&f.x>cx0+1)K.dim([cx0,lb.z+fs*1.2],[f.x,lb.z+fs*1.2],{lab:'Concourse',val:L(f.x-cx0),ea:[cx0,lb.z],eb:[f.x,lb.z]});
   {const ups=upV,zc=zcC,   /* two grid lines above the highest head (decision 179) */pts=[f.x,...ups.map(r=>r.x+r.T)];   // the Tier N+1 treads, one chain along the top of the drawing (decision 169)
