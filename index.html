@@ -2467,7 +2467,7 @@ function metrics(P,ZR,CH){SLC=null;
 // Underside, front to back: under each tread at z - t, behind each riser at x + t. Tier 1 stands on a leg wall of the
 // same thickness at its front edge, down to field level. Nothing goes below the pitch.
 const slabT=()=>imperial()?6*25.4:150;   // standard: every precast bowl unit 6 in (decision 124)
-const floorT=()=>imperial()?8*25.4:200,floorTx=()=>imperial()?'8"':'200 mm',FLOOR_EDGE=[0,0,0];   // floor plates: 8 in concrete (373; were 6 in); their outside edge shows solid black in the 3D view (374; was #696969)
+const floorT=()=>imperial()?6*25.4:150,floorTx=()=>imperial()?'6"':'150 mm',FLOOR_EDGE=[0,0,0];   // floor plates: 6 in concrete (380; 8 in in 373); their outside edge shows solid black in the 3D view (374; was #696969)
 function underside(tr){const t=slabT(),u=[[tr[0].x,tr[0].z-t]];
   for(let i=1;i<tr.length;i++)u.push([tr[i].x+t,tr[i-1].z-t],[tr[i].x+t,tr[i].z-t]);
   const l=tr[tr.length-1];u.push([l.x+l.T,l.z-t]);return u.map(([x,z])=>[x,Math.max(0,z)]);}
@@ -2661,7 +2661,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.22.07';
+const VERSION='2026.12.22.08';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -2991,7 +2991,7 @@ function renderControls(){
   h+=`<p class="zhead">${groupName(P,ti,G[EDIT.g])}</p>`+zoneEditor(ti,G[EDIT.g])+'</div></section>';
   h+=step(4,'Vomitories / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';   /* decision 358: Vomitories / Tunnels before Aisles / Seating sections */
   h+=step(5,'Aisles / Seating sections','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
-  h+=step(6,'Floor plate','One 8" (200 mm) concrete slab per tier: ground level, then the top tread of each tier below an upper tier.')+floorStepHTML()+'</section>';   /* decision 360 */
+  h+=step(6,'Floor plate','One 6" (150 mm) concrete slab per tier: ground level, then the top tread of each tier below an upper tier.')+floorStepHTML()+'</section>';   /* decision 360 */
   h+=step(7,'Seat dimensions','Chairback and bench dimensions; the selected seat type sets the seats per row.')+seatDimEditor()+'</section>';
   h+=step(8,'Sightlines','Locked eye sight values, then solve every riser to the C-value.')+`<div class="eyes"><div class="lab" style="margin-top:0;color:var(--accent-deep)"><b>Eye sight values (do not change)</b></div><div class="seg"><button id="eyeLock" aria-pressed="${!EYELOCK}" class="${EYELOCK?'on':''}">${EYELOCK?'🔒 Locked':'🔓 Unlocked'}</button></div>`
     +slider('eye.sitH',`Sitting eye height (${imperial()?'1/2 inch':'5 mm'})`,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?12.7:5,'mm')+slider('eye.stH','Standing eye height, average 63.45" (1612 mm), '+EB_SHORT,imperial()?24*25.4:610,imperial()?84*25.4:2135,imperial()?1.27:1,'mm')+slider('eye.stHead','Standing head height, average 67.65" (1718 mm), '+EB_SHORT,imperial()?36*25.4:915,imperial()?90*25.4:2285,imperial()?1.27:1,'mm')+slider('eye.stSh','Standing shoulder height, average 55.65" (1414 mm), '+EB_SHORT,imperial()?30*25.4:760,imperial()?80*25.4:2030,imperial()?1.27:1,'mm')
@@ -3685,7 +3685,7 @@ function drawIso(){
 
   return svg+'</svg>';
 }
-// ---------- step 6 Floor plate (decision 360): a concrete slab at ground level under Tier 1, 8 in (200 mm international) thick (373), top at field level;
+// ---------- step 6 Floor plate (decision 360): a concrete slab at ground level under Tier 1, 6 in (150 mm international) thick (380), top at field level;
 // inside edge on the outside face of the Tier 1 leg wall, outside edge at the back of the Tier 1 top tread. On by default; shown in the 3D view and the downloads.
 function floorInfo(){const k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T',fp=floorPlates(ZR&&ZR[k0]||[]);return {t:floorTx(),side:zoneName(P,k0),fp};}
 function floorCol(k){return tierFill(Math.max(0,(k||0)-1));}   /* 369: a plate takes the colour of the tier it carries up from: ground and main concourse = Tier 1, upper concourse = Tier 2; default or picked Bowl colour */
@@ -3772,7 +3772,7 @@ function model3D(){const OFF=offPolys(),gone=goneAisles(M&&M.AL),out=[],edges=[]
         tri.push([...ai,z1],[...ao,z1],[...bo,z1],[...ai,z1],[...bo,z1],[...bi,z1]);tri.push([...ai,z0],[...bo,z0],[...ao,z0],[...ai,z0],[...bi,z0],[...bo,z0]);
         tri.push([...ai,z0],[...ai,z1],[...bi,z1],[...ai,z0],[...bi,z1],[...bi,z0]);edge.add(tri.length/3);edge.add(tri.length/3+1);tri.push([...ao,z0],[...bo,z1],[...ao,z1],[...ao,z0],[...bo,z0],[...bo,z1]);}
       if(!closed)[0,m-1].forEach(j=>{const i0=P2(st[j],di),o0=P2(st[j],dO);tri.push([...i0,z0],[...o0,z0],[...o0,z1],[...i0,z0],[...o0,z1],[...i0,z1]);});
-      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${floorName(k)} ${sn}`,meta:{ti:k,mark:`FP${k}-`+zoneName(P,z,true),props:{Level:k?`Tier ${k} top tread, ${L(f.z)}`:'Ground',Stand:sn,Thickness:imperial()?'8 in':'200 mm','Carries':`Tier ${k+1}`}}});}
+      const sn=zoneName(P,z);parts.push({a:t0,b:tri.length,name:`Floor plate ${floorName(k)} ${sn}`,meta:{ti:k,mark:`FP${k}-`+zoneName(P,z,true),props:{Level:k?`Tier ${k} top tread, ${L(f.z)}`:'Ground',Stand:sn,Thickness:imperial()?'6 in':'150 mm','Carries':`Tier ${k+1}`}}});}
       if(tri.length)out.push({name:`Floor plate ${floorName(k)}`,kind:'floor',tri,parts,edge,col:rgbOf(floorCol(k))});}}   /* one group per plate, in its tier's colour (369) */
   /* the gaps between the tiers, closed to the sun (379): see softWalls(); split along the stand so nothing is built under switched-off upper sections */
   for(let k=1;k<CH.length;k++){if(!CH[k])continue;const tri=[],off=(OFF||[]).filter(o=>o.ti===k).map(o=>o.pts);
@@ -4247,7 +4247,7 @@ function buildIFC(){const parts=modelParts(),L=[];let n=0;const E=t=>{L.push(`#$
     const cl=E(`IFCCARTESIANPOINTLIST3D((${pts.map(q=>`(${q.map(ifcR).join(',')})`).join(',')}))`),fs=E(`IFCTRIANGULATEDFACESET(${cl},$,$,(${f.map(t=>`(${t.map(i=>i+1).join(',')})`).join(',')}),$)`);
     E(`IFCSTYLEDITEM(${fs},(${style(p.col,p.alpha)}),$)`);const sr=E(`IFCSHAPEREPRESENTATION(${body},'Body','Tessellation',(${fs}))`),pds=E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${sr}))`),lp=E(`IFCLOCALPLACEMENT(${pl[p.meta.ti]},${ax})`);
     const el=p.kind==='stand'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Seating tier (raker and treads) by stand')},'Seating tier',${lp},${pds},$,.NOTDEFINED.)`)
-      :p.kind==='floor'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Floor plate, '+(imperial()?'8 in':'200 mm')+' concrete, one per tier (ground level, then the top tread of each tier below an upper tier)')},'Floor plate',${lp},${pds},$,.FLOOR.)`)
+      :p.kind==='floor'?E(`IFCSLAB('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Floor plate, '+(imperial()?'6 in':'150 mm')+' concrete, one per tier (ground level, then the top tread of each tier below an upper tier)')},'Floor plate',${lp},${pds},$,.FLOOR.)`)
       :p.kind==='vom'?E(`IFCWALL('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Vomitory side walls (tops 26 in above the nosings) and header over the top tread')},'Vomitory',${lp},${pds},${ifcStr(p.meta.mark||'')},.NOTDEFINED.)`)
       :p.kind==='guard'?E(`IFCRAILING('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr(/^Aisle/.test(p.name)?'42 in aisle-end guard, side-mounted on the tier front (IBC 2024 1030.17.4)':'Sightline guard along the tier front, side-mounted (IBC 2024 1030.17.3)')},${ifcStr(/^Aisle/.test(p.name)?'Aisle-end guard':'Sightline guard')},${lp},${pds},${ifcStr(p.meta.mark||'')},.GUARDRAIL.)`)
       :p.kind==='platform'?E(`IFCBUILDINGELEMENTPROXY('${ifcGuid()}',$,${ifcStr(p.name)},${ifcStr('Wheelchair platform: infill over the two rows below the top row, level with the top tread, front face 6 in behind the row riser')},'Wheelchair platform',${lp},${pds},${ifcStr(p.meta.mark||'')},.ELEMENT.)`)
