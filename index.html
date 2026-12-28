@@ -2732,7 +2732,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.02';
+const VERSION='2026.12.28.03';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3766,7 +3766,7 @@ function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
    <div id="flList">${floorListHTML(f)}</div>${levelsStepHTML()}${gridStepHTML()}`;}
 function gridStepHTML(){const on=P.sgrid!==false,ok=gridOK(),g=ok?structGrid():[],fb=v=>imperial()?ftIn(v*1000):L(v*1000),b=ok?[['sidelines',true],['ends',false]].map(([n,sd])=>{const v=g.filter(q=>q.kind==='side'&&!!isSide(q.k)===sd).map(q=>q.bay);if(!v.length)return null;const lo=Math.min(...v),hi=Math.max(...v);return `${n} ${hi-lo<0.02?fb(hi):fb(lo)+' to '+fb(hi)}`;}).filter(Boolean):[];
   return `<div class="lab">Structural grid on the bowl plan</div><div class="seg" role="group" aria-label="Structural grid"><button type="button" data-sg="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-sg="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>`
-    +(ok&&g.length?`<p class="fl-n">${g.length} grid lines, ${g[0].name} to ${g[g.length-1].name}, clockwise from the middle of the north side.</p><p class="fl-n">Sides: midway between adjacent vomitories. Spacing: ${b.join(', ')}.</p><p class="fl-n">Corners: the corner centre and both turning corners.</p>`:'<p class="fl-n">For a straight bowl with chamfered corners. Round corners and curved bowls will get their own grid layouts.</p>');}
+    +(ok&&g.length?`<p class="fl-n">${g.length} grid lines, ${g[0].name} to ${g[g.length-1].name}, clockwise from the middle of the north side.</p><p class="fl-n">Sides: midway between adjacent vomitories. Spacing: ${b.join(', ')}.</p><p class="fl-n">Corners: the corner centre and both turning corners.</p>${g.some(q=>q.kind==='mid')?`<p class="fl-n">Tier 3 only: ${g.filter(q=>q.kind==='mid').length} intermediate lines (${g.filter(q=>q.kind==='mid').slice(0,3).map(q=>q.name).join(', ')} ...), each the line beside a vomitory mirrored about its centreline.</p>`:''}`:'<p class="fl-n">For a straight bowl with chamfered corners. Round corners and curved bowls will get their own grid layouts.</p>');}
 function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v.site:v.proj)/(imperial()?304.8:1000);
   return `<div class="lab">Levels in the sections</div><div class="seg" role="group" aria-label="Levels"><button type="button" data-lv="0" class="${v.on?'':'on'}" aria-pressed="${!v.on}">Off</button><button type="button" data-lv="1" class="${v.on?'on':''}" aria-pressed="${v.on}">On</button></div>
    <div class="lab">Elevation reference</div><div class="seg" role="group" aria-label="Elevation reference"><button type="button" data-lvr="proj" class="${v.ref==='proj'?'on':''}" aria-pressed="${v.ref==='proj'}">Project elevation</button><button type="button" data-lvr="site" class="${v.ref==='site'?'on':''}" aria-pressed="${v.ref==='site'}">Site elevation</button></div>
@@ -5367,20 +5367,34 @@ function cornerTitle(){const ti=Math.min(CENL.tier,P.tierCount-1),C=cornerData(t
    Each line: plan point = p + v * depth, from the front of Tier 1 to the back of the top tier. */
 const GRIDL=i=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ',n=L.length;return i<n?L[i]:L[Math.floor(i/n)-1]+L[i%n];};
 const gridOK=()=>!!(zoned(P)&&M&&M.AL&&CH.length&&!(P.bulge&&(P.bulge.S>0||P.bulge.E>0))&&CH.every(c=>['R','L'].every(k=>c[k]&&c[k].filter(segDiag).length===2)));
+/* Tier 3 intermediate lines (decision 385): where the bowl widens past the last main line, the grid line beside a Tier 3 vomitory is mirrored about that vomitory's
+   centreline (EQ / EQ), square to the rows. Sides: past the last vomitory each way (B1); corners: each side of the corner centre (C1, D1). They run through Tier 3 only. */
+function gridTier3(G,back){const ti=2,out=[],on=new Set(vomCands(M.AL,ti).map(q=>q.id)),R=[];
+  GEO.forEach(k=>{const g=G.side[k];if(!ZR[k].some(r=>r.tier===ti))return;const l=Math.hypot(g.q[0]-g.p[0],g.q[1]-g.p[1]);R.push({k,c:[(g.p[0]+g.q[0])/2,(g.p[1]+g.q[1])/2],n:g.n,main:null});});
+  ['R','L'].forEach(k=>CH[ti][k].filter(segDiag).forEach(g=>{const m=[(g.na[0]+g.nb[0])/2,(g.na[1]+g.nb[1])/2],l=Math.hypot(...m);R.push({k,c:g.a,n:[m[0]/l,m[1]/l],s:l,corner:true});}));
+  const bends=['R','L'].flatMap(k=>CH[ti][k].filter(segDiag).flatMap(g=>[[g.a,g.na],[g.a,g.nb]]));
+  R.forEach(r=>{const u=[-r.n[1],r.n[0]],s=r.s||1,d0=ZR[r.k].find(q=>q.tier===ti).x/1000,d1=back(r.k),pr=p=>[(p[0]-r.c[0])*u[0]+(p[1]-r.c[1])*u[1],(p[0]-r.c[0])*r.n[0]+(p[1]-r.c[1])*r.n[1]];
+    const lim=d=>{const e=bends.map(([a,v])=>pr([a[0]+v[0]*d,a[1]+v[1]*d])).filter(q=>Math.abs(q[1]-d*s)<0.02).map(q=>q[0]);return [Math.min(...e),Math.max(...e)];},A=lim(d0),B=lim(d1),at=new Set();
+    Object.values(M.AL[ti]).forEach(z=>z.ais.forEach(a=>{if(!on.has(a.id))return;const p=pr(chainPtS(z.ch,chainS(z.ch,a,d0),d0));if(Math.abs(p[1]-d0*s)<0.02&&p[0]>A[0]+1&&p[0]<A[1]-1)at.add(+p[0].toFixed(3));}));
+    const v=[...at].sort((a,b)=>a-b);if(v.length<2)return;const mid=v.slice(1).map((x,i)=>(x+v[i])/2),n=v.length,add=[[2*v[0]-mid[0],v[0]-mid[0]],[2*v[n-1]-mid[n-2],mid[n-2]-v[n-1]]];
+    add.forEach(([x,h])=>{const o=x<0?0:1,in0=o?A[1]-x:x-A[0],in1=o?B[1]-x:x-B[0];if(in1<2)return;const f=in0>=0?0:-in0/(in1-in0);   /* a line that meets the turning corner inside the tier starts there */
+      out.push({kind:'mid',ti,k:r.k,p:[r.c[0]+u[0]*x,r.c[1]+u[1]*x],v:[r.n[0]*s,r.n[1]*s],d0:d0+(d1-d0)*f,d1,bay:2*Math.abs(h)});});});
+  return out;}
 function structGrid(){if(!gridOK())return [];const out=[],G=rectGeo(P),back=k=>{const t=ZR[k][ZR[k].length-1];return (t.x+t.T)/1000;},front=k=>ZR[k][0].x/1000;
   GEO.forEach(k=>{const g=G.side[k];if(!ZR[k].length)return;const l=Math.hypot(g.q[0]-g.p[0],g.q[1]-g.p[1]),u=[(g.q[0]-g.p[0])/l,(g.q[1]-g.p[1])/l],c=[(g.p[0]+g.q[0])/2,(g.p[1]+g.q[1])/2],at=new Set();
     const ids=new Set(vomCands(M.AL,0).filter(q=>q.kind!=='corner').map(q=>q.id));
     Object.values(M.AL[0]).forEach(z=>z.ais.forEach(a=>{if(!ids.has(a.id)||isTun(a))return;const d=z.tr[0].x/1000,q=chainPtS(z.ch,chainS(z.ch,a,d),d),w=[q[0]-c[0],q[1]-c[1]];if(Math.abs(w[0]*g.n[0]+w[1]*g.n[1]-d)<0.02)at.add(+(w[0]*u[0]+w[1]*u[1]).toFixed(3));}));
     const v=[...at].sort((a,b)=>a-b);for(let i=1;i<v.length;i++){const m=(v[i]+v[i-1])/2;out.push({kind:'side',k,p:[c[0]+u[0]*m,c[1]+u[1]*m],v:[g.n[0],g.n[1]],d0:front(k),d1:back(k),bay:v[i]-v[i-1]});}});
   ['R','L'].forEach(k=>CH[0][k].filter(segDiag).forEach(g=>[0,.5,1].forEach(f=>out.push({kind:f===.5?'corner':'bend',k,p:g.a,v:[g.na[0]+(g.nb[0]-g.na[0])*f,g.na[1]+(g.nb[1]-g.na[1])*f],d0:front(k),d1:back(k)}))));
+  if(P.tierCount>=3&&CH[2]&&M.AL[2])out.push(...gridTier3(G,back));   /* the panel can ask before the third tier is laid out */
   const t=planRot(),ang=q=>{const [x,y]=rotPt(q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1,t);let a=Math.atan2(x,-y);if(a<-1e-6)a+=2*Math.PI;return a;};
-  return out.map(q=>({...q,a:ang(q)})).sort((a,b)=>a.a-b.a).map((q,i)=>({...q,name:GRIDL(i)})).filter((OF=>q=>gridSeats(q,OF))(offPolys()||[]));}
+  return out.map(q=>({...q,a:ang(q)})).sort((a,b)=>a.a-b.a).map((()=>{let i=-1,j=0;return q=>q.kind==='mid'?{...q,name:`${i<0?'':GRIDL(i)}${++j}`}:(j=0,{...q,name:GRIDL(++i)});})()).filter((OF=>q=>gridSeats(q,OF))(offPolys()||[]));}
 /* a line stays while any tier it crosses has seating beside it; the letters do not move when a stand is omitted */
-function gridSeats(q,OF){const l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l];for(let ti=0;ti<P.tierCount;ti++){const tr=ZR[q.k].filter(r=>r.tier===ti);if(!tr.length)continue;const e=tr[tr.length-1],d=(tr[0].x+e.x+e.T)/2000,off=OF.filter(o=>o.ti===ti);
+function gridSeats(q,OF){const l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l];for(let ti=q.ti||0;ti<P.tierCount;ti++){const tr=ZR[q.k].filter(r=>r.tier===ti);if(!tr.length)continue;const e=tr[tr.length-1],d=(tr[0].x+e.x+e.T)/2000,off=OF.filter(o=>o.ti===ti);
   if([-1.5,1.5].some(w=>{const pt=[q.p[0]+q.v[0]*d+n[0]*w,q.p[1]+q.v[1]*d+n[1]*w];return !off.some(o=>inPoly(pt,o.pts));}))return true;}return false;}
 const GRID_GAP=()=>imperial()?28*0.3048:8.5;   // bubble centre beyond the back of the bowl, short of the stand names
-function gridEnds(q){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-3/l),b=pt(q.d1+GRID_GAP()/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
-function gridSvg(t){if(P.sgrid===false)return '';const f=v=>v.toFixed(2),r=PX(14,1.9);return '<g class="sgrid" pointer-events="none">'+structGrid().map(q=>{const e=gridEnds(q),a=rotPt(...e.a,t),b=rotPt(...e.b,t),n=rotPt(...e.n,t),b0=[b[0]-n[0]*r,b[1]-n[1]*r];
+function gridEnds(q){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.kind==='mid'?1.5:3)/l),b=pt(q.d1+GRID_GAP()/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
+function gridSvg(t){if(P.sgrid===false)return '';const f=v=>v.toFixed(2),r=PX(17,2.3);return '<g class="sgrid" pointer-events="none">'+structGrid().map(q=>{const e=gridEnds(q),a=rotPt(...e.a,t),b=rotPt(...e.b,t),n=rotPt(...e.n,t),b0=[b[0]-n[0]*r,b[1]-n[1]*r];
   const ln=`<line x1="${f(b0[0])}" y1="${f(b0[1])}" x2="${f(a[0])}" y2="${f(a[1])}"`;
   return ln+` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`   /* a light edge so the 1 px line reads on a dark tier */+ln+` stroke="var(--ink)" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(PX(14,1.9))}" font-weight="700" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">${q.name}</text>`;}).join('')+'</g>';}
 function drawPlan(o={}){
@@ -5399,7 +5413,7 @@ function drawPlan(o={}){
       const rst=c[k]==='ring'?st:chainStations(c[k]);
       for(const r of tr.slice(1)){const q=offsetPts(rst,r.x/1000);rowLines+=`<path d="${c[k]==='ring'?ptsPath(q):'M'+q.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')}" fill="none" stroke="#FFFFFF" stroke-width="0.5" opacity=".55" vector-effect="non-scaling-stroke"${c[k]==='ring'?'':' stroke-linecap="butt"'}/>`;}
      }});
-    if(!o.tight&&P.sgrid!==false)structGrid().forEach(q=>{const e=gridEnds(q);grow(e.b[0],e.b[1],3);});
+    if(!o.tight&&P.sgrid!==false)structGrid().forEach(q=>{const e=gridEnds(q);grow(e.b[0],e.b[1],3.6);});
     if(zoned(P)){const G=rectGeo(P),back=k=>{const zr=ZR[k];if(!zr.length)return 0;const t=zr[zr.length-1];return (t.x+t.T)/1000;};
       const dS=Math.max(back('T'),back('B')),dE=Math.max(back('L'),back('R'));      // same offset on opposite sides keeps W and E level
       GEO.forEach(k=>{const s=G.side[k];if(!ZR[k].length)return;const lg=o.labGap==null?(imperial()?50*0.3048:15):typeof o.labGap==='object'?o.labGap[isSide(k)?'side':'end']:o.labGap,d=(isSide(k)?dS:dE)+lg+fs*.45;   /* 1 in clear of the bowl at 1" = 50' */
