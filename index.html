@@ -2732,7 +2732,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.03';
+const VERSION='2026.12.28.04';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3432,11 +3432,14 @@ function chainDims(rows,tiers,fs,K){
   const r0=firsts[0],rN=lasts[lasts.length-1],back=rN.x,lines=[],ch=[[0,r0.x,'Sideline Depth 1','D:0',[0,0],[r0.x,r0.z]]];   // decision 197: one chain, the focus to each tier's front and on to the back; the overall above
   for(let i=1;i<firsts.length;i++){const a=firsts[i-1],r=firsts[i];ch.push([a.x,r.x,`Tier ${r.tier} to Tier ${r.tier+1}`,'X:'+r.tier,[a.x,a.z],[r.x,r.z]]);}
   {const a=firsts[firsts.length-1];ch.push([a.x,back,'',null,[a.x,a.z],[back,rN.z]]);}
+  /* treads and risers inside each dimension (decision 386): from the front of row 1 to the front of the top row there is one less than the tier's rows; a part of a tread or a set-back is given as + its length */
+  const cnt=(n,w)=>`${n} ${w}${n===1?'':'s'}`,treads=(ti,a,b)=>{let n=0,e=a;for(const r of rows){if(r.tier===ti&&r.x>=a-1&&r.x+r.T<=b+1){n++;e=Math.max(e,r.x+r.T);}}return n?` (${cnt(n,'Tread')}${b-e>1?' + '+L(b-e):''})`:'';};
+  tiers.forEach((ti,i)=>{const q=ch[i+1];if(q)q[6]=treads(ti,q[0],q[1]);});
   lines.push(ch,[[0,back,'Focus to the back',null,[0,0],[back,rN.z]]]);
-  lines.forEach((ln,i)=>{const z=zTop+fs*1.8+sp*i;ln.forEach(([a,b,lab,ctl,ea,eb])=>{if(b-a>1)K.dim([a,z],[b,z],{lab,val:L(b-a),ea,eb,ctl,fix:1});});});
+  lines.forEach((ln,i)=>{const z=zTop+fs*1.8+sp*i;ln.forEach(([a,b,lab,ctl,ea,eb,nt])=>{if(b-a>1)K.dim([a,z],[b,z],{lab,val:L(b-a)+(nt||''),ea,eb,ctl,fix:1});});});
   // vertical chain left of the point of focus: lowest and top tread of every tier, then the overall
   const xd=-MAJ(),vp=[{x:0,z:0}];   /* on the major gridlines left of the point of focus (decision 172) */tiers.forEach((ti,i)=>{vp.push({x:firsts[i].x,z:firsts[i].z,tier:ti});if(lasts[i]!==firsts[i])vp.push({x:lasts[i].x,z:lasts[i].z,tier:ti});});
-  for(let i=1;i<vp.length;i++){const ctl=i===1?'Z:0':(vp[i-1].tier!=null&&vp[i].tier!=null&&vp[i].tier>vp[i-1].tier)?'RISE:'+vp[i].tier:null;K.dim([xd,vp[i-1].z],[xd,vp[i].z],{val:L(vp[i].z-vp[i-1].z),ea:i===1?[vp[0].x,vp[0].z]:null,eb:[vp[i].x,vp[i].z],ctl,fix:1});}
+  for(let i=1;i<vp.length;i++){const ctl=i===1?'Z:0':(vp[i-1].tier!=null&&vp[i].tier!=null&&vp[i].tier>vp[i-1].tier)?'RISE:'+vp[i].tier:null;const nr=vp[i-1].tier!=null&&vp[i].tier===vp[i-1].tier?rows.filter(r=>r.tier===vp[i].tier).length-1:0;K.dim([xd,vp[i-1].z],[xd,vp[i].z],{val:L(vp[i].z-vp[i-1].z)+(nr>0?` (${cnt(nr,'Riser')})`:''),ea:i===1?[vp[0].x,vp[0].z]:null,eb:[vp[i].x,vp[i].z],ctl,fix:1});}
   const xo=xd-MAJ();K.dim([xo,0],[xo,rN.z],{lab:'Overall',val:L(rN.z),ea:[xd,0],eb:[xd,rN.z],fix:1});
 }
 // Sightline detail: the whole Tier 1 bowl on the section side, one spectator per row, sitting or standing (its own toggle).
