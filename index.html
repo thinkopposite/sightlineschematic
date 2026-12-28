@@ -2732,7 +2732,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.05';
+const VERSION='2026.12.28.07';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -4477,9 +4477,9 @@ function vomName(a,ti){if(!a)return '';if(a.sv)return a.svName;if(isTun(a))retur
 function vomLabels(rf,t,plain){if(!M||!M.AL||PLAN!=='bowl')return '';let o='';const f=v=>v.toFixed(2),fs=rf*.95,done=new Set();   // centred on the opening (its first to last row)
   M.AL.forEach((T,ti)=>Object.values(T).forEach(Lz=>Lz.ais.forEach((a,i)=>{if(!Lz.vom[i]||done.has(a.id)||!a.vr)return;done.add(a.id);const s=(a.vr&&a.vr.s)||0,e=Math.min(Lz.tr.length-1,s+Math.max(1,a.vr.k||1)-1),d=(Lz.tr[s].x+Lz.tr[e].x+Lz.tr[e].T)/2000,p=chainPtS(Lz.ch,chainS(Lz.ch,a,d),d),[x,y]=rotPt(p[0],p[1],t);
     const lab=vomName(a,ti);
-    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="400" fill="rgb(0,0,128)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,fs*.04)*2)}" stroke-linejoin="round">${lab}</text>`;   /* 10 px plain navy, 0.5 px white outline (decision 337) */})));
+    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="400" fill="#FF00FF" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,fs*.04)*2)}" stroke-linejoin="round">${lab}</text>`;   /* 10 px plain magenta (391; was navy, 337), 0.5 px white outline */})));
   M.AL.forEach((T,ti)=>Object.values(T).forEach(Lz=>(Lz.svs||[]).forEach(a=>{const e=a.vr.k-1,d=(Lz.tr[0].x+Lz.tr[e].x+Lz.tr[e].T)/2000,p=chainPtS(Lz.ch,chainS(Lz.ch,a,d),d),[x,y]=rotPt(p[0],p[1],t);
-    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="400" fill="rgb(0,0,128)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,fs*.04)*2)}" stroke-linejoin="round">${a.svName}</text>`;})));return o;}
+    o+=`<text x="${f(x)}" y="${f(y)}" font-size="${f(PX(10,fs*.72))}" font-weight="400" fill="#FF00FF" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,fs*.04)*2)}" stroke-linejoin="round">${a.svName}</text>`;})));return o;}
 // a corner tunnel (with its walls and side aisles) wider than the corner's diagonal rows at its first row: on curved stands the
 // corner narrows (decision 82), so the tunnel runs into the corner aisles
 function tunnelFit(){const out=[];if(!M||!M.AL)return out;M.AL.forEach((T,ti)=>Object.values(T).forEach(Lz=>Lz.ais.forEach((a,i)=>{if(!Lz.vom[i]||!a.vr||!a.vr.field)return;if(tunFill(Lz,a)){const sp=vomSpan(Lz,a,Lz.tr[0].x/1000),cw=(sp[1]-sp[0])*1000-2*vomWall();if(cw<VTUN_R()[0]-1)out.push(`${vomName(a,0)}: ${imperial()?ftIn(cw):L(cw)} clear between the corner aisles at row 1, under the ${imperial()?ftIn(VTUN_R()[0]):L(VTUN_R()[0])} minimum tunnel width. Use 1 Tier 1 corner aisle (the tunnel then takes the Field tunnel width) or reduce the stand curve.`);return;}const g=Lz.ch[a.i];if(!g||!segDiag(g))return;
@@ -4725,7 +4725,7 @@ const SECNO={};
 function sectLabels(rf,t,plain){if(!M.AL||PLAN!=='bowl')return '';let o='';const f=v=>v.toFixed(2),fn=PX(16,rf*1.25),fz=PX(10,rf*.78),L=fz*1.45,sk=PX(0.5,rf*.04)*2;   /* decisions 336b, 336c: 10 px seat and W / C lines; a 0.5 px white border on all three (stroke drawn behind, so twice the width) */   /* decision 336: section number 16 px bold; seats per row and W# / C# both 11 px, one line each under it */
   const SS=P.secs||{},WC=(M.ADA&&M.ADA.secs)||{};
   for(let ti=0;ti<M.AL.length;ti++)sectionList(ti).forEach(q=>{SECNO[ti+':'+q.key]=q.no;const e=SS[q.no]||{},w=WC[q.no],[rx,ry]=rotPt(q.pt[0],q.pt[1],t),cnt=e.off?'off':q.lo===q.hi?q.lo:q.lo+'–'+q.hi;
-    if(w&&!e.off)o+=`<text x="${f(rx)}" y="${f(ry+fn*.35+L*1.5)}" font-size="${f(fz)}" font-weight="400" fill="rgb(255,30,0)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(sk)}" stroke-linejoin="round">W${w.wc} / C${w.comp}</text>`;
+/* no W# / C# line (390): the orange platforms and units show where, the title bar, the tooltip and the section table how many */
     o+=`<g data-secno="${q.no}" style="cursor:pointer"><title>Section ${q.no} (click to edit): ${e.off?'switched off':(q.lo===q.hi?q.lo:q.lo+' to '+q.hi)+' seats per row'}${w&&!e.off?`; wheelchair platform: ${w.wc} spaces, ${w.comp} companion seats`:''}</title><text x="${f(rx)}" y="${f(ry-fn*.35)}" font-size="${f(fn)}" font-weight="${plain?400:800}" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(sk)}" stroke-linejoin="round">${q.no}</text>`
       +`<text x="${f(rx)}" y="${f(ry+fn*.35+L*.5)}" font-size="${f(fz)}" font-weight="400" fill="${e.off?'#777777':'rgb(0,0,128)'}" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(sk)}" stroke-linejoin="round">${cnt}</text></g>`;});
   return o;}
@@ -5389,16 +5389,45 @@ function structGrid(){if(!gridOK())return [];const out=[],G=rectGeo(P),back=k=>{
     const v=[...at].sort((a,b)=>a-b);for(let i=1;i<v.length;i++){const m=(v[i]+v[i-1])/2;out.push({kind:'side',k,p:[c[0]+u[0]*m,c[1]+u[1]*m],v:[g.n[0],g.n[1]],d0:front(k),d1:back(k),bay:v[i]-v[i-1]});}});
   ['R','L'].forEach(k=>CH[0][k].filter(segDiag).forEach(g=>[0,.5,1].forEach(f=>out.push({kind:f===.5?'corner':'bend',k,p:g.a,v:[g.na[0]+(g.nb[0]-g.na[0])*f,g.na[1]+(g.nb[1]-g.na[1])*f],d0:front(k),d1:back(k)}))));
   if(P.tierCount>=3&&CH[2]&&M.AL[2])out.push(...gridTier3(G,back));   /* the panel can ask before the third tier is laid out */
-  const t=planRot(),ang=q=>{const [x,y]=rotPt(q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1,t);let a=Math.atan2(x,-y);if(a<-1e-6)a+=2*Math.PI;return a;};
-  return out.map(q=>({...q,a:ang(q)})).sort((a,b)=>a.a-b.a).map((()=>{let i=-1,j=0;return q=>q.kind==='mid'?{...q,name:`${i<0?'':GRIDL(i)}${++j}`}:(j=0,{...q,name:GRIDL(++i)});})()).filter((OF=>q=>gridSeats(q,OF))(offPolys()||[]));}
+  const t=zoned(P)?90:0,   /* named north up on every sheet, so the landscape plan carries the same letters (388) */ang=q=>{const [x,y]=rotPt(q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1,t);let a=Math.atan2(x,-y);if(a<-1e-6)a+=2*Math.PI;return a;};
+  return out.map(q=>({...q,a:ang(q)})).sort((a,b)=>a.a-b.a).map((()=>{let i=-1,j=0;return q=>q.kind==='mid'?{...q,name:`${i<0?'':GRIDL(i)}${++j}`}:(j=0,{...q,name:GRIDL(++i)});})()).map((q,i,A)=>({...q,i,N:A.length})).filter((OF=>q=>gridSeats(q,OF))(offPolys()||[]));}
 /* a line stays while any tier it crosses has seating beside it; the letters do not move when a stand is omitted */
 function gridSeats(q,OF){const l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l];for(let ti=q.ti||0;ti<P.tierCount;ti++){const tr=ZR[q.k].filter(r=>r.tier===ti);if(!tr.length)continue;const e=tr[tr.length-1],d=(tr[0].x+e.x+e.T)/2000,off=OF.filter(o=>o.ti===ti);
   if([-1.5,1.5].some(w=>{const pt=[q.p[0]+q.v[0]*d+n[0]*w,q.p[1]+q.v[1]*d+n[1]*w];return !off.some(o=>inPoly(pt,o.pts));}))return true;}return false;}
 const GRID_GAP=()=>imperial()?28*0.3048:8.5;   // bubble centre beyond the back of the bowl, short of the stand names
-function gridEnds(q){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.kind==='mid'?1.5:3)/l),b=pt(q.d1+GRID_GAP()/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
-function gridSvg(t){if(P.sgrid===false)return '';const f=v=>v.toFixed(2),r=PX(17,2.3);return '<g class="sgrid" pointer-events="none">'+structGrid().map(q=>{const e=gridEnds(q),a=rotPt(...e.a,t),b=rotPt(...e.b,t),n=rotPt(...e.n,t),b0=[b[0]-n[0]*r,b[1]-n[1]*r];
-  const ln=`<line x1="${f(b0[0])}" y1="${f(b0[1])}" x2="${f(a[0])}" y2="${f(a[1])}"`;
-  return ln+` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`   /* a light edge so the 1 px line reads on a dark tier */+ln+` stroke="var(--ink)" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(PX(14,1.9))}" font-weight="700" fill="var(--ink)" text-anchor="middle" dominant-baseline="central">${q.name}</text>`;}).join('')+'</g>';}
+function gridEnds(q,gap){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.kind==='mid'?1.5:3)/l),b=pt(q.d1+(gap||GRID_GAP())/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
+/* pp (PDF plan sheets, 388): plan metres per grid square of the sheet; a bubble one square wide */
+const GRID_R=pp=>pp?pp*.5:PX(17,2.3),GRID_FS=pp=>pp?pp*.38:PX(14,1.6);   // bubble radius, dimension text height
+/* dimensions between neighbouring grid lines, between the bowl and the bubbles (389): parallel lines get their distance, lines that turn get the angle on an arc about their
+   meeting point. The arcs clear the bowl at the turning corners; the distances of the same run sit where the arc ends, so one string runs round the bowl, close under
+   the bubbles (each line's bubble stands on the string: at(q) is its centre beyond the back of the bowl). A value that does not fit between its bubbles goes to the bowl side of the string. */
+function gridDims(G,pp){const by=new Map(G.map(q=>[q.i,q])),fs=GRID_FS(pp),R=GRID_R(pp),ep=pp?pp*.07:PX(3,.4),dl=fs*1.35+(pp?pp*.05:.3),L0=[],off={},cr=(a,b)=>a[0]*b[1]-a[1]*b[0],un=q=>{const l=Math.hypot(...q.v);return [q.v[0]/l,q.v[1]/l];},bk=q=>[q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1];
+  G.forEach(q=>{const w=by.get((q.i+1)%q.N);if(!w||w===q)return;const a=un(q),b=un(w),A=bk(q),B=bk(w),x=cr(a,b);
+    if(Math.abs(x)<1e-3){if(a[0]*b[0]+a[1]*b[1]>0)L0.push({q,w,a,A,B,d:Math.abs(cr(a,[B[0]-A[0],B[1]-A[1]]))});return;}
+    const s=cr([B[0]-A[0],B[1]-A[1]],b)/x,C=[A[0]+a[0]*s,A[1]+a[1]*s],ra=-s,rb=(B[0]-C[0])*b[0]+(B[1]-C[1])*b[1],deg=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1])))*180/Math.PI;if(ra<=0||rb<=0||deg>60)return;
+    const r=Math.max(ra,rb)+dl;L0.push({q,w,a,b,C,r,deg});[[q,r-ra],[w,r-rb]].forEach(([z,o])=>{if(z.kind!=='bend')off[z.i]=Math.max(off[z.i]||0,o);});});
+  /* one offset along each run of distances */
+  const run=L0.filter(e=>!e.C);for(let k=0,ch=true;ch&&k<99;k++){ch=false;run.forEach(e=>{const o=Math.max(off[e.q.i]||0,off[e.w.i]||0);[e.q.i,e.w.i].forEach(i=>{if((off[i]||0)<o-1e-6){off[i]=o;ch=true;}});});}
+  const ends={};L0.forEach(e=>[e.q,e.w].forEach(z=>{ends[z.i]=z.kind==='bend'?dl:off[z.i]||dl;}));
+  /* the string as far out as the usual bubble distance allows */const add=Math.max(0,(pp?pp*1.25:GRID_GAP())-R-ep-Math.max(0,...Object.values(ends)));Object.keys(ends).forEach(i=>{ends[i]+=add;});
+  L0.forEach(e=>{if(e.C)e.r+=add;else e.o=ends[e.q.i];});
+  const wide=v=>pdfFrac(v).length*fs*.5+fs*.5,tA=L0.some(e=>e.C&&2*e.r*Math.sin(e.deg*Math.PI/360)-2*R<wide(gridDeg(e))),tD=run.some(e=>e.d-2*R<wide(L(e.d*1000)));L0.forEach(e=>{e.in=e.C?tA:tD;});
+  const at=q=>(ends[q.i]!=null?ends[q.i]+ep+R:pp?pp*1.25:GRID_GAP());return {list:L0,at,gap:Math.max(0,...G.map(at))};}
+const gridDeg=e=>`${+e.deg.toFixed(2)}°`;
+function gridDimSvg(D,t,pp){const f=v=>v.toFixed(2),FS=GRID_FS(pp),tk=pp?pp*.13:PX(5,.6),up=FS*.62,W=' stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>',R=p=>rotPt(p[0],p[1],t);
+  const tick=(p,d)=>{const c=Math.SQRT1_2*tk,u=[(d[0]-d[1])*c,(d[0]+d[1])*c];return `<line x1="${f(p[0]-u[0])}" y1="${f(p[1]-u[1])}" x2="${f(p[0]+u[0])}" y2="${f(p[1]+u[1])}" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;},
+    txt=(p,n,d,v,room)=>{const w=pp?pdfFrac(v).length*.44:v.length*.5,fs=Math.min(FS,room?room/w:FS);let a=Math.atan2(d[1],d[0])*180/Math.PI;while(a>89.99)a-=180;while(a<=-90.01)a+=180;const x=p[0]+n[0]*up,y=p[1]+n[1]*up;return `<text x="${f(x)}" y="${f(y)}" font-size="${f(fs)}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle"${Math.abs(a)>.01?` transform="rotate(${a.toFixed(2)} ${f(x)} ${f(y)})"`:''}>${v}</text>`;};
+  return D.list.map(e=>{if(!e.C){const P0=R([e.A[0]+e.a[0]*e.o,e.A[1]+e.a[1]*e.o]),P1=R([e.B[0]+e.a[0]*e.o,e.B[1]+e.a[1]*e.o]),n=R(e.a),l=Math.hypot(P1[0]-P0[0],P1[1]-P0[1])||1,d=[(P1[0]-P0[0])/l,(P1[1]-P0[1])/l];
+      return `<line x1="${f(P0[0])}" y1="${f(P0[1])}" x2="${f(P1[0])}" y2="${f(P1[1])}"`+W+tick(P0,d)+tick(P1,d)+txt([(P0[0]+P1[0])/2,(P0[1]+P1[1])/2],e.in?[-n[0],-n[1]]:n,d,L(e.d*1000),l-tk*1.6);}
+    const c=R(e.C),a=R(e.a),b=R(e.b),sg=a[0]*b[1]-a[1]*b[0]>0?1:0,m=[a[0]+b[0],a[1]+b[1]],ml=Math.hypot(...m),n=[m[0]/ml,m[1]/ml],pt=v=>[c[0]+v[0]*e.r,c[1]+v[1]*e.r],P0=pt(a),P1=pt(b),tg=v=>sg?[-v[1],v[0]]:[v[1],-v[0]];
+    return `<path d="M${f(P0[0])} ${f(P0[1])}A${f(e.r)} ${f(e.r)} 0 0 ${sg} ${f(P1[0])} ${f(P1[1])}" fill="none"`+W+tick(P0,tg(a))+tick(P1,tg(b))+txt(pt(n),e.in?[-n[0],-n[1]]:n,tg(n),gridDeg(e));}).join('');}
+/* the pieces of a line a-b clear of the label boxes [x0,y0,x1,y1] */
+function gridCut(a,b,B){const dx=b[0]-a[0],dy=b[1]-a[1],cut=[];for(const q of B){let t0=0,t1=1,ok=true;for(const [p,r] of [[-dx,a[0]-q[0]],[dx,q[2]-a[0]],[-dy,a[1]-q[1]],[dy,q[3]-a[1]]]){if(Math.abs(p)<1e-9){if(r<0)ok=false;continue;}const u=r/p;if(p<0)t0=Math.max(t0,u);else t1=Math.min(t1,u);}if(ok&&t1>t0)cut.push([t0,t1]);}
+  cut.sort((x,y)=>x[0]-y[0]);const out=[];let t=0;for(const [u,v] of cut){if(u>t+1e-4)out.push([t,u]);t=Math.max(t,v);}if(t<1-1e-4)out.push([t,1]);const l=Math.hypot(dx,dy);return out.filter(([u,v])=>(v-u)*l>0.4).map(([u,v])=>[[a[0]+dx*u,a[1]+dy*u],[a[0]+dx*v,a[1]+dy*v]]);}
+function gridSvg(t,pp,labs){if(P.sgrid===false)return '';const B=pp&&labs?[...labs.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)</g)].map(m=>{const [x,y,z]=[+m[1],+m[2],+m[3]],w=m[4].length*z*.29+z*.12,h=z*.5;return [x-w,y-h,x+w,y+h];}):[];   /* on paper the labels have no white edge, so the line stops at them */
+  const f=v=>v.toFixed(2),r=GRID_R(pp),SG=structGrid(),D=gridDims(SG,pp);return '<g class="sgrid" pointer-events="none">'+SG.map(q=>{const e=gridEnds(q,D.at(q)),a=rotPt(...e.a,t),b=rotPt(...e.b,t),n=rotPt(...e.n,t),b0=[b[0]-n[0]*r,b[1]-n[1]*r];
+  const lns=at=>gridCut(b0,a,B).map(([p,q])=>`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"${at}`).join('');
+  return lns(` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)   /* a light edge so the 1 px line reads on a dark tier */+lns(` stroke="var(--ink)" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)+`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(pp?pp*(q.name.length>2?.4:.45):PX(14,1.9))}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="${pp?'middle':'central'}">${q.name}</text>`;}).join('')+gridDimSvg(D,t,pp)+'</g>';}
 function drawPlan(o={}){
   PLANROT=planRot();DIMREG=[];
   const S=SPORTS[P.sport],bnd=boundary(P),st=stations(bnd),xs=bnd.map(p=>p[0]),ys=bnd.map(p=>p[1]);
@@ -5415,10 +5444,10 @@ function drawPlan(o={}){
       const rst=c[k]==='ring'?st:chainStations(c[k]);
       for(const r of tr.slice(1)){const q=offsetPts(rst,r.x/1000);rowLines+=`<path d="${c[k]==='ring'?ptsPath(q):'M'+q.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')}" fill="none" stroke="#FFFFFF" stroke-width="0.5" opacity=".55" vector-effect="non-scaling-stroke"${c[k]==='ring'?'':' stroke-linecap="butt"'}/>`;}
      }});
-    if(!o.tight&&P.sgrid!==false)structGrid().forEach(q=>{const e=gridEnds(q);grow(e.b[0],e.b[1],3.6);});
+    let sgap=0;if((!o.tight||o.pp)&&P.sgrid!==false){const SG=structGrid();if(SG.length){const D=gridDims(SG,o.pp);sgap=D.gap;SG.forEach(q=>{const e=gridEnds(q,D.at(q));grow(e.b[0],e.b[1],o.pp?o.pp*.55:3.6);});}}
     if(zoned(P)){const G=rectGeo(P),back=k=>{const zr=ZR[k];if(!zr.length)return 0;const t=zr[zr.length-1];return (t.x+t.T)/1000;};
       const dS=Math.max(back('T'),back('B')),dE=Math.max(back('L'),back('R'));      // same offset on opposite sides keeps W and E level
-      GEO.forEach(k=>{const s=G.side[k];if(!ZR[k].length)return;const lg=o.labGap==null?(imperial()?50*0.3048:15):typeof o.labGap==='object'?o.labGap[isSide(k)?'side':'end']:o.labGap,d=(isSide(k)?dS:dE)+lg+fs*.45;   /* 1 in clear of the bowl at 1" = 50' */
+      GEO.forEach(k=>{const s=G.side[k];if(!ZR[k].length)return;const lg=o.labGap==null?Math.max(imperial()?50*0.3048:15,sgap?sgap+GRID_R()+3.4:0):sgap&&o.pp?sgap+o.pp*.8+Math.max(0,(x1-x0)*.022-o.pp*.4)+(isSide(k)?o.labGap.side:o.labGap.end):typeof o.labGap==='object'?o.labGap[isSide(k)?'side':'end']:o.labGap,d=(isSide(k)?dS:dE)+lg+fs*.45;   /* 1 in clear of the bowl at 1" = 50' */
         labels.push([(s.p[0]+s.q[0])/2+s.n[0]*d,(s.p[1]+s.q[1])/2+s.n[1]*d,standName(k),Math.atan2(s.q[1]-s.p[1],s.q[0]-s.p[0])*180/Math.PI,k]);});}
     {const sc=sectionAt(),sw=(x1-x0)/45;if(o.tight)grow(sc[0]+sc[2]*(Rmax+1.5),sc[1]+sc[3]*(Rmax+1.5),sw*.4);else grow(sc[0]+sc[2]*(Rmax+1.5)+sc[2]*sw*.9,sc[1]+sc[3]*(Rmax+1.5)+sc[3]*sw*.9,sw*1.2);}   /* the cut mark's arrows (they point along the stand): on the PDF sheets only their own extent, so the plan can take a larger scale (decision 118) */
     labels.forEach(([x,y])=>{const mx=fs*(o.tight?1.8:2.2),my=fs*(o.tight?.9:1.6);x0=Math.min(x0,x-mx);x1=Math.max(x1,x+mx);y0=Math.min(y0,y-my);y1=Math.max(y1,y+my);});   // NEZ needs width more than height
@@ -5442,7 +5471,7 @@ function drawPlan(o={}){
       tr.forEach((r,i)=>{if(!(i===0||i===tr.length-1||(r.row%every===0&&tr.length-1-i>=every&&i>=every*.6)))return;
         const d=(r.x+r.T/2)/1000,[rx,ry]=rotPt(px+nx*d,py+ny*d,t);
         over+=`<text x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" font-size="${PX(14,rf).toFixed(2)}" font-weight="600" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${(PX(14,rf)*.12).toFixed(2)}">${r.row}</text>`;});}
-    if(!o.tight)over+=gridSvg(t);   /* under the section labels; screen only for now (384) */
+    if(!o.tight||o.pp){const lb=o.pp?sectLabels(rf*1.2,t,true)+vomLabels(rf*1.2,t,true):'';over+=gridSvg(t,o.pp,lb);}   /* under the section labels; on the PDF bowl plan sheets too (388) */
     over+=sectLabels(o.tight?rf*1.2:rf,t,!!o.tight);over+=vomLabels(o.tight?rf*1.2:rf,t,!!o.tight);   // the PDF sheets read at paper size: a little larger than on screen, in plain (regular) text
     over+=labels.map(([x,y,tx,ang])=>{const [rx,ry]=rotPt(x,y,t);let a=(ang||0)+t;while(a>90)a-=180;while(a<=-90)a+=180;   // parallel to the stand, reading upright
       return `<text x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" font-size="${PX(16,lf*.7).toFixed(2)}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle"${a?` transform="rotate(${a.toFixed(1)} ${rx.toFixed(2)} ${ry.toFixed(2)})"`:''}>${tx}</text>`;}).join('');
@@ -5815,7 +5844,7 @@ const SET_SCALES=()=>imperial()?SET_ARCH.map(([v,t])=>({ratio:12/v,label:t})):[1
 function catScale(fns){const L=SET_SCALES(),ok=(fn,i)=>{const r=fn(L[i]);return !!(r&&!Array.isArray(r)&&r.fits);};let lo=0;   /* fitting only gets easier down the list: a binary search per view, starting from the worst so far */
   for(const fn of fns){if(ok(fn,lo))continue;let a=lo,b=L.length-1;if(!ok(fn,b)){lo=b;continue;}while(b-a>1){const m=(a+b)>>1;if(ok(fn,m))b=m;else a=m;}lo=b;}return L[lo];}
 function trueStrokes(svg,unitPerIn){                           // screen-pixel line weights become paper weights (1 px = 1/96 in)
-  return svg.replace(/stroke-width="([\d.]+)"( stroke-dasharray="[^"]*")?( opacity="[^"]*")? vector-effect="non-scaling-stroke"/g,(m,w,d,o)=>`stroke-width="${(Math.max(+w,0.5)/96*unitPerIn).toFixed(4)}"${d?d.replace(/"([\d. ]+)"/,(q,v)=>'"'+v.split(' ').map(n=>(+n/96*unitPerIn).toFixed(3)).join(' ')+'"'):''}${o||''}`);}
+  return svg.replace(/stroke-width="([\d.]+)"( stroke-line(?:cap|join)="[^"]*")?( stroke-dasharray="[^"]*")?( opacity="[^"]*")? vector-effect="non-scaling-stroke"/g,(m,w,c,d,o)=>`stroke-width="${(Math.max(+w,0.5)/96*unitPerIn).toFixed(4)}"${c||''}${d?d.replace(/"([\d. ]+)"/,(q,v)=>'"'+v.split(' ').map(n=>(+n/96*unitPerIn).toFixed(3)).join(' ')+'"'):''}${o||''}`);}
 // ---------- Swiss sheet frame (decisions 91-92): International Typographic Style on a 1/4 in grid (1/2 in on ARCH E / A0) ----------
 // Every sheet: warm paper, the grid to the Phase 8 margins (1 square top, left and right; 6 squares at the bottom), a header
 // (two label rows and a rule), a numbered heading with a red square, the drawing, and a band below the grid: big title with the
@@ -5923,8 +5952,8 @@ function plotOne(sh,what,maxIn,fixed,ori,force){ori=ori||'h';   // force: a set 
   const A=swArea(sh),aw=A.aw,ah=A.ah;
   let fit=null,svg0=null,pv=null;
   if(what==='plan'){   // largest standard scale whose plan fits the Swiss drawing area; stand names 1/4 in clear of the bowl (1/8 in when that is what fits), then snapped to the grid
-    const scs=force?[force]:PLOT_SCALES().filter(sc=>!maxIn||!imperial()||sc.ratio>=12/maxIn-1e-6),draw=(sc,g)=>{const pm=sc.ratio*25.4/1000,keep=[P.planOri,PLAN];P.planOri=ori;PLAN='bowl';
-      const s0=drawPlan({tight:true,labGap:{side:g*pm,end:g*pm}});P.planOri=keep[0];PLAN=keep[1];const v=s0.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);return {s0,v};};
+    const scs=force?[force]:PLOT_SCALES().filter(sc=>!maxIn||!imperial()||sc.ratio>=12/maxIn-1e-6),sg=P.sgrid!==false&&structGrid().length>0,draw=(sc,g)=>{const pm=sc.ratio*25.4/1000,pp=sg?A.u*pm:0,   /* the grid bubbles and dimensions between the bowl and the stand names (388, 389) */keep=[P.planOri,PLAN];P.planOri=ori;PLAN='bowl';
+      const s0=drawPlan({tight:true,pp,labGap:{side:g*pm,end:g*pm}});P.planOri=keep[0];PLAN=keep[1];const v=s0.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);return {s0,v};};
     for(const sc of scs){const k=1/sc.ratio/25.4;let hit=null;for(const g of [0.25,0.125]){const r=draw(sc,g),w=r.v[2]*1000*k,h=r.v[3]*1000*k;if(w<=aw&&h<=ah){hit={sc,k,w,h,svg:r.s0,u:25.4*sc.ratio/1000};pv=r.v;svg0=r.s0;break;}}
       if(hit){fit=hit;break;}}
     if(!fit&&(force||(fixed&&imperial()&&maxIn))){const sc=scs[0],k=1/sc.ratio/25.4,r=draw(sc,0.125);pv=r.v;svg0=r.s0;fit={sc,k,w:pv[2]*1000*k,h:pv[3]*1000*k,svg:svg0,u:25.4*sc.ratio/1000,over:true};}}
@@ -5945,6 +5974,44 @@ function plotIso(sh,view){const keep=ISOVIEW;ISOVIEW=view;const svg0=drawIso();I
   const k=Math.min(A.aw/vb[2],A.ah/vb[3]),w=vb[2]*k,h=vb[3]*k,names={SE:'south-east',SW:'south-west',NW:'north-west',NE:'north-east'},title=`Isometric view from the ${names[view]}`;
   const svg=swissSheet(sh,{title,big:['Isometric',names[view]],draws:[{svg:swDraw(trueStrokes(svg0,1/k)).replace('<svg ','<svg data-compass="iso" '),w,h}],scale:null});
   return {svg,scale:'not to scale',sheet:sh,what:'iso',title};}
+// Perspective 3D views (388, replacing the isometric sheets): the 3D view's own model, light and shadows, seen from the same corner positions,
+// drawn off screen by a second renderer on a clear background (the sheet and its grid show through); the sun path, compass and white ground are left out.
+async function perspShots(views,sh){
+  V3.on=true;clearTimeout(V3.tm);await v3Build();if(!V3.grp)throw new Error('no 3D model');
+  const fld=V3.grp.children.find(o=>o.name==='Field');for(let i=0;i<100&&fld&&!fld.material.map;i++)await new Promise(r=>setTimeout(r,50));   /* the field drawing loads as a picture */
+  if(SUN.on)sunApply(false,true);
+  const T=THREE,A=swArea(sh),asp=A.aw/A.ah,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),out={};
+  const hide=[...V3.grp.children.filter(o=>o.name==='Ground'),V3.sunRot,V3.sunFix].filter(Boolean);
+  try{r.setPixelRatio(1);r.setClearColor(0x000000,0);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
+    const box=v3Box(),c=box.getCenter(new T.Vector3()),G=rectGeo(P),labs=!zoned(P)?[]:GEO.map(k=>{const zr=ZR[k];if(!zr.length)return null;const e=zr[zr.length-1],s0=G.side[k],d=(e.x+e.T)/1000+bulgeOf(P,k)+(imperial()?40*0.3048:12);
+      const at=d=>new T.Vector3((s0.p[0]+s0.q[0])/2+s0.n[0]*d,e.z/2000,(s0.p[1]+s0.q[1])/2+s0.n[1]*d);return {t:standName(k),o:at(e.x/1000),p:at(d)};}).filter(Boolean);
+    const pos=[];V3.grp.children.forEach(o=>{if(!o.isMesh||o.name==='Ground'||o.name==='Sun blocker')return;o.updateMatrixWorld();const a=o.geometry.attributes.position,st=Math.max(1,Math.floor(a.count/6000));for(let i=0;i<a.count;i+=st)pos.push(new T.Vector3().fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld));});
+    const sd=SUN.on&&V3.sunL.castShadow?(()=>{const q=V3.sunL.position.clone().sub(V3.sunL.target.position).normalize();return {x:q.x,y:Math.max(q.y,1e-3),z:q.z,h:Math.max(Math.hypot(q.x,q.z),1e-3)};})():null;
+    const tile=2,tw=Math.min(sh.w>30?3000:2400,r.capabilities.maxTextureSize),W=tw*tile,H=Math.round(tw/asp)*tile,th=H/tile;
+    for(const v of views){const d=v3Dir(v),dir=new T.Vector3(d[0],d[2],-d[1]).normalize(),R=box.getSize(new T.Vector3()).length()/2,cam=new T.PerspectiveCamera(32,1,1,5000),dist=R/Math.tan(16*Math.PI/180)*.8;
+      cam.position.copy(c).add(dir.multiplyScalar(dist));cam.near=dist/50;cam.far=dist*20;cam.lookAt(c);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+      /* the part of the picture plane that holds the bowl and the stand names, widened to the sheet's proportion */
+      let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const see=(p,mx,my)=>{const q=p.clone().project(cam);x0=Math.min(x0,q.x-mx);x1=Math.max(x1,q.x+mx);y0=Math.min(y0,-q.y-my);y1=Math.max(y1,-q.y+my);return q;};
+      pos.forEach(p=>see(p,0,0));const wB=x1-x0;if(sd)pos.forEach(p=>{if(p.y>1)see(new T.Vector3(p.x-sd.x*Math.min(p.y/sd.y,90/sd.h),0,p.z-sd.z*Math.min(p.y/sd.y,90/sd.h)),0,0);});   /* the shadow on the ground, up to 90 m out */const L2=labs.map(l=>{const q=l.p.clone().project(cam),o=l.o.clone().project(cam);return {t:l.t,x:q.x,y:-q.y,ox:o.x,oy:-o.y};});const mg=wB*.035;x0-=mg;x1+=mg;y0-=mg*.3;y1+=mg*.3;
+      const pd=(x1-x0)*.01;x0-=pd;x1+=pd;y0-=pd;y1+=pd;let w=x1-x0,h=y1-y0;if(w/h<asp){const n=h*asp;x0-=(n-w)/2;w=n;}else{const n=w/asp;y0-=(n-h)/2;h=n;}
+      const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');r.setSize(tw,th,false);
+      const full=W/w*2,was=hide.map(o=>o.visible);hide.forEach(o=>{o.visible=false;});
+      try{for(let j=0;j<tile;j++)for(let i=0;i<tile;i++){cam.setViewOffset(full,full,(x0+1)/2*full+i*tw,(y0+1)/2*full+j*th,tw,th);r.shadowMap.needsUpdate=!i&&!j;r.render(V3.scene,cam);cx.drawImage(r.domElement,i*tw,j*th);}}
+      finally{hide.forEach((o,i)=>{o.visible=was[i];});}
+      /* each stand name moves out from its stand until it is clear of the bowl and its shadow */
+      const sw=480,sc=Math.round(sw/asp),sm=document.createElement('canvas');sm.width=sw;sm.height=sc;const sx=sm.getContext('2d',{willReadFrequently:true});sx.drawImage(cv,0,0,sw,sc);const px=sx.getImageData(0,0,sw,sc).data,in1=sw/A.aw*swU(sh)/.25,bx=in1*.34,by=in1*.2,
+        free=(x,y)=>{if(x<bx||y<by||x>sw-bx||y>sc-by)return null;for(let q=Math.floor(y-by);q<y+by;q++)for(let p=Math.floor(x-bx);p<x+bx;p++)if(px[(q*sw+p)*4+3]>6)return false;return true;};
+      const put=l=>{const X=u=>(u-x0)/w*sw,Y=u=>(u-y0)/h*sc;let x=X(l.ox),y=Y(l.oy),dx=X(l.x)-x,dy=Y(l.y)-y;const n=Math.hypot(dx,dy)||1;dx/=n;dy/=n;let at=null;for(let i=0;i<sw;i++){const r=free(x+dx*i,y+dy*i);if(r===null)break;if(r){at=[x+dx*i,y+dy*i];break;}}
+        if(!at){let bd=1e9;for(let v2=by;v2<sc-by;v2+=3)for(let u=bx;u<sw-bx;u+=3){const e=Math.hypot(u-x,v2-y);if(e<bd&&(u-x)*dx+(v2-y)*dy>0&&free(u,v2)){bd=e;at=[u,v2];}}}
+        return at&&{t:l.t,x:at[0]/sw*A.aw,y:at[1]/sc*A.ah+.04};};
+      out[v]={png:new Uint8Array(await (await new Promise(q=>cv.toBlob(q,'image/png'))).arrayBuffer()),w:A.aw,h:A.ah,labs:L2.map(put).filter(Boolean)};}}
+  finally{r.dispose();r.forceContextLoss();V3.r.shadowMap.needsUpdate=true;v3Render();}
+  return out;}
+function plotPersp(sh,view,shot){if(!shot)return plotIso(sh,view);   /* no WebGL or three.js: the isometric drawing instead */
+  const names={SE:'south-east',SW:'south-west',NW:'north-west',NE:'north-east'},title=`Perspective 3D view from the ${names[view]}`,f=v=>v.toFixed(4),fs=11/72*swU(sh)/.25;
+  const svg0=`<svg data-compass="iso" viewBox="0 0 ${f(shot.w)} ${f(shot.h)}">`+shot.labs.map(l=>`<text x="${f(l.x)}" y="${f(l.y)}" font-size="${f(fs)}" font-weight="400" fill="var(--ink)" text-anchor="middle">${l.t}</text>`).join('')+'</svg>';
+  const svg=swissSheet(sh,{title,big:['Perspective',names[view]],draws:[{svg:svg0,w:shot.w,h:shot.h}],scale:null});
+  return {svg,scale:'not to scale',sheet:sh,what:'persp',title,png:shot.png};}   /* the picture goes straight into the PDF: on ARCH E it is too large for the drawing converter; the names sit where it is clear */
 // One tier's sightline section (East), with its sightlines, C-values, risers and dimensions, at the largest standard scale that fits.
 function plotTier(sh,ti,fixScale,zone,cut){zone=zone||'T';/* fixScale: use this scale (Tier 2 follows Tier 1); later tiers drop the point of focus */const A=swArea(sh),rows=ZR[zone].filter(r=>r.tier===ti);let fit=null;
   for(const sc of (fixScale?[fixScale]:PLOT_SCALES())){const k=1/sc.ratio/25.4;SWG=A.u*25.4*sc.ratio;SWORIG=null;const svg=drawDetail(ZR[zone],{tru:25.4*sc.ratio/72,tier:ti,noFocus:ti>0,fs:sh.txt*25.4*sc.ratio,sparse:(rows[1]||rows[0]).T*k<sh.txt*2.2,zone,cut}),o=SWORIG;SWG=0;SWORIG=null;
@@ -6163,7 +6230,8 @@ function printPlanDetail(){
 const loadJS=src=>new Promise((ok,no)=>{if(document.querySelector(`script[data-src="${src}"]`))return ok();const e=document.createElement('script');e.setAttribute('data-src',src);e.src=slU(src);e.onload=ok;e.onerror=()=>no(new Error(src));document.head.appendChild(e);});
 const loadB64=url=>new Promise((ok,no)=>{if(SLF[url])return ok(SLF[url]);const x=new XMLHttpRequest();x.open('GET',url);x.responseType='arraybuffer';x.onload=()=>{if(x.status&&x.status!==200)return no(new Error(url));
   const b=new Uint8Array(x.response);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));ok(btoa(s));};x.onerror=()=>no(new Error(url));x.send();});
-function pdfReadySvg(svg){                                       // light-theme colours, no text halos, the embedded font
+const pdfFrac=t=>String(t).replace(/([⁰¹²³⁴-⁹]+)⁄([₀-₉]+)/g,(m,n,d)=>[...n].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')+'/'+[...d].map(c=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('')).replace(/[⅛⅜⅝⅞]/g,c=>({'⅛':'1/8','⅜':'3/8','⅝':'5/8','⅞':'7/8'})[c]);   // the PDF font has no eighths or sixteenths: they were dropped (389)
+function pdfReadySvg(svg){svg=pdfFrac(svg);                                       // light-theme colours, no text halos, the embedded font
   const vars=Object.fromEntries([...((document.querySelector('style').textContent.match(/:root\{[^}]*\}/)||[''])[0]).matchAll(/(--[\w-]+):([^;}]+)/g)].map(m=>[m[1],m[2].trim()]));
   for(let i=0;i<3;i++)svg=svg.replace(/var\((--[\w-]+)\)/g,(m,k)=>vars[k]||'#888888');
   svg=svg.replace(/ textLength="[^"]*"| lengthAdjust="[^"]*"/g,'');                  // svg2pdf can turn fitted text widths into Infinity
@@ -6297,6 +6365,7 @@ async function exportPdfSet(kind){
     const arc=await Promise.all([loadB64('vendor/fonts/TeXGyreHeros-400.ttf'),loadB64('vendor/fonts/TeXGyreHeros-700.ttf')]).catch(()=>null);   // the sheet frame face; DejaVu if missing
     await swLoadFaces();   /* the PDF faces in the page, so text measured here matches the PDF */
     const sheets=PLOT_SHEETS(),small=sheets[0],big=kind==='archE'?sheets[1]:sheets[0];
+    let shots={};try{shots=await perspShots(['SW','SE'],big);}catch(e){console.warn('3D views for the PDF: '+e.message);}
     const SZ=zoned(P)?[GEO.find(k=>!isSide(k)&&compassOf(P)[k]==='N')||'L',eastKey()]:['T'],CUTS0=['seat','vom'],cutsOf=z=>CUTS0.filter(c=>c==='seat'||Array.from({length:P.tierCount},(_,i)=>secVom(z,i)).some(Boolean));   /* section 2 only where the side has a spectator vom */   /* North and East; through the seating and through a vomitory's centre (decision 121) */
     const secSc=catScale(SZ.flatMap(z=>cutsOf(z).map(c=>sc=>plotSection(big,z,sc,c)))),tierSc=catScale(SZ.flatMap(z=>cutsOf(z).flatMap(c=>Array.from({length:P.tierCount},(_,i)=>sc=>plotTier(big,i,sc,z,c)))));   /* overall sections and tier sections: two categories, one scale each (decision 112) */
     const overall=SZ.flatMap(z=>cutsOf(z).map(c=>plotSection(big,z,secSc,c))),tiers=SZ.flatMap(z=>cutsOf(z).flatMap(c=>Array.from({length:P.tierCount},(_,i)=>plotTier(big,i,tierSc,z,c))));
@@ -6308,7 +6377,7 @@ async function exportPdfSet(kind){
         {const E=enlargedData(0,westKey());if(E){const q=sectionList(0).find(x=>x.key===E.L0.a.id+'_'+E.R0.a.id);if(q)shown.add(q.no);}}
         uniqueSections().forEach(u=>{if(u.nos.some(n=>shown.has(n)))return;set.push(()=>{ENL={tier:u.ti,side:null,one:u};});});}
       const sc=catScale(set.map(f=>s2=>{f();return plotEnlarged(big,s2,true);}));   /* enlarged plans: one scale (decision 110) */   /* 11 x 17 / A3: 1" = 16'-0" (1:200), every plan whole (decision 103) */   /* ARCH E / A0: 1" = 5'-0" (1:50), every plan on one sheet (decision 101) */   /* every enlarged plan at 1" = 10'-0" (1:100); a plan too big for one sheet runs on to the next (decision 98) */
-      const out=set.flatMap(f=>{f();const r=plotEnlarged(big,sc);return Array.isArray(r)?r:[r];});ENL=e;CENL=ce;const sd=imperial()?plotSeatDetail(big):null;return [out[0],sd,...out.slice(1)].filter(Boolean);})():[]),plotIso(big,'SW'),plotIso(big,'SE')];SHOWSEATS=ss;   /* one enlarged view per 11 x 17 page */
+      const out=set.flatMap(f=>{f();const r=plotEnlarged(big,sc);return Array.isArray(r)?r:[r];});ENL=e;CENL=ce;const sd=imperial()?plotSeatDetail(big):null;return [out[0],sd,...out.slice(1)].filter(Boolean);})():[]),plotPersp(big,'SW',shots.SW),plotPersp(big,'SE',shots.SE)];SHOWSEATS=ss;   /* one enlarged view per 11 x 17 page */
     if(draws.some(p=>!p))throw new Error('A drawing does not fit its sheet at any standard scale.');
     const port={pw:small.h,ph:small.w,m:0.5};                                             // 11 x 17 (A3) portrait pages
     const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'p',unit:'in',format:[port.pw,port.ph],compress:true});   /* page 1: the cover */
@@ -6326,7 +6395,7 @@ async function exportPdfSet(kind){
       doc.addPage([lsh.w,lsh.h],'l');host.innerHTML=cl;swBaselines(host.firstElementChild);if(arc)swAnchors(host.firstElementChild);await doc.svg(host.firstElementChild,{x:0,y:0,width:lsh.w,height:lsh.h});}
     for(let i=0;i<draws.length;i++){const p=draws[i];doc.addPage([p.sheet.w,p.sheet.h],p.sheet.w>p.sheet.h?'l':'p');
       let sv=pdfReadySvg(p.svg.replace(/%%NO%%/g,no(i+3)).replace(/%%N%%/g,no(NT)));if(!arc)sv=sv.replace(/font-family="ARC"/g,'font-family="DVS"');
-      host.innerHTML=sv;{const w=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest('[font-family="ARC"],.rcalc'))n.data=capWords(n.data);}swFinish(host.firstElementChild,p.sheet);if(arc)swAnchors(host.firstElementChild);await doc.svg(host.firstElementChild,{x:0,y:0,width:p.sheet.w,height:p.sheet.h});}
+      host.innerHTML=sv;{const w=document.createTreeWalker(host,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest('[font-family="ARC"],.rcalc'))n.data=capWords(n.data);}swFinish(host.firstElementChild,p.sheet);if(arc)swAnchors(host.firstElementChild);await doc.svg(host.firstElementChild,{x:0,y:0,width:p.sheet.w,height:p.sheet.h});if(p.png){const A=swArea(p.sheet);doc.addImage(p.png,'PNG',A.x0,A.y0,A.aw,A.ah,undefined,'FAST');}}
     host.remove();
     pdfTitleCase(doc);pdfProjectInfo(doc,port);pdfReferences(doc,port);   /* same paper as Project Information: 11 x 17, or A3 in metric */pdfRowSchedule(doc,port,'T');pdfTables(doc,{...port,fit:true});
     const name=`${SPORTS[P.sport].name}_${slug()}_${kind==='archE'?'ARCH-E':'Tabloid'}.pdf`;offer(name,doc.output('blob'));
@@ -6338,7 +6407,7 @@ async function exportPdfSet(kind){
 function capWords(str){const parts=String(str).split(/(\s+)/);let prev='';   // PDF: the first letter of every word in capitals
   return parts.map(t=>{if(/^\s+$/.test(t))return t;const unit=/^(mm|m|ft|in|yd³|ft²|m³|m²|pcf|psf|plf|lb|kg\/m³)[.,;:)]*$/i.test(t)&&/\d["'½¼¾⅛⅜⅝⅞)]*$/.test(prev);prev=t;
     return unit?t:t.replace(/^([^A-Za-z]*)([a-z])/,(m,p,c)=>p+c.toUpperCase());}).join('');}
-function pdfTitleCase(doc){if(doc._tc)return doc;const tx=doc.text.bind(doc);doc._tc=1;doc._raw=tx;
+function pdfTitleCase(doc){if(doc._tc)return doc;const tx0=doc.text.bind(doc),tx=(t,...a)=>tx0(Array.isArray(t)?t.map(pdfFrac):pdfFrac(t),...a);doc._tc=1;doc._raw=tx;
   doc.text=(t,...a)=>tx(Array.isArray(t)?t.map(v=>capWords(v)):capWords(t),...a);return doc;}
 const SWB=0.165;   // baseline offset inside a 1/4 in row
 function pdfHeader(doc,title,sub,m,k){const t=title.replace(/^Sightline Schematic:\s*/,'');return swPdfFrame(doc,t,swBig(t))+0.25+SWB;}   // the Swiss frame; the subtitle's facts live in the header and footer
