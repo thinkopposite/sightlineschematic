@@ -519,7 +519,7 @@ html,body{overflow-anchor:none}   /* the page keeps its own view on redraws (dec
   .projgrid .projinfo>:nth-child(odd){grid-column:1!important}.projgrid .projinfo>:nth-child(even){grid-column:2!important}}
 #prStatus.g24,#ver.g24{line-height:24px}
 .su-3{grid-template-columns:repeat(3,1fr)!important}.su-cfg{grid-template-columns:repeat(3,1fr)!important}.su-tier svg.bowlico{width:144px;height:144px;max-width:144px;flex:none}
-.cornrow{display:grid;grid-template-columns:72px auto;align-items:center;margin:0 0 8px}.cornrow span{font-size:14px}.cornrow .seg button{min-width:48px}
+.cornrow{display:grid;grid-template-columns:72px auto 1fr;column-gap:12px;align-items:center;margin:0 0 8px}.cornrow span{font-size:14px}.cornrow .seg button{min-width:48px}#controls .cornrow{margin:0 0 24px}#controls .cornrow .seg{margin:-1px 0 0!important}
 main .planhead>div:last-child .seg{justify-content:flex-end}
 @media (max-width:1399px){main #junction table.jinfo td{line-height:24px!important}}   /* wrapped values: every line one cell */
 main .planhead .bub{align-self:start!important;height:24px;line-height:24px}main .planhead h3{align-self:start}
@@ -1956,10 +1956,13 @@ function cornerSet(R,zi,i,dBk,gp){const ch=R[zi].ch,g=ch[i],pw=ch[i-1],nw=ch[i+1
 // interior corner aisles (decisions 146, 148): Tier 1, and Tier 2 on a chamfered corner, one aisle on the corner's middle (two equal sections); Tier 2 on a round corner and Tier 3 two aisles (three
 // equal sections), equal along the corner between its outer aisles (or its ends, a round corner) at the reference depth
 const CORN_DEF=[1,3,3],CORN_OPT=[[0,1,2],[2,3,4],[2,3,4]];   /* decision 347: Tier 1 0, 1 (default), 2; Tiers 2 and 3 2, 3 (default), 4 */const cornCount=(Q,ti)=>{const v=((Q||P).cornAis||[])[ti],o=CORN_OPT[ti]||[2,3];return o.includes(v)?v:CORN_DEF[ti]??2;};   /* round corners, aisles per corner by tier (decision 335): Tier 1 1 or 2 (default 1), Tier 2 2, 3 or 4 (default 2), Tier 3 2, 3, 4 or 5 (default 3); one value per tier for all four corners */   /* round corners: aisles per corner, per tier (decision 256) */
+/* chamfered corners (393): aisles between the two bend aisles, by tier, the same at all four corners. Tier 1 0 or 1 (default): two would leave no room for the field tunnel between them;
+   Tier 2 1 (default), 2 or 3; Tier 3 2 (default), 3 or 4. null: not set, the layout as before */
+const CORNC_DEF=[1,1,2],CORNC_OPT=[[0,1],[1,2,3],[2,3,4]],cornSetC=(Q,ti)=>{const v=((Q||P).cornAisC||[])[ti];return CORNC_OPT[ti]&&CORNC_OPT[ti].includes(v)?v:null;},isRnd=Q=>(Q||P).zt[0].corners==='round',cornN=(Q,ti)=>isRnd(Q)?cornCount(Q,ti):cornSetC(Q,ti)??CORNC_DEF[ti];
 function cornerMids(posOf,zi,i,ti,cs,sq,Q){const pA=posOf(zi,{i,f:0}),pB=posOf(zi,{i,f:1}),pC=(pA+pB)/2,span=pB-pA;if(Math.abs(span)<1e-9)return [{i,f:0.5,corner:true}];
-  const lo=cs?posOf(zi,cs.L)-pC:-span/2,hi=cs?posOf(zi,cs.R)-pC:span/2,n=!cs&&!sq?cornCount(Q,ti)+1:ti===0||(ti===1&&cs)?2:3,out=[];   /* Tier 2 chamfered corners: one aisle (decision 148) */
+  const lo=cs?posOf(zi,cs.L)-pC:-span/2,hi=cs?posOf(zi,cs.R)-pC:span/2,nC=cs||sq?cornSetC(Q,ti):null,n=!cs&&!sq?cornCount(Q,ti)+1:nC!=null?nC+1:ti===0||(ti===1&&cs)?2:3,out=[];   /* Tier 2 chamfered corners: one aisle (decision 148) */
   for(let k=1;k<n;k++){const t=lo+(hi-lo)*k/n,f=Math.max(0.02,Math.min(0.98,0.5+t/span));out.push(Object.assign(sq&&Math.abs(t)>1e-6?{i,t:Math.round(t*1e6)/1e6,corner:true}:{i,f:Math.round(f*1e6)/1e6,corner:true},n>2?{mid:k}:{}));}
-  if(ti===0&&!cs&&!sq&&n%2===1)out.push({i,f:0.5,corner:true,cl:true,ghost:true});   /* Tier 1 with an even number of corner sections: the player tunnel keeps its centreline, hidden, under the middle section (decision 335) */
+  if(ti===0&&n%2===1&&(nC!=null||!cs&&!sq))out.push({i,f:0.5,corner:true,cl:true,ghost:true});   /* Tier 1 with an even number of corner sections: the player tunnel keeps its centreline, hidden, under the middle section (decision 335) */
   return out;}   /* sq: a straight chamfer, aisles at a fixed offset from its middle, so square to the rows at every depth (decision 188) */
 // fill between fixed aisles and stand ends at offset d so no section exceeds cap (a stand end takes a half section)
 function fillAisles(ch,fixed,d,cap,dF,cw){const L=chainLen(ch,d),bd=[{s:0,end:true},...fixed.map(a=>({s:chainS(ch,a,d),a})).sort((x,y)=>x.s-y.s),{s:L,end:true}],out=fixed.map(a=>({s:chainS(ch,a,d),a}));
@@ -2074,7 +2077,7 @@ function sectAisles(R,RG,runs,posOf,toA,A,align,prevN,ti,Q){const OV=(Q&&Q.secN)
     const C0=c.s<Ea-1e-6?c.s+L:c.s,sg=RG.seg.find(q=>q.zi===c.zi&&q.i===c.a.i),cs=sg&&segDiag(sg.g)?cornerSet(R,c.zi,c.a.i,dBk,gp):null,bends=!cs&&ti>0&&sg&&segDiag(sg.g);let hl=bends?sg.l/2:0;
     // the corner: a chamfer takes an aisle along each outer edge of its wedge and a section line (or, on long rows, an aisle) on its centreline;
     // a round corner one aisle on its centreline
-    if(cs){const pc=posOf(c.zi,c.a),dl=posOf(c.zi,cs.L)-pc,dr=posOf(c.zi,cs.R)-pc;extra.push({s:C0+dl,zi:c.zi,a:cs.L},...cornerMids(posOf,c.zi,c.a.i,ti,cs,true).map(m=>({s:C0+posOf(c.zi,m)-pc,zi:c.zi,a:m})),{s:C0+dr,zi:c.zi,a:cs.R});hl=Math.max(-dl,dr);}
+    if(cs){const pc=posOf(c.zi,c.a),dl=posOf(c.zi,cs.L)-pc,dr=posOf(c.zi,cs.R)-pc;extra.push({s:C0+dl,zi:c.zi,a:cs.L},...cornerMids(posOf,c.zi,c.a.i,ti,cs,true,Q).map(m=>({s:C0+posOf(c.zi,m)-pc,zi:c.zi,a:m})),{s:C0+dr,zi:c.zi,a:cs.R});hl=Math.max(-dl,dr);}
     else{const pc=posOf(c.zi,c.a);cornerMids(posOf,c.zi,c.a.i,ti,null,!!(sg&&segDiag(sg.g)),Q).forEach(m=>extra.push({s:C0+posOf(c.zi,m)-pc,zi:c.zi,a:m}));if(bends)extra.push({s:C0-hl,zi:c.zi,a:{i:c.a.i,f:0,miter:true,corner:true}},{s:C0+hl,zi:c.zi,a:{i:c.a.i,f:1,miter:true,corner:true}});}
     // each side of the corner aisle(s): an aisle at the end of the straight run if the corner section is still too long
     [[S.rt,Ea,1,0,C0-hl],[N.lt,Eb,-1,wrap,C0+hl]].forEach(([list,E,dir,off,C])=>{const last=list[list.length-1]+off;if(seats(Math.abs(C-last),sw)<=codeMax())return;
@@ -2215,8 +2218,10 @@ function midTabsHTML(imp){const A=AIS(),n=P.tierCount;if(AST>=n)AST=0;const t=AS
   return '<div class="lab">Equal rectangular middle sections, by tier</div><div class="tabs" role="tablist">'+Array.from({length:n},(_,i)=>`<button role="tab" data-ast="${i}" class="${i===t?'on':''}" aria-selected="${i===t}">Tier ${i+1}</button>`).join('')+'</div>'
     +[['SL','T',imp?'West and East sidelines':'Sidelines',[4,5,6,7],5],['EZ','R',imp?'North and South end zones':'Ends',[2,3,4,5],3]].map(([q,k,nm,opt,def])=>{const v=midCount(A,t,k);
       return `<div class="lab">${nm}: ${v} equal sections</div><div class="seg midrow">${opt.map(o=>`<button data-midn="${q}:${t}:${o}" class="${o===v?'on':''}" aria-pressed="${o===v}" title="${o} equal sections${o===def?' (default)':''}">${o}</button>`).join('')}</div>`;}).join('');}   /* number buttons per tier (decision 346): sidelines 4, 5 (default), 6, 7; end zones 2, 3 (default), 4, 5 */
-function cornAisHTML(){return (P.zt[0].corners==='round'?'<div class="lab">Corner aisles, each corner (equally spaced)</div>'+Array.from({length:P.tierCount},(_,i)=>i).map(ti=>`<div class="cornrow"><span>Tier ${ti+1}</span><div class="seg">${CORN_OPT[ti].map(v=>`<button data-cornais="${ti}:${v}" class="${cornCount(P,ti)===v?'on':''}" aria-pressed="${cornCount(P,ti)===v}">${v}</button>`).join('')}</div></div>`).join('')
-        +`<p class="hint">Aisles per corner, the same at all four corners; n aisles make n + 1 equal sections. Tier 1: 0 (one corner section; the field tunnel on its centreline at the Field tunnel width), 1 (default, on the centreline over the field tunnel) or 2 (the tunnel between them, under the middle section). Tier 2: 2, 3 (default) or 4. Tier 3: 2, 3 (default) or 4.</p>`:`<div class="lab">Chamfered corners</div><p class="hint">A ${imperial()?`3\'-0"`:'900 mm'} aisle on each side of the bend. The upper-tier vomitory is centred on the bend and square to it. Omit one side and its aisle goes, with the vomitory.</p>`);}   /* corner aisles per tier, round corners (decision 344: in step 4 Aisles) */
+function cornAisHTML(){const r=isRnd(P),O=r?CORN_OPT:CORNC_OPT,ft=imperial()?`3'-0"`:'900 mm';   /* corner aisles per tier: round corners (344), chamfered corners (393) */
+  return `<div class="lab">Corner aisles, each corner (equally spaced)</div>`+Array.from({length:P.tierCount},(_,ti)=>{const c=cornN(P,ti);return `<div class="cornrow"><span>Tier ${ti+1}</span><div class="seg">${O[ti].map(v=>`<button data-cornais="${ti}:${v}" class="${c===v?'on':''}" aria-pressed="${c===v}" title="${v+1} section${v?'s':''} in each corner">${v}</button>`).join('')}</div><span class="cornsec">${c+1} section${c?'s':''}</span></div>`;}).join('')
+    +(r?`<p class="hint">Aisles per corner, the same at all four corners; n aisles make n + 1 equal sections. Tier 1: 0 (one corner section; the field tunnel on its centreline at the Field tunnel width), 1 (default, on the centreline over the field tunnel) or 2 (the tunnel between them, under the middle section). Tier 2: 2, 3 (default) or 4. Tier 3: 2, 3 (default) or 4.</p>`
+      :`<p class="hint">Aisles between the two bends of a chamfered corner, the same at all four corners; n aisles make n + 1 equal sections. The ${ft} aisle on each side of a bend is always there and is not counted. Tier 1: 0 or 1 (default, on the centreline over the field tunnel; two would leave no room for the tunnel). Tier 2: 1 (default), 2 or 3. Tier 3: 2 (default), 3 or 4. The upper-tier vomitory at a bend is centred on it and square to it; omit one side and its aisle goes, with the vomitory.</p>`);}
 function aisEditor(){const A=AIS(),imp=imperial(),lay=A.mode==='layout';
   let h='';   /* computed layout only; the percentage allowance is gone (decision 190) */
   if(!lay)return h+slider('loss','Seats lost to aisles (1 %)',0,30,1,'%')+'<p class="hint">A flat allowance off every row. Switch to the computed layout to draw the aisles on the plan and check them.</p>';
@@ -2732,7 +2737,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.08';
+const VERSION='2026.12.28.09';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3166,7 +3171,7 @@ $('controls').addEventListener('click',e=>{
   else if(b.dataset.resize){const q=$('quickCalc');if(q)q.click();return;}
   else if(b.dataset.cfgpick){P.cfg=b.dataset.cfgpick;if(P.cfg!=='stands')delete P.standT;toast(`Configuration: ${b.title}. Press Size the bowl to size the remaining stands to the target.`);}
   else if(b.dataset.st){const [k,t]=b.dataset.st.split(':');if(!standSet(k,+t))return;}
-  else if(b.dataset.cornais){const [ti,v]=b.dataset.cornais.split(':').map(Number);if(cornCount(P,ti)===v)return;const A=P.cornAis||(P.cornAis=CORN_DEF.slice());A[ti]=v;P.wcHand=false;P.wcSig=null;   /* decision 348: the default platforms are placed again (rectangular sections, not corners, not the top tier) */
+  else if(b.dataset.cornais){const [ti,v]=b.dataset.cornais.split(':').map(Number);if(cornN(P,ti)===v)return;const A=isRnd(P)?P.cornAis||(P.cornAis=CORN_DEF.slice()):P.cornAisC||(P.cornAisC=[null,null,null]);A[ti]=v;P.wcHand=false;P.wcSig=null;   /* decision 348: the default platforms are placed again (rectangular sections, not corners, not the top tier) */
     const N=P.secN||{};let n=0;Object.keys(N).forEach(k=>{if(k.startsWith(ti+'.C.')){delete N[k];n++;}});if(P.aisEd){aisWasBack(ti);delete P.aisEd[ti];}   /* the corner sections change: hand-set corner sizes on that tier no longer fit */
     toast(`Tier ${ti+1}: ${v?v+' aisle'+(v>1?'s':''):'no aisle'} in each corner, ${v?v+1+' equal sections':'one corner section'}${n?'; hand-set corner sizes cleared':''}.`);}
   else if(b.dataset.meet){const [rt,m]=b.dataset.meet.split(':');meetAllC(m,rt);return;}
@@ -5556,7 +5561,7 @@ function histGo(dir){const S=HIST.st,R=HIST.redo;let j;if(dir<0){if(S.length<2)r
 function histUI(){const u=document.getElementById('pbUndo'),r=document.getElementById('pbRedo');if(u)u.disabled=HIST.st.length<2;if(r)r.disabled=!HIST.redo.length;}
 /* default wheelchair platforms follow the layout (decision 320): until a platform is set by hand (P.wcHand), the defaults are placed again whenever the bowl shape,
    the tier count, the configuration or the middle-section counts change, and on a bowl that has none */
-const wcSig=()=>[shapeSig(),P.tierCount,P.cfg||'',JSON.stringify(P.standT||''),JSON.stringify(AIS().nSLt),JSON.stringify(AIS().nEZt),JSON.stringify([0,1,2].map(t=>cornCount(P,t)))].join('|');
+const wcSig=()=>[shapeSig(),P.tierCount,P.cfg||'',JSON.stringify(P.standT||''),JSON.stringify(AIS().nSLt),JSON.stringify(AIS().nEZt),JSON.stringify([0,1,2].map(t=>isRnd(P)?cornCount(P,t):cornSetC(P,t)??'d'))].join('|');
 function wcAuto(){if(P.wcHand||!zoned(P)||!M||!M.AL)return false;const sg=wcSig(),S=P.secs||{},none=!Object.keys(S).some(k=>S[k].wc&&!S[k].off);if(P.wcSig===sg&&(!none||P.wcNone===sg))return false;
   const before=JSON.stringify(Object.keys(S).filter(k=>S[k].wc).sort());placeDefaultPlatforms();const after=Object.keys(P.secs||{}).filter(k=>P.secs[k].wc).sort();P.wcNone=after.length?null:sg;return JSON.stringify(after)!==before;}
 function update(){shapeCheck();keepView(update0);if(wcAuto())keepView(update0);histPush();}
@@ -6847,7 +6852,7 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>`${P.zt[0].corners==='round'?'Round':'Chamfered'} corners · ${(P.bulge.S>0||P.bulge.E>0)?'curved':'straight'} stands · ${P.cfg==='stands'?STAND_KEYS.map(k=>k+standH()[k]).join(' '):(CFG_LIST(P.sport).find(c=>c[0]===(P.cfg||'closed'))||[0,'Custom'])[1]}`,
     ()=>`Rows ${Array.from({length:n},(_,t)=>P.zt[t].z[k0].rows).join(' / ')}`,
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
-    ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)}${P.zt[0].corners==='round'?' · corner aisles '+Array.from({length:n},(_,t)=>cornCount(P,t)).join(' / '):''}`,
+    ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)} · corner aisles ${Array.from({length:n},(_,t)=>cornN(P,t)).join(' / ')}`,
     ()=>{const f=floorInfo(),v=LV();return (P.floor===false?'Plates off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete`)+` · levels ${v.on?'on':'off'}, ${v.ref==='site'?'site':'project'} EL. ${elTxt(0).slice(4)} at ground${gridOK()?` · grid ${P.sgrid===false?'off':'on'}`:''}`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
@@ -7055,7 +7060,7 @@ async function setupFinish(){const I=SU.info||{name:PROJ.name,country:PROJ.count
   Object.assign(PROJ,{name:(I.name||'Untitled project').slice(0,80),country:I.country||'US',region:I.region||'',city:I.city||'',number:I.number||newNumber(I.country),fileName:'',handle:null,saved:'',snap:null,sport:SU.sport});
   OPTS=[];CUR=null;if(P.sport!==SU.sport)applySport(SU.sport);P.capTarget=SU.cap;clampCap(P);if(SU.tiers!=='auto')P.tierCount=SU.tiers;
   {const w=SPORTS[SU.sport].region==='world',cv=SU.shape==='curved';P.zt.forEach(t=>t.corners=SU.shape==='chamfer'?'chamfer':'round');P.bulge=Object.assign({},P.bulge,{S:cv?8*bTread():0,E:cv?4*bTread():0});
-    P.cfg=SU.cfg;P.secN={};P.aisEd={};P.secs={};P.cornAis=CORN_DEF.slice();}   /* steps 4 and 5 (decision 257) */
+    P.cfg=SU.cfg;P.secN={};P.aisEd={};P.secs={};P.cornAis=CORN_DEF.slice();P.cornAisC=null;}   /* steps 4 and 5 (decision 257) */
   renderControls();update();renderOpts();renderProjInfo();persist();
   if(FSA){try{await saveProject(true);}catch(e){}}   /* the Save window opens while the click still counts (Chrome, Edge) */
   const btn=$(SU.tiers==='auto'?'luckyCalc':'quickCalc');if(!btn)return;btn.click();
