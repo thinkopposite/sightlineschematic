@@ -2732,7 +2732,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.07';
+const VERSION='2026.12.28.08';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -5394,10 +5394,10 @@ function structGrid(){if(!gridOK())return [];const out=[],G=rectGeo(P),back=k=>{
 /* a line stays while any tier it crosses has seating beside it; the letters do not move when a stand is omitted */
 function gridSeats(q,OF){const l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l];for(let ti=q.ti||0;ti<P.tierCount;ti++){const tr=ZR[q.k].filter(r=>r.tier===ti);if(!tr.length)continue;const e=tr[tr.length-1],d=(tr[0].x+e.x+e.T)/2000,off=OF.filter(o=>o.ti===ti);
   if([-1.5,1.5].some(w=>{const pt=[q.p[0]+q.v[0]*d+n[0]*w,q.p[1]+q.v[1]*d+n[1]*w];return !off.some(o=>inPoly(pt,o.pts));}))return true;}return false;}
-const GRID_GAP=()=>imperial()?28*0.3048:8.5;   // bubble centre beyond the back of the bowl, short of the stand names
+const GRID_GAP=()=>imperial()?44*0.3048:13.4;   // bubble centre beyond the back of the bowl, short of the stand names
 function gridEnds(q,gap){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.kind==='mid'?1.5:3)/l),b=pt(q.d1+(gap||GRID_GAP())/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
 /* pp (PDF plan sheets, 388): plan metres per grid square of the sheet; a bubble one square wide */
-const GRID_R=pp=>pp?pp*.5:PX(17,2.3),GRID_FS=pp=>pp?pp*.38:PX(14,1.6);   // bubble radius, dimension text height
+const GRID_R=pp=>pp?pp*.42:PX(12,1.7),GRID_FS=pp=>pp?pp*.372:PX(10,1.25),GRID_PP=1.75;   // bubble radius (screen: 24 px across, one grid cell) and text height, letters and dimensions alike: 10 px as the other plan labels (336b, 337); 6.7 pt on 11 x 17 (288); GRID_PP: the usual bubble distance on the sheets, in grid squares (392)
 /* dimensions between neighbouring grid lines, between the bowl and the bubbles (389): parallel lines get their distance, lines that turn get the angle on an arc about their
    meeting point. The arcs clear the bowl at the turning corners; the distances of the same run sit where the arc ends, so one string runs round the bowl, close under
    the bubbles (each line's bubble stands on the string: at(q) is its centre beyond the back of the bowl). A value that does not fit between its bubbles goes to the bowl side of the string. */
@@ -5409,10 +5409,10 @@ function gridDims(G,pp){const by=new Map(G.map(q=>[q.i,q])),fs=GRID_FS(pp),R=GRI
   /* one offset along each run of distances */
   const run=L0.filter(e=>!e.C);for(let k=0,ch=true;ch&&k<99;k++){ch=false;run.forEach(e=>{const o=Math.max(off[e.q.i]||0,off[e.w.i]||0);[e.q.i,e.w.i].forEach(i=>{if((off[i]||0)<o-1e-6){off[i]=o;ch=true;}});});}
   const ends={};L0.forEach(e=>[e.q,e.w].forEach(z=>{ends[z.i]=z.kind==='bend'?dl:off[z.i]||dl;}));
-  /* the string as far out as the usual bubble distance allows */const add=Math.max(0,(pp?pp*1.25:GRID_GAP())-R-ep-Math.max(0,...Object.values(ends)));Object.keys(ends).forEach(i=>{ends[i]+=add;});
+  /* the string as far out as the usual bubble distance allows */const add=Math.max(0,(pp?pp*GRID_PP:GRID_GAP())-R-ep-Math.max(0,...Object.values(ends)));Object.keys(ends).forEach(i=>{ends[i]+=add;});
   L0.forEach(e=>{if(e.C)e.r+=add;else e.o=ends[e.q.i];});
   const wide=v=>pdfFrac(v).length*fs*.5+fs*.5,tA=L0.some(e=>e.C&&2*e.r*Math.sin(e.deg*Math.PI/360)-2*R<wide(gridDeg(e))),tD=run.some(e=>e.d-2*R<wide(L(e.d*1000)));L0.forEach(e=>{e.in=e.C?tA:tD;});
-  const at=q=>(ends[q.i]!=null?ends[q.i]+ep+R:pp?pp*1.25:GRID_GAP());return {list:L0,at,gap:Math.max(0,...G.map(at))};}
+  const at=q=>(ends[q.i]!=null?ends[q.i]+ep+R:pp?pp*GRID_PP:GRID_GAP());return {list:L0,at,gap:Math.max(0,...G.map(at))};}
 const gridDeg=e=>`${+e.deg.toFixed(2)}°`;
 function gridDimSvg(D,t,pp){const f=v=>v.toFixed(2),FS=GRID_FS(pp),tk=pp?pp*.13:PX(5,.6),up=FS*.62,W=' stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>',R=p=>rotPt(p[0],p[1],t);
   const tick=(p,d)=>{const c=Math.SQRT1_2*tk,u=[(d[0]-d[1])*c,(d[0]+d[1])*c];return `<line x1="${f(p[0]-u[0])}" y1="${f(p[1]-u[1])}" x2="${f(p[0]+u[0])}" y2="${f(p[1]+u[1])}" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;},
@@ -5427,7 +5427,7 @@ function gridCut(a,b,B){const dx=b[0]-a[0],dy=b[1]-a[1],cut=[];for(const q of B)
 function gridSvg(t,pp,labs){if(P.sgrid===false)return '';const B=pp&&labs?[...labs.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)</g)].map(m=>{const [x,y,z]=[+m[1],+m[2],+m[3]],w=m[4].length*z*.29+z*.12,h=z*.5;return [x-w,y-h,x+w,y+h];}):[];   /* on paper the labels have no white edge, so the line stops at them */
   const f=v=>v.toFixed(2),r=GRID_R(pp),SG=structGrid(),D=gridDims(SG,pp);return '<g class="sgrid" pointer-events="none">'+SG.map(q=>{const e=gridEnds(q,D.at(q)),a=rotPt(...e.a,t),b=rotPt(...e.b,t),n=rotPt(...e.n,t),b0=[b[0]-n[0]*r,b[1]-n[1]*r];
   const lns=at=>gridCut(b0,a,B).map(([p,q])=>`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"${at}`).join('');
-  return lns(` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)   /* a light edge so the 1 px line reads on a dark tier */+lns(` stroke="var(--ink)" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)+`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(pp?pp*(q.name.length>2?.4:.45):PX(14,1.9))}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="${pp?'middle':'central'}">${q.name}</text>`;}).join('')+gridDimSvg(D,t,pp)+'</g>';}
+  return lns(` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)   /* a light edge so the 1 px line reads on a dark tier */+lns(` stroke="var(--ink)" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)+`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(GRID_FS(pp))}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="${pp?'middle':'central'}">${q.name}</text>`;}).join('')+gridDimSvg(D,t,pp)+'</g>';}
 function drawPlan(o={}){
   PLANROT=planRot();DIMREG=[];
   const S=SPORTS[P.sport],bnd=boundary(P),st=stations(bnd),xs=bnd.map(p=>p[0]),ys=bnd.map(p=>p[1]);
@@ -5447,7 +5447,7 @@ function drawPlan(o={}){
     let sgap=0;if((!o.tight||o.pp)&&P.sgrid!==false){const SG=structGrid();if(SG.length){const D=gridDims(SG,o.pp);sgap=D.gap;SG.forEach(q=>{const e=gridEnds(q,D.at(q));grow(e.b[0],e.b[1],o.pp?o.pp*.55:3.6);});}}
     if(zoned(P)){const G=rectGeo(P),back=k=>{const zr=ZR[k];if(!zr.length)return 0;const t=zr[zr.length-1];return (t.x+t.T)/1000;};
       const dS=Math.max(back('T'),back('B')),dE=Math.max(back('L'),back('R'));      // same offset on opposite sides keeps W and E level
-      GEO.forEach(k=>{const s=G.side[k];if(!ZR[k].length)return;const lg=o.labGap==null?Math.max(imperial()?50*0.3048:15,sgap?sgap+GRID_R()+3.4:0):sgap&&o.pp?sgap+o.pp*.8+Math.max(0,(x1-x0)*.022-o.pp*.4)+(isSide(k)?o.labGap.side:o.labGap.end):typeof o.labGap==='object'?o.labGap[isSide(k)?'side':'end']:o.labGap,d=(isSide(k)?dS:dE)+lg+fs*.45;   /* 1 in clear of the bowl at 1" = 50' */
+      GEO.forEach(k=>{const s=G.side[k];if(!ZR[k].length)return;const lg=o.labGap==null?Math.max(imperial()?50*0.3048:15,sgap?sgap+GRID_R()+3.4:0):sgap&&o.pp?sgap+(isSide(k)===(P.planOri==='h')?o.pp*.3:   /* a name above or below the bowl needs only its height, beside it its width */o.pp*.8+Math.max(0,(x1-x0)*.022-o.pp*.4))+(isSide(k)?o.labGap.side:o.labGap.end):typeof o.labGap==='object'?o.labGap[isSide(k)?'side':'end']:o.labGap,d=(isSide(k)?dS:dE)+lg+fs*.45;   /* 1 in clear of the bowl at 1" = 50' */
         labels.push([(s.p[0]+s.q[0])/2+s.n[0]*d,(s.p[1]+s.q[1])/2+s.n[1]*d,standName(k),Math.atan2(s.q[1]-s.p[1],s.q[0]-s.p[0])*180/Math.PI,k]);});}
     {const sc=sectionAt(),sw=(x1-x0)/45;if(o.tight)grow(sc[0]+sc[2]*(Rmax+1.5),sc[1]+sc[3]*(Rmax+1.5),sw*.4);else grow(sc[0]+sc[2]*(Rmax+1.5)+sc[2]*sw*.9,sc[1]+sc[3]*(Rmax+1.5)+sc[3]*sw*.9,sw*1.2);}   /* the cut mark's arrows (they point along the stand): on the PDF sheets only their own extent, so the plan can take a larger scale (decision 118) */
     labels.forEach(([x,y])=>{const mx=fs*(o.tight?1.8:2.2),my=fs*(o.tight?.9:1.6);x0=Math.min(x0,x-mx);x1=Math.max(x1,x+mx);y0=Math.min(y0,y-my);y1=Math.max(y1,y+my);});   // NEZ needs width more than height
