@@ -2739,7 +2739,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.15';
+const VERSION='2026.12.29.01';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3775,8 +3775,8 @@ function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
 
    <div id="flList">${floorListHTML(f)}</div>${levelsStepHTML()}`;}
 /* step 6 Grids / Raker beams (396): the grid and its dimensions, each on or off */
-function gridListHTML(){const ok=gridOK(),g=ok?structGrid():[],fb=v=>imperial()?ftIn(v*1000):L(v*1000),b=ok?[['sidelines',true],['ends',false]].map(([n,sd])=>{const v=g.filter(q=>q.kind==='side'&&!!isSide(q.k)===sd).map(q=>q.bay);if(!v.length)return null;const lo=Math.min(...v),hi=Math.max(...v);return `${n} ${hi-lo<0.02?fb(hi):fb(lo)+' to '+fb(hi)}`;}).filter(Boolean):[];
-  return (ok&&g.length?`<p class="fl-n">${g.length} grid lines, ${g[0].name} to ${g[g.length-1].name}, clockwise from the middle of the north side.</p><p class="fl-n">Sides: midway between adjacent vomitories. Spacing: ${b.join(', ')}.</p><p class="fl-n">Corners: the corner centre and both turning corners.</p>${g.some(q=>q.kind==='mid')?`<p class="fl-n">Tier 3 only: ${g.filter(q=>q.kind==='mid').length} intermediate lines (${g.filter(q=>q.kind==='mid').slice(0,3).map(q=>q.name).join(', ')} ...), each the line beside a vomitory mirrored about its centreline.</p>`:''}`:'<p class="fl-n">For a straight bowl with chamfered corners. Round corners and curved bowls will get their own grid layouts.</p>');}
+function gridListHTML(){const ok=gridOK(),g=ok?structGrid():[],fb=v=>imperial()?ftIn(v*1000):L(v*1000),b=ok?[['sidelines',true],['ends',false]].map(([n,sd])=>{const v=g.filter(q=>q.side&&q.bay&&!!isSide(q.k)===sd).map(q=>q.bay);if(!v.length)return null;const lo=Math.min(...v),hi=Math.max(...v);return `${n} ${hi-lo<0.02?fb(hi):fb(lo)+' to '+fb(hi)}`;}).filter(Boolean):[];
+  return (ok&&g.length?`<p class="fl-n">${g.length} grid lines, ${g[0].name} to ${g[g.length-1].name}, clockwise from the middle of the north side.</p><p class="fl-n">One line for each rectangular seating section, centered between its aisles.${b.length?` Spacing: ${b.join(', ')}.`:''}</p><p class="fl-n">Corners: the corner centre and both turning corners.</p>${g.some(q=>q.vx)?`<p class="fl-n">Tier 3 only: at each turning corner, the lines square to the two sides meet the turning line at the front corner of Tier 3 (${g.filter(q=>q.vx).slice(0,3).map(q=>q.name).join(', ')} ...).</p>`:''}${(v=>v.length?`<p class="fl-n">From an upper tier up: ${v.map(q=>`${q.name} (Tier ${q.ti+1})`).join(', ')}.</p>`:'')(g.filter(q=>q.kind==='mid'&&!q.vx))}`:'<p class="fl-n">For a straight bowl with chamfered corners. Round corners and curved bowls will get their own grid layouts.</p>');}
 function gridStepHTML(){const on=P.sgrid!==false;
   const dm=P.sgdim!==false,seg=(k,name,v,dis)=>`<div class="seg" role="group" aria-label="${name}"><button type="button" data-${k}="0" class="${v?'':'on'}" aria-pressed="${!v}"${dis?' disabled':''}>Off</button><button type="button" data-${k}="1" class="${v?'on':''}" aria-pressed="${v}"${dis?' disabled':''}>On</button></div>`;
   return `<div class="lab">Structural grid on the bowl plan</div>${seg('sg','Structural grid',on)}<div class="lab">Grid dimensions</div>${seg('sgd','Grid dimensions',dm,!on)}<p class="fl-n">${on?'Distances between parallel grid lines, and the angle where the direction turns.':'Turn the grid on to show its dimensions.'} Both grid switches apply to the bowl plan on screen and in the PDF.</p>`
@@ -3785,7 +3785,7 @@ function gridStepHTML(){const on=P.sgrid!==false;
 /* concrete in the beams, m3: side area x width; along a skewed line the profile is stretched by the line's length per metre of depth */
 const rakerVol=()=>rakers().reduce((t,r)=>t+r.polys.reduce((a,q)=>a+Math.abs(q.reduce((c,p,i)=>{const n=q[(i+1)%q.length];return c+p[0]*n[1]-n[0]*p[1];},0)/2),0)*Math.hypot(...r.q.v)*rkW()/1e9,0);
 function rakerListHTML(){if(!gridOK())return '<p class="fl-n">Raker beams follow the structural grid: a straight bowl with chamfered corners for now.</p>';const R=rakers(),n=ti=>R.filter(r=>r.ti===ti).length,C=R.filter(r=>r.cuts.length),by=[0,1,2].map(ti=>C.filter(r=>r.ti===ti)).filter(a=>a.length);
-  return `<p class="fl-n">Material: concrete (default), about ${imperial()?fmt(Math.round(rakerVol()*1.30795))+' yd³':fmt(Math.round(rakerVol()))+' m³'} in all.</p><p class="fl-n">${R.length} beams: ${Array.from({length:P.tierCount},(_,ti)=>`${n(ti)} on Tier ${ti+1}`).join(', ')}. Named by grid line and tier (${R.slice(0,P.tierCount).map(r=>r.mark).join(', ')}). ${P.tierCount>2&&R.some(r=>r.q.kind==='mid')?'Main lines carry every tier; the intermediate lines carry Tier 3 only.':'Each line carries every tier.'}</p><p class="fl-n">The top steps along the underside of the bowl; the depth is measured below the steps, square to the rake. The front face is ${L(RK_END())} deep, from the underside of the row 1 tread; the underside runs level from there until it meets the rake.</p>`
+  return `<p class="fl-n">Material: concrete (default), about ${imperial()?fmt(Math.round(rakerVol()*1.30795))+' yd³':fmt(Math.round(rakerVol()))+' m³'} in all.</p><p class="fl-n">${R.length} beams: ${Array.from({length:P.tierCount},(_,ti)=>`${n(ti)} on Tier ${ti+1}`).join(', ')}. Named by grid line and tier (${R.slice(0,P.tierCount).map(r=>r.mark).join(', ')}). ${P.tierCount>2&&R.some(r=>r.q.kind==='mid')?'Lettered lines carry every tier; numbered lines (A1, B1 ...) carry only the tier they start at and those above.':'Each line carries every tier.'}</p><p class="fl-n">The top steps along the underside of the bowl; the depth is measured below the steps, square to the rake. The front face is ${L(RK_END())} deep, from the underside of the row 1 tread; the underside runs level from there until it meets the rake.</p>`
     +(C.length?`<p class="bad fl-n">${C.length} beams meet an opening and are cut away for it, so they need another support there: ${by.map(a=>`Tier ${a[0].ti+1}: ${a.map(r=>r.q.name).join(', ')}`).join('. ')}.</p>`:'');}
 function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v.site:v.proj)/(imperial()?304.8:1000);
   return `<div class="lab">Levels in the sections</div><div class="seg" role="group" aria-label="Levels"><button type="button" data-lv="0" class="${v.on?'':'on'}" aria-pressed="${!v.on}">Off</button><button type="button" data-lv="1" class="${v.on?'on':''}" aria-pressed="${v.on}">On</button></div>
@@ -4765,7 +4765,7 @@ function wcReq(n){if(n<4)return 0;if(n<=25)return 1;if(n<=50)return 2;if(n<=150)
 /* wheelchair and companion units (decision 321): each unit is 56 in wide by 48 in deep and holds one wheelchair space (36 in, ADA 802.1.2 / 802.1.3)
    and one companion seat (20 in, shoulder-aligned, 802.7). On each platform they sit in one row against the platform's front face (6 in behind the
    row riser), between the aisle edges plus the end-seat space, side by side without overlapping, centred in the length; the count is what fits along
-   the front face. On a curved run the unit sides follow the aisles, so each unit stays inside the platform. Returns {n, quads} (plan coordinates, m). */
+   the front face. Every unit is a true 56 x 48 rectangle, square to the row, also beside an angled aisle or on a curved run (402): it stays clear of the aisle edge over its full depth. Returns {n, quads} (plan coordinates, m). */
 const WC_UNIT_W=56*0.0254,WC_UNIT_D=48*0.0254;
 function wcUnits(ti,key,AL){AL=AL||(M&&M.AL);const T=AL&&AL[ti];if(!T)return {n:0,quads:[]};const zs=GEO.map(k=>T[k]).filter(Boolean);if(!zs.length)return {n:0,quads:[]};
   const nr=Math.max(...zs.map(z=>z.tr.length));if(nr<4)return {n:0,quads:[]};const j=nr-3,sc=ringSecs(ti,j,AL).find(x=>x.l+'_'+x.r===key);if(!sc)return {n:0,quads:[]};
@@ -4774,9 +4774,13 @@ function wcUnits(ti,key,AL){AL=AL||(M&&M.AL);const T=AL&&AL[ti];if(!T)return {n:
     const span=d=>{const Ld=chainLen(ch,d),sl=aL&&pc.a>1e-6||aL&&chainS(ch,aL,d)<1e-6?chainS(ch,aL,d)+cutW(aL,wA)/2+gapA(aL,gp):pc.a<1e-6?0:chainS(ch,aL||{i:0,f:0},d),
         sr=aR&&(Ld-pc.b)>1e-6||aR&&Ld-chainS(ch,aR,d)<1e-6?chainS(ch,aR,d)-cutW(aR,wA)/2-gapA(aR,gp):Ld;return [sl,sr];};
     const dF=r.x/1000+WC_SETBACK/1000,dB=dF+WC_UNIT_D;if(dB>(r2.x+r2.T)/1000+1e-6)return;   /* the unit must fit the platform depth */
-    const [fl,fr]=span(dF),[bl,br]=span(dB),len=fr-fl,k=Math.max(0,Math.floor(len/WC_UNIT_W+1e-9));if(!k)return;n+=k;
-    const s0=fl+(len-k*WC_UNIT_W)/2,toB=sf=>bl+(sf-fl)/(len||1)*(br-bl);
-    for(let i=0;i<k;i++){const a=s0+i*WC_UNIT_W,b=a+WC_UNIT_W;quads.push([chainPtS(ch,a,dF),chainPtS(ch,b,dF),chainPtS(ch,toB(b),dB),chainPtS(ch,toB(a),dB)]);}});
+    const [fl,fr]=span(dF),[bl,br]=span(dB);if(fr-fl<WC_UNIT_W)return;const pt=(x,d)=>chainPtS(ch,x,d),dir=(x,y)=>{const p=pt(x,dF),q=pt(y,dF),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return [(q[0]-p[0])/l,(q[1]-p[1])/l];},dt=(p,q,u)=>(q[0]-p[0])*u[0]+(q[1]-p[1])*u[1],
+      uL=dir(fl,fl+0.02),uR=dir(fr-0.02,fr),s0=fl+Math.max(0,dt(pt(fl,dF),pt(bl,dB),uL)),s1=fr-Math.max(0,dt(pt(br,dB),pt(fr,dF),uR)),cut=[s0];   /* an aisle that leans into the section over the unit's depth takes that much off the front */
+    let c=0;ch.forEach(g=>{c+=segLen(g,dF);if(c>s0+0.05&&c<s1-0.05){const p=dir(c-0.03,c-0.01),q=dir(c+0.01,c+0.03);if(p[0]*q[0]+p[1]*q[1]<0.9986)cut.push(c);}});cut.push(s1);   /* no unit across a bend */
+    for(let h=1;h<cut.length;h++){const len=cut[h]-cut[h-1],k=Math.max(0,Math.floor(len/WC_UNIT_W+1e-6)),x0=cut[h-1]+(len-k*WC_UNIT_W)/2;n+=k;
+      for(let i=0;i<k;i++){const a=pt(x0+i*WC_UNIT_W,dF),e=pt(x0+(i+1)*WC_UNIT_W,dF),l=Math.hypot(e[0]-a[0],e[1]-a[1])||1,u=[(e[0]-a[0])/l,(e[1]-a[1])/l],m=pt(x0+(i+.5)*WC_UNIT_W,dB),f=pt(x0+(i+.5)*WC_UNIT_W,dF),v=(sg=>[-u[1]*sg,u[0]*sg])((m[0]-f[0])*-u[1]+(m[1]-f[1])*u[0]>0?1:-1),
+        o=[(a[0]+e[0])/2-u[0]*WC_UNIT_W/2,(a[1]+e[1])/2-u[1]*WC_UNIT_W/2],b=[o[0]+u[0]*WC_UNIT_W,o[1]+u[1]*WC_UNIT_W];
+        quads.push([o,b,[b[0]+v[0]*WC_UNIT_D,b[1]+v[1]*WC_UNIT_D],[o[0]+v[0]*WC_UNIT_D,o[1]+v[1]*WC_UNIT_D]]);}}});
   return {n,quads};}
 function wcModules(len,sw){const IN=0.0254,pair=2*sw+66*IN,one=sw+36*IN;let np=Math.max(0,Math.floor(len/pair+1e-9)),rem=len-np*pair,single=rem>=one-1e-9?1:0;return {pairs:np,single,wc:2*np+single,comp:2*np+single,used:np*pair+single*one};}
 function secNoMap(ti,AL){const m={};sectionList(ti,AL).forEach(q=>m[q.key]=q.no);return m;}
@@ -5395,26 +5399,33 @@ function cornerTitle(){const ti=Math.min(CENL.tier,P.tierCount-1),C=cornerData(t
    Each line: plan point = p + v * depth, from the front of Tier 1 to the back of the top tier. */
 const GRIDL=i=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ',n=L.length;return i<n?L[i]:L[Math.floor(i/n)-1]+L[i%n];};
 const gridOK=()=>!!(zoned(P)&&M&&M.AL&&CH.length&&!(P.bulge&&(P.bulge.S>0||P.bulge.E>0))&&CH.every(c=>['R','L'].every(k=>c[k]&&c[k].filter(segDiag).length===2)));
-/* Tier 3 intermediate lines (decision 385): where the bowl widens past the last main line, the grid line beside a Tier 3 vomitory is mirrored about that vomitory's
-   centreline (EQ / EQ), square to the rows. Sides: past the last vomitory each way (B1); corners: each side of the corner centre (C1, D1). They run through Tier 3 only. */
-function gridTier3(G,back){const ti=2,out=[],on=new Set(vomCands(M.AL,ti).map(q=>q.id)),R=[];
-  GEO.forEach(k=>{const g=G.side[k];if(!ZR[k].some(r=>r.tier===ti))return;const l=Math.hypot(g.q[0]-g.p[0],g.q[1]-g.p[1]);R.push({k,c:[(g.p[0]+g.q[0])/2,(g.p[1]+g.q[1])/2],n:g.n,main:null});});
-  ['R','L'].forEach(k=>CH[ti][k].filter(segDiag).forEach(g=>{const m=[(g.na[0]+g.nb[0])/2,(g.na[1]+g.nb[1])/2],l=Math.hypot(...m);R.push({k,c:g.a,n:[m[0]/l,m[1]/l],s:l,corner:true});}));
-  const bends=['R','L'].flatMap(k=>CH[ti][k].filter(segDiag).flatMap(g=>[[g.a,g.na],[g.a,g.nb]]));
-  R.forEach(r=>{const u=[-r.n[1],r.n[0]],s=r.s||1,d0=ZR[r.k].find(q=>q.tier===ti).x/1000,d1=back(r.k),pr=p=>[(p[0]-r.c[0])*u[0]+(p[1]-r.c[1])*u[1],(p[0]-r.c[0])*r.n[0]+(p[1]-r.c[1])*r.n[1]];
-    const lim=d=>{const e=bends.map(([a,v])=>pr([a[0]+v[0]*d,a[1]+v[1]*d])).filter(q=>Math.abs(q[1]-d*s)<0.02).map(q=>q[0]);return [Math.min(...e),Math.max(...e)];},A=lim(d0),B=lim(d1),at=new Set();
-    Object.values(M.AL[ti]).forEach(z=>z.ais.forEach(a=>{if(!on.has(a.id))return;const p=pr(chainPtS(z.ch,chainS(z.ch,a,d0),d0));if(Math.abs(p[1]-d0*s)<0.02&&p[0]>A[0]+1&&p[0]<A[1]-1)at.add(+p[0].toFixed(3));}));
-    const v=[...at].sort((a,b)=>a-b);if(v.length<2)return;const mid=v.slice(1).map((x,i)=>(x+v[i])/2),n=v.length,add=[[2*v[0]-mid[0],v[0]-mid[0]],[2*v[n-1]-mid[n-2],mid[n-2]-v[n-1]]];
-    add.forEach(([x,h])=>{const o=x<0?0:1,in0=o?A[1]-x:x-A[0],in1=o?B[1]-x:x-B[0];if(in1<2)return;const f=in0>=0?0:-in0/(in1-in0);   /* a line that meets the turning corner inside the tier starts there */
-      out.push({kind:'mid',ti,k:r.k,p:[r.c[0]+u[0]*x,r.c[1]+u[1]*x],v:[r.n[0]*s,r.n[1]*s],d0:d0+(d1-d0)*f,d1,bay:2*Math.abs(h)});});});
-  return out;}
-function structGrid(){if(!gridOK())return [];const out=[],G=rectGeo(P),back=k=>{const t=ZR[k][ZR[k].length-1];return (t.x+t.T)/1000;},front=k=>ZR[k][0].x/1000;
-  GEO.forEach(k=>{const g=G.side[k];if(!ZR[k].length)return;const l=Math.hypot(g.q[0]-g.p[0],g.q[1]-g.p[1]),u=[(g.q[0]-g.p[0])/l,(g.q[1]-g.p[1])/l],c=[(g.p[0]+g.q[0])/2,(g.p[1]+g.q[1])/2],at=new Set();
-    const ids=new Set(vomCands(M.AL,0).filter(q=>q.kind!=='corner').map(q=>q.id));
-    Object.values(M.AL[0]).forEach(z=>z.ais.forEach(a=>{if(!ids.has(a.id)||isTun(a))return;const d=z.tr[0].x/1000,q=chainPtS(z.ch,chainS(z.ch,a,d),d),w=[q[0]-c[0],q[1]-c[1]];if(Math.abs(w[0]*g.n[0]+w[1]*g.n[1]-d)<0.02)at.add(+(w[0]*u[0]+w[1]*u[1]).toFixed(3));}));
-    const v=[...at].sort((a,b)=>a-b);for(let i=1;i<v.length;i++){const m=(v[i]+v[i-1])/2;out.push({kind:'side',k,p:[c[0]+u[0]*m,c[1]+u[1]*m],v:[g.n[0],g.n[1]],d0:front(k),d1:back(k),bay:v[i]-v[i-1]});}});
-  ['R','L'].forEach(k=>CH[0][k].filter(segDiag).forEach(g=>[0,.5,1].forEach(f=>out.push({kind:f===.5?'corner':'bend',k,p:g.a,v:[g.na[0]+(g.nb[0]-g.na[0])*f,g.na[1]+(g.nb[1]-g.na[1])*f],d0:front(k),d1:back(k)}))));
-  if(P.tierCount>=3&&CH[2]&&M.AL[2])out.push(...gridTier3(G,back));   /* the panel can ask before the third tier is laid out */
+/* the straight runs of the bowl (each side, each corner between its two turning lines), with a local axis x along the rows */
+function gridRuns(){const G=rectGeo(P),R=[],B0=['R','L'].flatMap(k=>CH[0][k].filter(segDiag).flatMap(g=>[[g.a,g.na],[g.a,g.nb]]));
+  GEO.forEach(k=>{const g=G.side[k];if(ZR[k].length)R.push({k,c:[(g.p[0]+g.q[0])/2,(g.p[1]+g.q[1])/2],n:g.n,s:1});});
+  ['R','L'].forEach(k=>CH[0][k].filter(segDiag).forEach(g=>{const m=[(g.na[0]+g.nb[0])/2,(g.na[1]+g.nb[1])/2],l=Math.hypot(...m);R.push({k,c:g.a,n:[m[0]/l,m[1]/l],s:l,corner:true});}));
+  R.forEach(r=>{const u=r.u=[-r.n[1],r.n[0]];r.pr=p=>[(p[0]-r.c[0])*u[0]+(p[1]-r.c[1])*u[1],(p[0]-r.c[0])*r.n[0]+(p[1]-r.c[1])*r.n[1]];
+    r.lim=d=>{const e=B0.map(([a,v])=>r.pr([a[0]+v[0]*d,a[1]+v[1]*d])).filter(q=>Math.abs(q[1]-d*r.s)<0.02).map(q=>q[0]);return [Math.min(...e),Math.max(...e)];};
+    r.line=x=>({k:r.k,p:[r.c[0]+u[0]*x,r.c[1]+u[1]*x],v:[r.n[0]*r.s,r.n[1]*r.s]});});
+  return R;}
+/* the rectangular seating sections of a tier on a run: between two neighbouring aisles that both run square to the rows (401) */
+function gridRects(r,ti){const T=M.AL[ti],tr=(ZR[r.k]||[]).filter(q=>q.tier===ti);if(!T||tr.length<2)return [];const e=tr[tr.length-1],d0=tr[0].x/1000,d1=(e.x+e.T)/1000,A=lim=>r.lim(lim),L0=A(d0),at=new Map();
+  Object.values(T).forEach(z=>z.ais.forEach(a=>{if(a.miter||isTun(a))return;const [p,q]=[d0,d1].map(d=>r.pr(chainPtS(z.ch,chainS(z.ch,a,d),d)));if(Math.abs(p[1]-d0*r.s)>0.02||Math.abs(q[1]-d1*r.s)>0.02||p[0]<L0[0]+0.3||p[0]>L0[1]-0.3)return;at.set([...at.keys()].find(x=>Math.abs(x-p[0])<0.05)??p[0],Math.abs(p[0]-q[0])<0.02);}));
+  const v=[...at.keys()].sort((a,b)=>a-b),o=[];for(let i=1;i<v.length;i++)if(at.get(v[i])&&at.get(v[i-1]))o.push({ti,x:(v[i]+v[i-1])/2,lo:v[i-1],hi:v[i]});return o;}
+/* the grid (401, replaces the vomitory rule of 384 and the mirrored lines of 385). One line per rectangular seating section, centred between its aisles, shared by the tiers
+   whose sections line up. A section with a line already through it takes no second one. A line set by an upper tier runs on down through the tiers below where it is clear of
+   openings and of their own lines, else it starts at that upper tier. Corners: the corner centre and both turning lines; with three tiers, at each turning corner the two lines
+   square to the sides beside it start from the point where the turning line meets the Tier 3 front, so the three meet in one point. */
+let SGC=null;
+function structGrid(){if(!gridOK())return [];if(SGC&&SGC.M===M&&SGC.AL===M.AL&&SGC.n===P.tierCount)return SGC.L;const L=structGrid0();SGC={M,AL:M.AL,n:P.tierCount,L};return L;}
+function structGrid0(){const out=[],back=k=>{const t=ZR[k][ZR[k].length-1];return (t.x+t.T)/1000;},fr=(k,ti)=>{const r=ZR[k].find(q=>q.tier===ti);return r?r.x/1000:null;},N=Math.min(P.tierCount,M.AL.length,CH.length);
+  gridRuns().forEach(r=>{const S=[];for(let ti=0;ti<N;ti++)S.push(...gridRects(r,ti));const ls=r.corner?[{x:0,lo:0}]:[];
+    S.forEach(q=>{q.g=S.filter(w=>Math.abs(w.x-q.x)<0.5).map(w=>w.ti);});S.sort((a,b)=>b.g.length-a.g.length||(a.hi-a.lo)-(b.hi-b.lo)||a.ti-b.ti||Math.abs(a.x)-Math.abs(b.x));
+    S.forEach(q=>{const m=Math.min(1.7,(q.hi-q.lo)/4);   /* clear of a vomitory on the aisle */if(ls.some(l=>l.lo<=q.ti&&l.x>q.lo+m&&l.x<q.hi-m))return;let lo=Math.min(...q.g);
+      while(lo>0){const t=lo-1,d=fr(r.k,t);if(d==null)break;const A=r.lim(d);if(q.x<A[0]+1||q.x>A[1]-1||ls.some(l=>l.lo<=t&&Math.abs(l.x-q.x)<8)||rakerCuts(r.line(q.x),t).length)break;lo=t;}
+      ls.push({x:q.x,lo});});
+    ls.sort((a,b)=>a.x-b.x).forEach((l,i)=>{const nx=ls[i+1];out.push({...r.line(l.x),kind:r.corner&&l.x===0?'corner':l.lo?'mid':r.corner?'csec':'side',ti:l.lo,d0:fr(r.k,l.lo),d1:back(r.k),bay:nx?nx.x-l.x:null,side:!r.corner});});
+    if(N>=3&&fr(r.k,2)!=null)r.lim(fr(r.k,2)).forEach(x=>out.push({...r.line(x),kind:'mid',vx:true,ti:2,d0:fr(r.k,2),d1:back(r.k)}));});
+  ['R','L'].forEach(k=>CH[0][k].filter(segDiag).forEach(g=>[g.na,g.nb].forEach(v=>out.push({kind:'bend',k,p:g.a,v:[v[0],v[1]],d0:fr(k,0),d1:back(k)}))));
   const t=zoned(P)?90:0,   /* named north up on every sheet, so the landscape plan carries the same letters (388) */ang=q=>{const [x,y]=rotPt(q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1,t);let a=Math.atan2(x,-y);if(a<-1e-6)a+=2*Math.PI;return a;};
   return out.map(q=>({...q,a:ang(q)})).sort((a,b)=>a.a-b.a).map((()=>{let i=-1,j=0;return q=>q.kind==='mid'?{...q,name:`${i<0?'':GRIDL(i)}${++j}`}:(j=0,{...q,name:GRIDL(++i)});})()).map((q,i,A)=>({...q,i,N:A.length})).filter((OF=>q=>gridSeats(q,OF))(offPolys()||[]));}
 /* a line stays while any tier it crosses has seating beside it; the letters do not move when a stand is omitted */
@@ -5441,9 +5452,9 @@ function rakerPolys(tr,lo,cuts,xa,xb){const t=slabT(),n=tr.length;if(n<3)return 
 /* the openings a grid line meets on a tier: its centreline inside the opening, between the outer faces of the walls */
 function rakerCuts(q,ti){const out=[],T=M&&M.AL&&M.AL[ti];if(!T)return out;const seen=new Set();
   Object.values(T).forEach(Lz=>[...Lz.ais,...(Lz.svs||[])].forEach((a,i)=>{if(!(a.sv||Lz.vom[i])||!a.vr||seen.has(a.sv?a.svName:a.id))return;const s=a.vr.s||0,k=a.vr.rows.length,tr=Lz.tr;if(tr.length<=s+k)return;
-    const d=(tr[s].x+tr[s+k].x)/2000,w=(vomClear(a)/2+vomWall())/1000*vm(a),sp=a.sv||a.vr.field?vomSpan(Lz,a,d):[-w,w],sc=chainS(Lz.ch,a,d),pt=o=>chainPtS(Lz.ch,sc+o,d),L=[pt(sp[0]),pt((sp[0]+sp[1])/2),pt(sp[1])],p=[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d];
+    for(const f of q.vx?[.5,.05,.25,.75,.95]:[.5]){if(seen.has(a.sv?a.svName:a.id))break;const d=(tr[s].x+(tr[s+k].x-tr[s].x)*f)/1000,w=(vomClear(a)/2+vomWall())/1000*vm(a),sp=a.sv||a.vr.field?vomSpan(Lz,a,d):[-w,w],sc=chainS(Lz.ch,a,d),pt=o=>chainPtS(Lz.ch,sc+o,d),L=[pt(sp[0]),pt((sp[0]+sp[1])/2),pt(sp[1])],p=[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d];
     for(let e=0;e<2;e++){const A=L[e],B=L[e+1],ab=[B[0]-A[0],B[1]-A[1]],l2=ab[0]*ab[0]+ab[1]*ab[1];if(l2<1e-6)continue;const u=((p[0]-A[0])*ab[0]+(p[1]-A[1])*ab[1])/l2,ln=Math.sqrt(l2),e0=e?-0.1:0.1,e1=e?-0.1:0.1;
-      if(u*ln<e0||u*ln>ln+e1||Math.hypot(A[0]+ab[0]*u-p[0],A[1]+ab[1]*u-p[1])>0.35)continue;seen.add(a.sv?a.svName:a.id);out.push({x0:tr[s].x-(s?0:1000),x1:tr[s+k].x,zf:a.vr.floor||0,zh:tr[s+k].z-slabT(),name:vomName(a,ti)});break;}}));return out;}
+      if(u*ln<e0||u*ln>ln+e1||Math.hypot(A[0]+ab[0]*u-p[0],A[1]+ab[1]*u-p[1])>0.35)continue;seen.add(a.sv?a.svName:a.id);out.push({x0:tr[s].x-(s?0:1000),x1:tr[s+k].x,zf:a.vr.floor||0,zh:tr[s+k].z-slabT(),name:vomName(a,ti)});break;}}}));return out;}
 let RKC=null;
 function rakers(){if(!M||!M.AL)return [];if(RKC&&RKC.M===M&&RKC.d===rkD())return RKC.L;const OF=offPolys()||[],L=[];
   structGrid().forEach(q=>{const Z=ZR[q.k]||[];for(let ti=q.kind==='mid'?q.ti:0;ti<P.tierCount;ti++){let tr=Z.filter(r=>r.tier===ti);if(tr.length<3)continue;const e0=tr[tr.length-1],dm=(tr[0].x+e0.x+e0.T)/2000,l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l],off=OF.filter(o=>o.ti===ti);
@@ -5455,7 +5466,7 @@ function rakers(){if(!M||!M.AL)return [];if(RKC&&RKC.M===M&&RKC.d===rkD())return
 function rakerSvg(zone,X,Y,ti,x0,x1){if(P.rakers===false)return '';const G=rectGeo(P).side[zone];if(!G||!zoned(P))return '';const c=[(G.p[0]+G.q[0])/2,(G.p[1]+G.q[1])/2],r=rakers().filter(r=>r.ti===ti&&r.q.kind==='side'&&r.q.k===zone).sort((a,b)=>Math.hypot(a.q.p[0]-c[0],a.q.p[1]-c[1])-Math.hypot(b.q.p[0]-c[0],b.q.p[1]-c[1]))[0];if(!r)return '';
   return (x0!=null||x1!=null?rakerPolys(r.tr,r.lo,r.cuts,x0,x1):r.polys).map(q=>`<polygon class="raker" points="${q.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="#9A9A94" fill-opacity=".4" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>Concrete raker beam ${r.mark}, ${L(rkW())} x ${L(rkD())}</title></polygon>`).join('');}
 const GRID_GAP=()=>imperial()?44*0.3048:13.4;   // bubble centre beyond the back of the bowl, short of the stand names
-function gridEnds(q,gap){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.kind==='mid'?1.5:3)/l),b=pt(q.d1+(gap||GRID_GAP())/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
+function gridEnds(q,gap){const l=Math.hypot(...q.v),pt=d=>[q.p[0]+q.v[0]*d,q.p[1]+q.v[1]*d],a=pt(q.d0-(q.vx?0:q.kind==='mid'?1.5:3)/l),b=pt(q.d1+(gap||GRID_GAP())/l);return {a,b,n:[q.v[0]/l,q.v[1]/l]};}
 /* pp (PDF plan sheets, 388): plan metres per grid square of the sheet; a bubble one square wide */
 const GRID_R=pp=>pp?pp*.42:PX(12,1.7),GRID_FS=pp=>pp?pp*.372:PX(10,1.25),GRID_PP=1.75;   // bubble radius (screen: 24 px across, one grid cell) and text height, letters and dimensions alike: 10 px as the other plan labels (336b, 337); 6.7 pt on 11 x 17 (288); GRID_PP: the usual bubble distance on the sheets, in grid squares (392)
 /* dimensions between neighbouring grid lines, between the bowl and the bubbles (389): parallel lines get their distance, lines that turn get the angle on an arc about their
