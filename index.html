@@ -2746,7 +2746,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.29.10';
+const VERSION='2026.12.29.11';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -4130,10 +4130,10 @@ function skyPath(){const sg=animSg(),L=P.L/2,W=P.W/2,q=(a,b,h)=>v3P(sg*a*L,sg*b*
   return {eye:new THREE.CatmullRomCurve3(E.map(e=>q(...e)),true,'catmullrom',0.5),look:new THREE.CatmullRomCurve3(T.map(e=>q(...e)),true,'catmullrom',0.5)};}
 /* decision 412: Infinity Loop Flight, a closed figure eight that crosses itself 6 ft above the 30-yard line (Joseph's sketch, 2026-12-29).
    Loop 1 runs clockwise up to the middle row of the top tier, loop 2 counterclockwise up to the middle of Tier 2 (the top row of Tier 2 where that is the top tier).
-   Each half: a slow climb, a pause at the crest, a fast drop with the top speed in its lower third, and a soft landing at the crossing */
+   Each half: a slow climb, over the crest without a pause (413), a fast drop with the top speed in its lower third, and a soft landing at the crossing */
 const LOOPV=54,LOOPC=8*0.3048;   /* 54 degrees high = a 20 mm lens on a 16:9 frame; the camera passes at least 8 ft above the seating treads */
 function loopTop(){const n=P.tierCount-1,A=animRows(n),mid=R=>R[Math.floor(R.length/2)],B=animRows(Math.min(1,n));return {t1:n,r1:mid(A),t2:Math.min(1,n),r2:n>1?mid(B):B[B.length-1]};}
-const loopTxt=()=>{const q=loopTop(),ft=animFootball();return q.r1&&q.r2?`A figure eight that starts 6'-0" above the ${ft?'30-yard line':'field'}, climbs to Tier ${q.t1+1}, row ${q.r1.row}, drops back, climbs to Tier ${q.t2+1}, row ${q.r2.row}, and drops to the start.`:'';};
+const loopTxt=()=>{const q=loopTop(),ft=animFootball();return q.r1&&q.r2?`A figure eight that starts 6'-0" above the ${ft?'30-yard line':'field'}, climbs to Tier ${q.t1+1}, row ${q.r1.row}, drops back, climbs to Tier ${q.t2+1}, row ${q.r2.row}, and drops to the start, looking straight ahead along the path.`:'';};
 function loopNow(){const q=loopTop(),o=ANIM.path&&ANIM.path.o,u=((ANIM.u%1)+1)%1;if(!q.r1||!q.r2||!o||!o.up)return 'figure eight';const a=u<.5,k=a?u*2:u*2-1,[t,r]=a?[q.t1,q.r1]:[q.t2,q.r2];return `loop ${a?1:2} of 2, ${k<o.up?'climbing to':'dropping from'} Tier ${t+1}, row ${r.row}`;}
 function loopPath(){const q=loopTop();if(!q.r1||!q.r2)return null;const sg=animSg(),x0=-(animFootball()?20*YD:P.L/6),wrap=(i,n)=>((i%n)+n)%n,ss=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(t*(6*t-15)+10);};
   /* every row as a radius by angle about the centre of the field, so the seating height below any point is known */
@@ -4157,12 +4157,12 @@ function loopPath(){const q=loopTop();if(!q.r1||!q.r2)return null;const sg=animS
   X.forEach((_,i)=>{const s=L*i/K,k=1-ss(pin(s)/12);if(k){X[i]+=(P0[i].x-X[i])*k;Y[i]+=(P0[i].z-Y[i])*k;}});
   const val=(v,s)=>{const t=wrap(s,L)/L*K,i=Math.floor(t)%K;return v[i]+(v[(i+1)%K]-v[i])*(t-Math.floor(t));};
   /* speed in m/s for 60 s: each half = climb, crest and drop; the same speed at both ends of every part, so nothing jerks */
-  const T=60,N=3600,up=.6,v0=5,vc=1,ease=(a,b,t)=>a+(b-a)*ss(t),climb=t=>ss(t/.3)*ss((1-t)/.38),dive=t=>Math.pow(Math.max(0,t-.04)/.96,3.2)*Math.pow(1-t,.7)*ss((1-t)/.24),
+  const T=60,N=3600,up=.6,v0=5,ease=(a,b,t)=>a+(b-a)*ss(t),climb=t=>ss(t/.3)*ss((1-t)/.38),dive=t=>Math.pow(Math.max(0,t-.04)/.96,3.2)*Math.pow(1-t,.7)*ss((1-t)/.24),
     part=(len,sec,n,a,b,g)=>{const base=Array.from({length:n},(_,i)=>ease(a,b,(i+.5)/n*(b<a?1:1))),bm=base.map((_,i)=>g((i+.5)/n)),dt=sec/n,k=(len-base.reduce((x,y)=>x+y*dt,0))/bm.reduce((x,y)=>x+y*dt,0);return base.map((v,i)=>(v+k*bm[i])*dt);},
-    nu=Math.round(N/2*up),nd=N/2-nu,tu=T/2*up,td=T/2-tu,ds=[...part(sA,tu,nu,v0,vc,climb),...part(sM-sA,td,nd,vc,v0,dive),...part(sB-sM,tu,nu,v0,vc,climb),...part(L-sB,td,nd,vc,v0,dive)],S=[0];for(let i=0;i<N-1;i++)S.push(S[i]+ds[i]);
+    nu=Math.round(N/2*up),nd=N/2-nu,tu=T/2*up,td=T/2-tu,c1=sA/tu,c2=(sB-sM)/tu,ds=[...part(sA,tu,nu,v0,c1,climb),...part(sM-sA,td,nd,c1,v0,dive),...part(sB-sM,tu,nu,v0,c2,climb),...part(L-sB,td,nd,c2,v0,dive)],S=[0];for(let i=0;i<N-1;i++)S.push(S[i]+ds[i]);
   const eye=S.map(s=>v3P(val(X,s),val(Y,s),val(Hs,s)));
-  /* the view: down the center line to the opposite stands. It slides from one end to the other during each climb, then holds through the drop */
-  const E=P.L/2+6,look=S.map(s=>{const a=s<sM,k=ss(((a?s/sA:(s-sM)/(sB-sM))-.12)/.86),e=(a?1:-1)*(1-2*k);return v3P(sg*e*E,0,2+4*e*e);});
+  /* the view: straight ahead, parallel to the path (413) */
+  const tan=eye.map((p,i)=>eye[wrap(i+15,N)].clone().sub(eye[wrap(i-15,N)]).normalize()),[tx,ty,tz]=['x','y','z'].map(k=>gs(tan.map(t=>t[k]),18)),look=eye.map((p,i)=>p.clone().add(new THREE.Vector3(tx[i],ty[i],tz[i]).normalize().multiplyScalar(30)));
   /* the bank: leans into the turn as the sideways pull asks, 6 degrees at most */
   const dt=T/N,raw=eye.map((p,i)=>{const w=20,a=eye[wrap(i-w,N)],b=eye[wrap(i+w,N)],ax=(a.x+b.x-2*p.x)/(w*w*dt*dt),az=(a.z+b.z-2*p.z)/(w*w*dt*dt),d=look[i].clone().sub(p).setY(0).normalize();return (ax*-d.z+az*d.x)/9.81;}),roll=gs(raw.map(g=>6*Math.PI/180*Math.tanh(g*.9)),45);
   return {eye,look,roll,up,clear:eye.map(p=>{const h=surf(p.x,p.z,0.5);return h?p.y-h:99;}),sp:ds.map(d=>d/dt),L};}
