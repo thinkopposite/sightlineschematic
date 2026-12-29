@@ -873,19 +873,23 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
       <div class="v3g" role="group" aria-labelledby="v3gl1"><p class="v3gl" id="v3gl1"><b>1</b>View</p>
         <div class="v3row"><button id="v3Reset" class="v3sec" title="Reset view: frame the whole bowl again from the selected camera position"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 1.8v3.7h3.7"/></svg>Reset</button></div>
         <div class="v3row"><div class="seg" role="group" aria-label="Camera position"><button data-v3="NW" title="Isometric from the north-west">NW</button><button data-v3="NE" title="Isometric from the north-east">NE</button><button data-v3="SW" title="Isometric from the south-west">SW</button><button data-v3="SE" class="on" title="Isometric from the south-east">SE</button><button data-v3="Top" title="Plan view, looking straight down, north up (as the bowl plan), in perspective; drag to tilt it into 3D, or Rotate clockwise to turn it">Plan</button></div><button id="v3Sun" class="v3sec on" aria-pressed="true" title="Sun and shadows: shadows for a site, date and time, with the sun path"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4"/></svg>Sun</button></div></div>
-      <div class="v3g v3g4" role="group" aria-labelledby="v3gl2"><p class="v3gl" id="v3gl2"><b>2</b>Rotate</p>
+      <div class="v3g v3g4" role="group" aria-labelledby="v3gl2"><p class="v3gl" id="v3gl2"><b>2</b>Animation</p>
         <div class="v3row"><button id="v3Spin" class="v3pri" aria-pressed="false" title="Start the motion chosen under Turn: the stadium turns clockwise and / or the sun moves from the start to the end time (Plan too). Click again to pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5v11l9-5.5z"/></svg><span>Rotate clockwise</span></button>
           <button id="v3Stop" class="v3sec" disabled title="Stop rotating and return to the orientation it started from"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M3.5 3.5h9v9h-9z"/></svg>Stop</button></div>
-        <div class="v3row"><span class="v3sl" id="v3slS">Speed</span><div class="seg v3spd" role="group" aria-labelledby="v3slS"><button data-v3s="40" title="One turn in 40 seconds">Slow</button><button data-v3s="20" class="on" title="One turn in 20 seconds">Normal</button><button data-v3s="10" title="One turn in 10 seconds">Fast</button></div></div>
-        <div class="v3row"><label class="v3sl" for="v3Mode">Turn</label><select id="v3Mode" title="What moves when you press Rotate"><option value="plain">1. Stadium Rotates, No Sun or Shadow</option><option value="static">2. Stadium Rotates, Static Sun with Shadow</option><option value="move" selected>3. Stadium Rotates, Moving Sun and Shadow</option><option value="sun">4. Stadium Static, Moving Sun and Shadow</option></select></div></div>
+        <div class="v3row"><span class="v3sl" id="v3slS">Speed</span><div class="seg v3spd" role="group" aria-labelledby="v3slS"><button data-v3s="40" title="One turn in 40 seconds; the tour and flyover take longer">Slow</button><button data-v3s="20" class="on" title="One turn in 20 seconds">Normal</button><button data-v3s="10" title="One turn in 10 seconds">Fast</button></div></div>
+        <div class="v3row"><label class="v3sl" for="v3Mode">Motion</label><select id="v3Mode" title="What moves when you press Play"><optgroup label="Rotate"><option value="plain">1. Stadium Rotates, No Sun or Shadow</option><option value="static">2. Stadium Rotates, Static Sun with Shadow</option><option value="move" selected>3. Stadium Rotates, Moving Sun and Shadow</option><option value="sun">4. Stadium Static, Moving Sun and Shadow</option></optgroup>
+          <optgroup label="Camera"><option value="seat">5. Seat View Tour</option><option value="fly">6. Aerial Fly-In to a Seat</option><option value="sky">7. SkyCam Flyover</option></optgroup>
+          <optgroup label="Building"><option value="build">8. Build-Up, Ground to Top Tier</option></optgroup>
+          <optgroup label="First Person, American Football" id="v3FpG"><option value="qb20">9. Quarterback, Own 20-Yard Line</option><option value="qb50">10. Quarterback, 50-Yard Line</option><option value="qbr">11. Quarterback, Opponent's 20-Yard Line</option><option value="kick">12. Kicker, 40-Yard Field Goal</option></optgroup></select></div>
+        <div class="v3row" id="v3Opt" hidden></div></div>
       <div class="v3g" role="group" aria-labelledby="v3gl3"><p class="v3gl" id="v3gl3"><b>3</b>Export</p>
-        <div class="v3row"><button id="v3Vid" class="v3pri v3red" title="Download a video of the bowl: a rotation, a daylight study or both"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>Download video</button></div>
+        <div class="v3row"><button id="v3Vid" class="v3pri v3red" title="Download a video of any of the animations"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>Download video</button></div>
         <div class="v3row"><div class="v3menu"><button id="v3MdlB" class="v3sec" aria-haspopup="menu" aria-expanded="false" aria-controls="v3Pop" title="Download the 3D model: .glb, .ifc, .3dm or a standalone 3D viewer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5zM2.5 5 8 8.2 13.5 5M8 8.2v6"/></svg>3D model<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
             <div class="v3pop" id="v3Pop" role="menu" aria-label="Download the 3D model" hidden><button role="menuitem" id="v3Glb" title="glTF binary: viewing and presenting">.glb<span>glTF · viewing, presenting</span></button><button role="menuitem" id="v3Ifc" title="IFC4: BIM coordination, opens or links in Revit">.ifc<span>IFC4 · BIM, Revit</span></button><button role="menuitem" id="v33dm" title="Rhino 3dm: Rhino and Grasshopper; imports into Revit and SketchUp">.3dm<span>Rhino · Grasshopper, SketchUp</span></button><button role="menuitem" id="v3Html" title="A standalone 3D viewer of this bowl (one .html file): open it in any browser, send it, or upload it to your website for a share link">Viewer<span>One .html file · any browser</span></button></div></div></div></div>
     </div>
     <div id="v3Wrap" style="position:relative"><div class="panel" id="v3d" style="height:min(88vh,1000px);min-height:440px;padding:0;overflow:hidden"></div>
-      <div id="v3Sb" role="group" aria-label="Sun and sun path rotation in the 3D view" hidden><button type="button" id="sbPlay" aria-pressed="false" title="Play the day (the time range set in Site / Solar Path)">▶</button>
-        <label for="sbTime">Sun</label><input type="range" id="sbTime" title="Time of day, sunrise to sunset: drag to move the sun"><output id="sbTimeV" for="sbTime"></output>
+      <div id="v3Lab" role="status" hidden></div><div id="v3Sb" role="group" aria-label="Sun and sun path rotation in the 3D view" hidden><button type="button" id="sbPlay" aria-pressed="false" title="Play the day (the time range set in Site / Solar Path)">▶</button>
+        <span class="sb-gm" id="sbGm"><label for="sbGmW">Game</label><select id="sbGmW" class="gm-w" title="Regular-season game day"></select><select id="sbGmK" class="gm-k" title="Kickoff at the stadium's site; the sun moves from kickoff to about the final whistle" aria-label="Kickoff"></select></span><label for="sbDate">Date</label><input type="date" id="sbDate" title="Date: the sun's path and the shadows follow it (the same date as in Site / Solar Path)"><label for="sbTime">Sun</label><input type="range" id="sbTime" title="Time of day, sunrise to sunset: drag to move the sun"><output id="sbTimeV" for="sbTime"></output>
         <label for="sbRot">Sun path rotation</label><input type="range" id="sbRot" min="0" max="359" step="1" title="Turn the sun path and compass against the stadium: true north, clockwise from plan north (the same value as Sun path orientation in Site / Solar Path)"><output id="sbRotV" for="sbRot"></output>
         <span class="sb-rg" id="sbRg" hidden><label>Sun moves</label><output id="sbPA0"></output><div class="dual" data-dual="sbPA,sbPB"><i class="dual-f"></i><input type="range" id="sbPA" aria-label="Sun movement: start"><input type="range" id="sbPB" aria-label="Sun movement: end"></div><output id="sbPB0"></output></span></div></div>
     <details id="v3Fmt" style="margin-top:8px"><summary>3D model downloads: which format for what</summary><table class="fixed wrap" style="margin:6px 0"><tbody>
@@ -929,7 +933,9 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
 #v3Tabs.v3bar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;margin:0 0 24px;border-top:1px solid var(--sw-ink);border-bottom:1px solid var(--sw-ink)}
 #v3Tabs .v3g{display:grid;grid-template-rows:24px 24px 24px;row-gap:12px;padding:12px 24px;border-left:1px solid var(--edge);margin:0 0 -1px}
 #v3Tabs .v3g:first-child{padding-left:0;border-left:0}
-#v3Tabs .v3g.v3g4{grid-template-rows:24px 24px 24px 24px}
+#v3Tabs .v3g.v3g4{grid-template-rows:24px 24px 24px 24px;grid-auto-rows:24px}#v3Tabs #v3Opt[hidden]{display:none}#v3Tabs #v3Opt select{height:25px;min-height:25px;box-sizing:border-box;font:inherit;font-size:14px;padding:0 6px;border:1px solid var(--sw-ink);background:var(--panel);color:var(--sw-ink);border-radius:0}
+#v3Lab{position:absolute;left:12px;top:12px;z-index:5;padding:0 12px;background:var(--panel);border:1px solid var(--sw-ink,#111);font-size:14px;line-height:24px;max-width:calc(100% - 24px)}#v3Lab[hidden]{display:none}
+#v3Sb .sb-gm{display:flex;align-items:center;gap:8px}#v3Sb .sb-gm[hidden]{display:none}#v3Sb #sbDate,#v3Sb .sb-gm select{height:25px;min-height:25px;box-sizing:border-box;font:inherit;font-size:14px;padding:0 6px;border:1px solid var(--sw-ink,#111);background:var(--panel);color:var(--sw-ink,#111);border-radius:0}
 #v3Tabs .v3gl{margin:0;height:24px;line-height:24px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sw-ink)}
 #v3Tabs .v3gl b{display:inline-block;min-width:24px;color:var(--sw-red,#E10600)}
 #v3Tabs .v3row{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
@@ -966,7 +972,8 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
 #v3VidDlg .bz-t{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;margin:0 0 12px;line-height:24px}
 #v3VidDlg p{font-size:14px;line-height:24px;margin:0}
 #v3VidDlg .vf{display:grid;grid-template-columns:120px 1fr;align-items:start;gap:0 12px;padding:12px 0;border-top:1px solid var(--edge)}
-#v3VidDlg .vf>span{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:25px}
+#v3VidDlg #vdMode{height:25px;min-height:25px;box-sizing:border-box;font:inherit;font-size:14px;padding:0 6px;border:1px solid var(--sw-ink);background:var(--panel);color:var(--sw-ink);border-radius:0;justify-self:start;max-width:100%}
+#v3VidDlg .vf>span,#v3VidDlg .vfl{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:25px}
 #v3VidDlg .vf .seg{display:flex;flex-wrap:wrap;gap:0}
 #v3VidDlg .vf .seg button{height:25px;min-height:25px;padding:0 12px;line-height:23px;font-size:14px;margin:0 0 0 -1px}
 #v3VidDlg .vf .seg button:first-child{margin-left:0}
@@ -986,7 +993,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
 #v3Tabs #v3Sun[aria-pressed=true]{background:var(--sw-ink);color:var(--panel);border-color:var(--sw-ink)}
 #controls .fl-n,.pop .fl-n{margin:0;line-height:24px;font-size:14px;color:var(--muted)}
 #sunStep .sp-n{margin:0;color:var(--muted);line-height:24px;font-size:14px}
-#sunStep select{width:100%}#sunStep #spCity,#sunStep #spCityI{height:25px;box-sizing:border-box}#sunStep .sp-ll{margin-bottom:12px}#sunStep .sp-ll[hidden]{display:none}
+#sunStep select{width:100%}#sunStep #spGm{margin-bottom:24px}#sunStep #spCity,#sunStep #spCityI,#sunStep #spGm select{height:25px;box-sizing:border-box}#sunStep .sp-ll{margin-bottom:12px}#sunStep .sp-ll[hidden]{display:none}
 #sunStep .sp-ll{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:-1px}#sunStep .sp-ll select{grid-column:1/3;margin-top:-1px}
 #sunStep .sp-ll input,#sunStep .sp-dt input{height:25px;box-sizing:border-box;font:inherit;font-size:14px;min-width:0;width:100%}
 #sunStep .sp-dt{display:grid;grid-template-columns:auto 1fr auto;gap:0}
@@ -2739,7 +2746,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.29.03';
+const VERSION='2026.12.29.04';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3944,7 +3951,8 @@ async function v3Init(){if(V3.ready)return V3.ready;V3.ready=(async()=>{await lo
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,0.5,5000),ortho=new THREE.OrthographicCamera(-1,1,1,-1,0.1,5000);const hemi=new THREE.HemisphereLight(0xffffff,0x6f6f68,0.62);scene.add(hemi);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;   /* shadows only while Sun is on (decision 355) */
   const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-0.35,1,-0.55).multiplyScalar(300);scene.add(sun);const fill=new THREE.DirectionalLight(0xffffff,0.28);fill.position.set(0.4,0.35,0.6).multiplyScalar(300);scene.add(fill);   // soft fill so soffits and elevations read
   const ctl=new THREE.OrbitControls(cam,r.domElement);ctl.screenSpacePanning=true;ctl.maxPolarAngle=Math.PI/2;ctl.addEventListener('change',()=>v3Render());ctl.addEventListener('start',()=>{if(typeof SPIN!=='undefined'&&SPIN.on)v3Spin(false);});   /* a drag pauses the turntable (354) */
-  Object.assign(V3,{r,scene,cam,persp:cam,ortho,ctl,hemi,sunL:sun,fill});new ResizeObserver(()=>v3Size()).observe(el);v3Size();v3Pick(r.domElement);})();return V3.ready;}
+  {const up=ctl.update;ctl.update=()=>V3.fp?false:up.call(ctl);}   /* a first-person view keeps its own camera (405) */
+  Object.assign(V3,{r,scene,cam,persp:cam,ortho,ctl,hemi,sunL:sun,fill});fpLook(r.domElement);new ResizeObserver(()=>v3Size()).observe(el);v3Size();v3Pick(r.domElement);})();return V3.ready;}
 // 3D: a click (not a drag) on the back rows of a section adds or removes its wheelchair platform, as on the bowl plan (decision 84);
 // the pointer becomes a hand over those rows
 function v3SecAt(e){if(!V3.grp||!M||!M.AL)return null;const el=V3.r.domElement,rc=el.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
@@ -3961,9 +3969,9 @@ function v3SecAt(e){if(!V3.grp||!M||!M.AL)return null;const el=V3.r.domElement,r
   const g=V3.fL.find(o=>h>=o.z0-0.5&&h<=o.z1+0.5&&inPoly([x,y],o.pl));return g?{no:g.no,act:'off'}:null;}
 function v3Pick(el){let d=null,t=0;
   el.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,Date.now()];});
-  el.addEventListener('pointerup',e=>{if(!d)return;const moved=Math.hypot(e.clientX-d[0],e.clientY-d[1]),dt=Date.now()-d[2];d=null;if(moved>5||dt>600||e.button>0)return;
+  el.addEventListener('pointerup',e=>{if(!d)return;if(V3.fp||V3.bld){d=null;return;}const moved=Math.hypot(e.clientX-d[0],e.clientY-d[1]),dt=Date.now()-d[2];d=null;if(moved>5||dt>600||e.button>0)return;
     const r=v3SecAt(e);if(!r)return;const no=r.no;if(r.act!=='wc'){secOnOff(no);return;}if(!wcTier(secTier(no))){toast('Wheelchair platforms go at the main and upper concourses only, not at the top of the bowl.');return;}const S=SECS(),x=S[no]||(S[no]={});if(x.wc)delete x.wc;else x.wc=true;P.wcHand=true;secTidy(no);update();toast(`Section ${no}: wheelchair platform ${S[no]&&S[no].wc?'added':'removed'}.`);});
-  el.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')return;const now=Date.now();if(now-t<120)return;t=now;const r=v3SecAt(e);el.style.cursor=r?'pointer':'';el.title=!r?'':r.act==='wc'?`Section ${r.no}: click to add or remove its wheelchair platform`:r.act==='off'?`Section ${r.no}: click to switch it off`:`Section ${r.no} (off): click to switch it back on`;});}
+  el.addEventListener('pointermove',e=>{if(V3.fp||V3.bld){el.title='';el.style.cursor=V3.fp?'grab':'';return;}if(e.buttons||e.pointerType==='touch')return;const now=Date.now();if(now-t<120)return;t=now;const r=v3SecAt(e);el.style.cursor=r?'pointer':'';el.title=!r?'':r.act==='wc'?`Section ${r.no}: click to add or remove its wheelchair platform`:r.act==='off'?`Section ${r.no}: click to switch it off`:`Section ${r.no} (off): click to switch it back on`;});}
 function v3Frustum(){const el=$('v3d'),a=(el.clientWidth||1)/(el.clientHeight||1),o=V3.ortho,h=V3.oh/2;o.left=-h*a;o.right=h*a;o.top=h;o.bottom=-h;o.updateProjectionMatrix();}
 function v3Size(){if(!V3.r)return;const el=$('v3d'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;V3.r.setSize(w,h,false);V3.persp.aspect=w/h;V3.persp.updateProjectionMatrix();v3Frustum();v3Render();}
 // Perspective / Parallel projection (as SketchUp's Camera menu): the parallel frustum matches what the perspective camera sees at the target
@@ -3998,14 +4006,14 @@ async function v3Build(){if(!V3.on||!M)return;await v3Init();await archivoCSS();
     const bar=(A,B)=>{const a=new T.Vector3(...to(A)),b=new T.Vector3(...to(B)),len=a.distanceTo(b),cy=new T.Mesh(new T.CylinderGeometry(w/2,w/2,len,12),mat);cy.position.copy(a.clone().add(b).multiplyScalar(.5));cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());cy.name='Goal';g.add(cy);};
     for(const sg of[1,-1]){const x=sg*xe;bar([x,-gw,0],[x,-gw,zt]);bar([x,gw,0],[x,gw,zt]);bar([x,-gw-w/2,zt],[x,gw+w/2,zt]);}}
   if(V3.grp){V3.scene.remove(V3.grp);V3.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
-  g.traverse(o=>{if(o.isMesh&&o.name!=='Ground'){o.castShadow=o.name!=='Field';   /* the sun blockers too (378, 379) */o.receiveShadow=true;}});V3.grp=g;V3.scene.add(g);if(!V3.fitted){v3View(V3.view);V3.fitted=true;}else v3Render();if(typeof SUN!=='undefined'){if(SUN.on)sunApply(true);else sbUI();}
+  g.traverse(o=>{if(o.isMesh&&o.name!=='Ground'){o.castShadow=o.name!=='Field';   /* the sun blockers too (378, 379) */o.receiveShadow=true;}});if(V3.bld){SPIN.on=false;cancelAnimationFrame(SPIN.raf);bldOff();ANIM.u=0;}V3.grp=g;V3.defs=groups;ANIM.path=null;V3.scene.add(g);if(!V3.fitted){v3View(V3.view);V3.fitted=true;}else{if(V3.fp&&!SPIN.on)animPose(SPIN.mode,ANIM.u);v3Render();}if(typeof SUN!=='undefined'){if(SUN.on)sunApply(true);else sbUI();}
   const nt=groups.reduce((a,G)=>a+(G.shade?0:G.tri.length/3),0);$('v3Note').textContent=`${fmt(nt)} triangles. Drag to rotate, right-drag (two fingers) to pan, scroll (pinch) to zoom. Click (tap) a section's back rows to add or remove its wheelchair platform, its front rows to switch it off, and an open section to switch it back on.`;}
 // standard views from the stands' compass directions: elevations look from that side, corner isos from between two sides, Top straight down
 function v3Dir(v){const cm={};if(zoned(P)){const G=rectGeo(P),cp=compassOf(P);GEO.forEach(k=>{const n=G.side[k].n;cm[cp[k]]=[n[0],-n[1]];});}
   const has=['N','E','S','W'].every(c=>cm[c]),fixed={SE:[1,1],SW:[1,-1],NW:[-1,-1],NE:[-1,1],S:[1,0],N:[-1,0],E:[0,1],W:[0,-1]};
   if(v==='Top'){const sd=has?cm.S:[0,-1];return [sd[0]*1e-4,sd[1]*1e-4,1];}   /* north up, as the plan */const h=has?(v.length===2?[cm[v[0]][0]+cm[v[1]][0],cm[v[0]][1]+cm[v[1]][1]]:cm[v]):fixed[v];if(!h)return [1,1,1];
   const l=Math.hypot(h[0],h[1])||1,iso=v.length===2;return [h[0]/l*(iso?Math.SQRT2:1),h[1]/l*(iso?Math.SQRT2:1),iso?1:0.0001];}   // corner: the 35.26 degree isometric elevation
-function v3View(v){V3.view=v;if(!V3.grp)return;const T=THREE,box=new T.Box3();V3.grp.children.forEach(o=>{if(o.name!=='Ground')box.expandByObject(o);});
+function v3View(v){V3.view=v;if(!V3.grp)return;animLeave();const T=THREE,box=new T.Box3();V3.grp.children.forEach(o=>{if(o.name!=='Ground')box.expandByObject(o);});
   const c=box.getCenter(new T.Vector3()),d=v3Dir(v),dir=new T.Vector3(d[0],d[2],-d[1]).normalize(),el=$('v3d'),asp=(el.clientWidth||1)/(el.clientHeight||1);
   // fit the bowl's projected outline to the frame: view axes from the direction, the eight box corners measured on them
   const up=Math.abs(dir.y)>0.999?new T.Vector3(-d[0],0,d[1]).normalize():new T.Vector3(0,1,0),zA=dir.clone(),xA=up.clone().cross(zA).normalize(),yA=zA.clone().cross(xA);
@@ -4029,27 +4037,106 @@ const SPIN={on:false,raf:0,last:0,secs:20,start:null,mode:'move',ang:0,min0:null
 // start to the end time, one sweep per turn; 'sun' = 4. the stadium holds still and only the sun moves from start to end. Modes 2-4 turn Sun on.
 // Modes 3 and 4 share step 8's time range (default 1 hour after sunrise to 1 hour before sunset, for the site and date). Speed sets the time.
 const v3SpinMode=()=>SPIN.mode;
-function sunDefRange(day){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);return hi-lo>180?[lo+60,hi-60]:[lo,hi];}   /* 370: 1 hour after sunrise to 1 hour before sunset (was 30 min, 359) */
+function sunDefRange(day){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);{const g=gameNow();if(g){const a=Math.max(lo,g.kick),b=Math.min(hi,g.kick+g.G.dur);return b-a>=20?[a,b]:[Math.max(lo,hi-60),hi];}}   /* 406: football, from kickoff to the final whistle or sunset */
+  return hi-lo>180?[lo+60,hi-60]:[lo,hi];}   /* 370: 1 hour after sunrise to 1 hour before sunset (was 30 min, 359) */
 function sunRangeNow(){const S=sunSite(),day=sunDay(sunToday(),S);if(day.polarNight||(day.rise==null&&!day.polarDay))return null;const lo0=day.polarDay?0:day.rise,hi0=day.polarDay?1439:day.set,df=sunDefRange(day);
   return [SUN.p0!=null?Math.max(lo0,SUN.p0):df[0],SUN.p1!=null?Math.min(hi0,SUN.p1):df[1]];}
 function v3SpinPath(){if(SUN.on&&V3.r)sunApply(true);}   /* mode 1 switches the sun off while turning (sunApply), back on pause / Stop */
 function v3SpinCommit(){if(!SUN.th)return;const d=SUN.th/SUNRAD,r=sunSite().rot||0;SUN.th=0;let v=((r-d)%360+360)%360;if(v>=359.99995)v=0;sunSetRot(v,false);}
 const v3CanSpin=()=>!!(V3.grp&&V3.ctl);   /* decision 357: perspective always, Plan included */
-function v3SpinUI(){const ok=v3CanSpin(),sp=$('v3Spin'),why='Rotation starts once the 3D bowl has loaded';if(!sp)return;
+function v3SpinUI(){const ok=v3CanSpin(),sp=$('v3Spin'),why='The animation starts once the 3D bowl has loaded';if(!sp)return;
+  {const ft=animFootball(),g=$('v3FpG');if(g){g.hidden=g.disabled=!ft;}if(!ft&&isFP(SPIN.mode)){SPIN.mode='move';animLeave();if(V3.grp)v3View(V3.view);}animOptUI();}
   {const ms=$('v3Mode');if(ms&&document.activeElement!==ms)ms.value=SPIN.mode;}sp.disabled=!ok;sp.setAttribute('aria-pressed',SPIN.on?'true':'false');
-  sp.innerHTML=SPIN.on?'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg><span>Pause</span>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5v11l9-5.5z"/></svg><span>'+(SPIN.mode==='sun'?'Move the sun':'Rotate clockwise')+'</span>';
-  sp.title=!ok?(V3.grp?why:'Waiting for the 3D model'):SPIN.on?'Pause the rotation where it is':'Turn the bowl clockwise about its centre, like a turntable. Click again to pause';
+  sp.innerHTML=SPIN.on?'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg><span>Pause</span>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M4 2.5v11l9-5.5z"/></svg><span>'+(SPIN.mode==='sun'||isFP(SPIN.mode)?'Move the sun':{seat:'Start the tour',fly:'Start the fly-in',sky:'Start the flyover',build:'Start the build-up'}[SPIN.mode]||'Rotate clockwise')+'</span>';
+  sp.title=!ok?(V3.grp?why:'Waiting for the 3D model'):SPIN.on?'Pause where it is':isCam(SPIN.mode)?'Play this animation. Click again to pause':'Turn the bowl clockwise about its centre, like a turntable. Click again to pause';
   $('v3Stop').disabled=!SPIN.start;document.querySelectorAll('#v3Tabs [data-v3s]').forEach(b=>{b.classList.toggle('on',+b.dataset.v3s===SPIN.secs);b.disabled=!ok;});
-  const v=$('v3Vid');v.disabled=!V3.grp;v.title=V3.grp?'Download a video: stadium rotation, daylight study, or both':'Waiting for the 3D model';}
-document.addEventListener('change',e=>{if(e.target.id!=='v3Mode')return;const was=SPIN.on;if(was)v3Spin(false);SPIN.mode=e.target.value;v3SpinPath();sbUI();v3SpinUI();if(was)v3Spin(true);});
+  const v=$('v3Vid');v.disabled=!V3.grp;v.title=V3.grp?'Download a video of any of the animations':'Waiting for the 3D model';}
+document.addEventListener('change',e=>{if(e.target.id!=='v3Mode')return;animPick(e.target.value);});
 function v3Turn(a,cam=V3.cam,t=V3.ctl.target){cam.position.sub(t).applyAxisAngle(new THREE.Vector3(0,1,0),a).add(t);}
-function v3SpinTick(now){if(!SPIN.on)return;const dt=Math.min(0.1,(now-SPIN.last)/1000),a=2*Math.PI*dt/SPIN.secs,m=v3SpinMode();SPIN.last=now;SPIN.ang+=a;
+function v3SpinTick(now){if(!SPIN.on)return;if(isCam(SPIN.mode)){animTick(now);return;}const dt=Math.min(0.1,(now-SPIN.last)/1000),a=2*Math.PI*dt/SPIN.secs,m=v3SpinMode();SPIN.last=now;SPIN.ang+=a;
   if(m!=='sun')v3Turn(a);if((m==='move'||m==='sun')&&SUN.on){const r=sunRangeNow();if(r){SUN.min=r[0]+(r[1]-r[0])*((SPIN.ang/(2*Math.PI))%1);sunApply(false,true);sbUI();}}
   V3.ctl.update();if(m==='sun')v3Render();SPIN.raf=requestAnimationFrame(v3SpinTick);}
-function v3Spin(on){if(on&&!v3CanSpin())on=false;if(on&&!SPIN.on&&SPIN.mode!=='plain'&&!SUN.on){sunToggle(true,true).then(()=>v3Spin(true));return;}if(on===SPIN.on){v3SpinUI();return;}SPIN.on=on;cancelAnimationFrame(SPIN.raf);
-  if(on){if(SUN.play)sunPlay(false);if(!SPIN.start){SPIN.start={p:V3.cam.position.clone(),t:V3.ctl.target.clone()};SPIN.min0=SUN.min;SPIN.ang=0;}SPIN.last=performance.now();SPIN.raf=requestAnimationFrame(v3SpinTick);}
+function v3Spin(on){if(on&&!v3CanSpin())on=false;if(on&&!SPIN.on&&animNeedsSun()&&!SUN.on){sunToggle(true,true).then(()=>v3Spin(true));return;}if(on===SPIN.on){v3SpinUI();return;}SPIN.on=on;cancelAnimationFrame(SPIN.raf);
+  if(on){if(isCam(SPIN.mode))animStart();if(SUN.play)sunPlay(false);if(!SPIN.start){SPIN.start={p:V3.cam.position.clone(),t:V3.ctl.target.clone()};SPIN.min0=SUN.min;SPIN.ang=0;}SPIN.last=performance.now();SPIN.raf=requestAnimationFrame(v3SpinTick);}
   v3SpinPath();if(!on)sunUI();v3SpinUI();}
-function v3SpinStop(){v3Spin(false);if(SPIN.start&&V3.cam){V3.cam.position.copy(SPIN.start.p);V3.ctl.target.copy(SPIN.start.t);V3.ctl.update();if(SPIN.min0!=null){SUN.min=SPIN.min0;sunGo();}v3Render();}SPIN.start=null;SPIN.min0=null;SPIN.ang=0;v3SpinUI();}
+function v3SpinStop(){v3Spin(false);if(isCam(SPIN.mode)){animStop();return;}if(SPIN.start&&V3.cam){V3.cam.position.copy(SPIN.start.p);V3.ctl.target.copy(SPIN.start.t);V3.ctl.update();if(SPIN.min0!=null){SUN.min=SPIN.min0;sunGo();}v3Render();}SPIN.start=null;SPIN.min0=null;SPIN.ang=0;v3SpinUI();}
+// ---------- camera, building and first-person animations (decision 405) ----------
+// seat = Seat View Tour (along one row, seated eye height); fly = Aerial Fly-In to a seat at midfield; sky = SkyCam flyover over the field;
+// build = the bowl assembles, ground to top tier; qb20, qb50, qbr, kick = standing on the field, eyes 6 ft up (American football only).
+// Every one is a pose for u = 0 to 1, so the live view and the video use the same path
+const ANIM={u:0,tier:0,row:null,dir:'N',sun:{seat:false,fly:false,sky:false,build:false},path:null,last:0},FPV={qb20:'Quarterback, own 20-yard line',qb50:'Quarterback, 50-yard line',qbr:"Quarterback, opponent's 20-yard line",kick:'Kicker, 40-yard field goal'};
+const isFP=m=>!!FPV[m],isCam=m=>isFP(m)||m==='seat'||m==='fly'||m==='sky'||m==='build',animFootball=()=>P.sport==='nfl'||P.sport==='ncaafb',
+  animSun=()=>{const m=SPIN.mode;return m==='move'||m==='sun'||isFP(m)||!!ANIM.sun[m];},animNeedsSun=()=>SPIN.mode==='static'||animSun(),
+  animLoop=m=>m==='seat'||m==='sky'||isFP(m),animSecs=m=>SPIN.secs*({seat:2.5,sky:1.75}[m]||1),EYE6=6*0.3048;
+/* the viewer's own camera: an eye point and a direction; a drag turns the head, the wheel zooms */
+function fpPose(eye,target,fov,inside){const fresh=!V3.fp,c=V3.persp;if(fresh){V3.fp0={p:c.position.clone(),t:V3.ctl.target.clone(),fov:c.fov,near:c.near,far:c.far};V3.fp={oy:0,op:0,z:1};V3.ctl.enabled=false;}
+  const f=V3.fp,d=target.clone().sub(eye).normalize(),was=f.inside;f.eye=eye.clone();f.yaw=Math.atan2(d.x,d.z);f.pitch=Math.asin(Math.max(-1,Math.min(1,d.y)));f.fov=fov;f.inside=!!inside;fpApply();if((fresh||was!==f.inside)&&V3.sunL)sunApply(false,true);}
+function fpApply(){const f=V3.fp;if(!f)return;const c=V3.persp,p=Math.max(-1.48,Math.min(1.48,f.pitch+f.op)),y=f.yaw+f.oy,d=new THREE.Vector3(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));
+  c.near=f.inside?0.4:Math.max(0.4,Math.min(7,f.eye.y*0.042));c.far=6000;   /* from high up a larger near plane keeps the shadow on the ground from flickering */c.fov=Math.max(12,Math.min(90,f.fov/f.z));c.up.set(0,1,0);c.position.copy(f.eye);c.lookAt(f.eye.clone().add(d));c.updateProjectionMatrix();fpSky();}
+/* the sun, its path and glow are carried round the viewer, far behind the stands, so the sun stands where the shadows say it does */
+function fpSky(){const g=V3.sunRot;if(!g||!V3.sunC)return;if(V3.fp){g.scale.setScalar(4);g.position.copy(V3.fp.eye).sub(V3.sunC.clone().multiplyScalar(4));g.rotation.y=0;}else if(g.scale.x!==1){g.scale.setScalar(1);g.position.set(0,0,0);}}
+function fpOff(back){if(!V3.fp)return;const c=V3.persp,s=V3.fp0;V3.fp=null;V3.ctl.enabled=true;c.fov=s.fov;c.near=s.near;c.far=s.far;if(back){c.position.copy(s.p);V3.ctl.target.copy(s.t);}c.updateProjectionMatrix();V3.ctl.update();V3.r.domElement.style.cursor='';if(V3.sunL)sunApply(true,true);animLab();}
+function fpLook(el){let d=null;el.addEventListener('pointerdown',e=>{if(!V3.fp||e.button>0)return;d=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',e=>{if(!V3.fp||!d)return;const f=V3.fp,k=V3.persp.fov*Math.PI/180/(el.clientHeight||1);f.oy+=(e.clientX-d[0])*k;f.op=Math.max(-1.48-f.pitch,Math.min(1.48-f.pitch,f.op+(e.clientY-d[1])*k));d=[e.clientX,e.clientY];el.style.cursor='grabbing';fpApply();if(!SPIN.on)v3Render();});
+  const up=()=>{d=null;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{if(!V3.fp)return;e.preventDefault();V3.fp.z=Math.max(0.6,Math.min(4,V3.fp.z*Math.exp(-e.deltaY*0.001)));fpApply();if(!SPIN.on)v3Render();},{passive:false});}
+const v3P=(x,y,h)=>new THREE.Vector3(x,h,y),animNorth=()=>isNEZ('R')?1:isNEZ('L')?-1:(compassOf(P).R==='N'?1:-1),animSg=()=>animNorth()*(ANIM.dir==='N'?1:-1);
+function animRows(ti){const T=M.AL&&M.AL[ti],z=T&&(T.B||T.T||Object.values(T)[0]);return z?z.tr.filter(r=>r.arcE==null&&r.sit):[];}
+const animRow=()=>{const ti=Math.min(ANIM.tier,P.tierCount-1),R=animRows(ti);return R.find(r=>r.row===ANIM.row)||R[Math.floor(R.length/2)]||null;};
+/* one lap along a row, clockwise from the middle of the west side, at even speed; the turns at the corners are rounded */
+function seatPath(){const ti=Math.min(ANIM.tier,P.tierCount-1),row=animRow();if(!row)return null;let pts=[];Object.values(M.AL[ti]||{}).forEach(z=>{const r=z.tr.find(q=>q.row===row.row);if(!r||!r.sit)return;const d=r.sit.ex/1000,L=chainLen(z.ch,d);for(let i=0,n=Math.max(2,Math.ceil(L));i<=n;i++){const p=chainPtS(z.ch,L*i/n,d);pts.push([p[0],p[1],r.sit.ez/1000]);}});
+  if(pts.length<8)return null;const west=GEO.find(k=>compassOf(P)[k]==='W')||'B',w=rectGeo(P).side[west].n,a0=Math.atan2(w[1],w[0]);pts=pts.map(p=>[p,((Math.atan2(p[1],p[0])-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]).filter((p,i,A)=>!i||Math.hypot(p[0]-A[i-1][0],p[1]-A[i-1][1])>0.05);
+  const n=pts.length,cum=[0];for(let i=1;i<=n;i++)cum.push(cum[i-1]+Math.hypot(pts[i%n][0]-pts[i-1][0],pts[i%n][1]-pts[i-1][1]));const L=cum[n],K=800,o=[];let j=0;for(let i=0;i<K;i++){const s=L*i/K;while(cum[j+1]<s)j++;const t=(s-cum[j])/((cum[j+1]-cum[j])||1),a=pts[j],b=pts[(j+1)%n];o.push(a.map((v,k)=>v+(b[k]-v)*t));}
+  const w2=Math.max(1,Math.round(4/(L/K)));return o.map((_,i)=>{const a=[0,0,0];for(let k=-w2;k<=w2;k++)o[(i+k+K)%K].forEach((v,q)=>{a[q]+=v/(2*w2+1);});return a;});}
+/* from high outside the bowl, over the rim and down the rake of one sideline into a seat at midfield, looking at the field all the way */
+function flyPath(){const cp=compassOf(P),OF=offPolys()||[],cand=['W','E'].map(c=>GEO.find(k=>cp[k]===c)).filter(Boolean),R0=animRows(0),row=R0[Math.floor(R0.length*0.6)];if(!row||!cand.length)return null;
+  const mid=(k,d)=>{const z=M.AL[0][k];return chainPtS(z.ch,chainLen(z.ch,d)/2,d);},ok=k=>M.AL[0][k]&&!OF.some(o=>o.ti===0&&inPoly(mid(k,row.x/1000+0.3),o.pts)),k=cand.find(ok)||cand[0],r=M.AL[0][k].tr.find(q=>q.row===row.row)||row,Z=ZR[k],n=rectGeo(P).side[k].n,u=[-n[1],n[0]],dE=r.sit.ex/1000,b=mid(k,dE),t=Z[Z.length-1],D=(t.x+t.T)/1000,H=t.z/1000,
+    surf=d=>Z.filter(q=>q.x/1000<=d).reduce((m,q)=>Math.max(m,q.z/1000),0),at=(d,l,h)=>v3P(b[0]+n[0]*(d-dE)+u[0]*l,b[1]+n[1]*(d-dE)+u[1]*l,h),dm=(D+dE)/2;
+  return {eye:new THREE.CatmullRomCurve3([at(D+210,170,H+130),at(D+95,85,H+68),at(D+14,30,H+22),at(D-6,18,H+13),at(dm,7,surf(dm)+8.5),at(dE+7,1.2,surf(dE+7)+3.4),at(dE,0,r.sit.ez/1000)],false,'centripetal'),row:r.row};}
+/* like the cable camera on TV: low behind the play down the field, up at the end zone, then back high along one sideline, looking at the field */
+function skyPath(){const sg=animSg(),L=P.L/2,W=P.W/2,q=(a,b,h)=>v3P(sg*a*L,sg*b*W,h),E=[[-.66,0,7.5],[-.22,.04,6],[.24,.06,6.5],[.6,.3,12],[.66,.78,21],[.2,.98,26],[-.38,.86,25],[-.82,.38,16]],T=[[.35,0,1.5],[.85,0,2.5],[1,-.04,4],[.95,-.5,6],[.2,-.35,2],[-.15,-.2,1],[.05,-.1,1],[.2,0,1]];
+  return {eye:new THREE.CatmullRomCurve3(E.map(e=>q(...e)),true,'catmullrom',0.5),look:new THREE.CatmullRomCurve3(T.map(e=>q(...e)),true,'catmullrom',0.5)};}
+/* standing on the field: the quarterback looks at the crossbar (10 ft), the kicker at the middle of the opening between the uprights */
+function fpSpot(m){const sg=animSg(),xe=sg*P.L/2,cb=10*0.3048,up=(P.sport==='nfl'?35:30)*0.3048,x={qb20:-sg*30*YD,qb50:0,qbr:sg*30*YD,kick:xe-sg*40*YD}[m];return {eye:v3P(x,0,EYE6),look:v3P(xe,0,m==='kick'?cb+up/2:cb)};}
+function animPose(m,u){if(!V3.persp||!V3.grp)return;if(m==='build'){bldPose(u);return;}if(isFP(m)){const s=fpSpot(m);fpPose(s.eye,s.look,50,true);return;}
+  const key=[m,ANIM.tier,ANIM.row,ANIM.dir,P.tierCount].join();if(!ANIM.path||ANIM.path.key!==key||ANIM.path.M!==M)ANIM.path={key,M,o:m==='seat'?seatPath():m==='fly'?flyPath():skyPath()};const o=ANIM.path.o;if(!o)return;
+  if(m==='seat'){const n=o.length,t=((u%1)+1)%1*n,i=Math.floor(t)%n,f=t-Math.floor(t),a=o[i],b=o[(i+1)%n];fpPose(v3P(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f),v3P(0,0,0),50,true);}
+  else if(m==='sky')fpPose(o.eye.getPoint(((u%1)+1)%1),o.look.getPoint(((u%1)+1)%1),52,true);
+  else{const e=1-Math.pow(1-Math.min(1,u),2),p=o.eye.getPointAt(Math.min(1,0.15*u+0.85*e));fpPose(p,v3P(0,0,6*(1-Math.min(1,u))),38+12*Math.min(1,u*1.2),u>0.9);}}
+/* the build-up: copies of the model's meshes, split by tier and revealed clockwise from the north, stage by stage; the model itself is untouched */
+function bldOn(){if(V3.bld)return;const T=THREE,N=P.tierCount,L=[],defs=V3.defs||[],nth=animNorth()>0?0:Math.PI,floors=defs.filter(G=>G.kind==='floor').map(G=>G.name),hid=[];
+  const add=(src,tris,st)=>{const pos=src.geometry.attributes.position.array,ks=tris.map(i=>{let x=0,z=0;for(let k=0;k<3;k++){x+=pos[i*9+k*3];z+=pos[i*9+k*3+2];}return [i,((Math.atan2(z,x)-nth)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)];}).sort((a,b)=>a[1]-b[1]),a=new Float32Array(ks.length*9);ks.forEach(([i],j)=>a.set(pos.subarray(i*9,i*9+9),j*9));
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.computeVertexNormals();const m=new T.Mesh(g,src.material);m.castShadow=src.castShadow;m.receiveShadow=true;m.frustumCulled=false;L.push({m,n:ks.length,st});};
+  const all=o=>Array.from({length:o.geometry.attributes.position.count/3},(_,i)=>i);
+  V3.grp.children.forEach(o=>{if(o.isLineSegments||o.name==='Sun blocker'){hid.push(o);return;}if(!o.isMesh||o.name==='Field'||o.name==='Ground'||o.name==='Goal'||!o.name)return;let m=o.name.match(/^Tier (\d)( .*)?$/);
+    if(m){add(o,all(o),`${m[1]-1}:${m[2]?'c':'b'}`);hid.push(o);return;}const f=floors.indexOf(o.name.replace(/ edge$/,''));if(f>=0){add(o,all(o),f?`${f-1}:d`:'g');hid.push(o);return;}
+    const G=defs.find(q=>q.name===o.name&&q.parts);if(!G)return;const by={};G.parts.forEach(p=>{const ti=Math.min(N-1,(p.meta&&p.meta.ti)||0);for(let i=p.a/3;i<p.b/3;i++)(by[ti]=by[ti]||[]).push(i);});Object.entries(by).forEach(([ti,t])=>add(o,t,`${ti}:${G.kind==='raker'?'a':'c'}`));hid.push(o);});
+  const ord=['g',...Array.from({length:N},(_,t)=>['a','b','c','d'].map(k=>t+':'+k)).flat()].filter(k=>L.some(l=>l.st===k)),wt={g:.5,a:1,b:1.4,c:.7,d:.5},W=ord.reduce((a,k)=>a+wt[k.slice(-1)],0);let t=0.04;const sp={};ord.forEach(k=>{const d=0.88*wt[k.slice(-1)]/W;sp[k]=[t,t+d];t+=d;});
+  const g=new T.Group();g.name='Build-up';L.forEach(l=>{l.t=sp[l.st];g.add(l.m);});hid.forEach(o=>{o.visible=false;});V3.scene.add(g);V3.bld={g,L,hid};}
+function bldOff(){const b=V3.bld;if(!b)return;V3.bld=null;V3.scene.remove(b.g);b.L.forEach(l=>l.m.geometry.dispose());b.hid.forEach(o=>{o.visible=true;});if(V3.r)V3.r.shadowMap.needsUpdate=true;}
+function bldPose(u){bldOn();V3.bld.L.forEach(l=>{const p=Math.max(0,Math.min(1,(u-l.t[0])/(l.t[1]-l.t[0])));l.m.geometry.setDrawRange(0,3*Math.round(l.n*p));l.m.visible=p>0;});V3.r.shadowMap.needsUpdate=true;
+  const b=ANIM.base;if(b){V3.cam.position.copy(b.off).applyAxisAngle(new THREE.Vector3(0,1,0),(u-b.u)*Math.PI/3).add(b.t);V3.cam.lookAt(b.t);}}
+const animBase=u=>{ANIM.base={u,off:V3.cam.position.clone().sub(V3.ctl.target),t:V3.ctl.target.clone()};};
+function animStart(){const m=SPIN.mode;if(ANIM.u>=1)ANIM.u=0;if(!SPIN.start&&!isFP(m)){if(V3.fp)fpOff(true);}if(m==='build')animBase(ANIM.u);ANIM.last=performance.now();}
+function animTick(now){const m=SPIN.mode,dt=Math.min(0.1,(now-SPIN.last)/1000);SPIN.last=now;ANIM.u+=dt/animSecs(m);let end=false;if(ANIM.u>=1){if(animLoop(m))ANIM.u%=1;else{ANIM.u=1;end=true;}}
+  animPose(m,ANIM.u);if(animSun()&&SUN.on){const r=sunRangeNow();if(r){SUN.min=r[0]+(r[1]-r[0])*ANIM.u;sunApply(false,true);sbUI();}}
+  if(end&&m==='build')bldOff();if(m==='build')V3.ctl.update();v3Render();animLab();if(end){v3Spin(false);return;}SPIN.raf=requestAnimationFrame(v3SpinTick);}
+function animStop(){const m=SPIN.mode;bldOff();if(SPIN.min0!=null)SUN.min=SPIN.min0;if(isFP(m)){if(V3.fp)Object.assign(V3.fp,{oy:0,op:0,z:1});animPose(m,0);}else{const s=SPIN.start;fpOff(true);if(s&&m==='build'){V3.cam.position.copy(s.p);V3.ctl.target.copy(s.t);V3.ctl.update();}}
+  SPIN.start=null;SPIN.min0=null;SPIN.ang=0;ANIM.u=0;if(V3.sunL)sunApply(true);sunGo();v3Render();v3SpinUI();}
+/* leave the seat, the field or a half-built bowl for the outside view */
+function animLeave(){if(SPIN.on&&isCam(SPIN.mode))v3Spin(false);bldOff();ANIM.u=0;fpOff(false);if(isFP(SPIN.mode)){SPIN.mode='move';const s=$('v3Mode');if(s)s.value='move';animOptUI();}if(isCam(SPIN.mode))SPIN.start=null;}
+function animPick(m){const was=SPIN.on;if(was)v3Spin(false);const old=SPIN.mode;if(isCam(old)){bldOff();if(!isFP(m)||!isFP(old))fpOff(true);SPIN.start=null;SPIN.min0=null;}ANIM.u=0;SPIN.mode=m;
+  if(isFP(m)&&V3.grp){if(V3.fp)Object.assign(V3.fp,{oy:0,op:0,z:1});SPIN.start=null;animPose(m,0);sunApply(true);}v3SpinPath();sbUI();v3SpinUI();animLab();if(was&&!isCam(m))v3Spin(true);}
+function animLab(){const l=$('v3Lab');if(!l)return;const m=SPIN.mode,f=V3.fp,nm=ANIM.dir==='N'?'north':'south',ez=P.sport==='nfl'||P.sport==='ncaafb'?'end zone':'end',r=animRow();l.hidden=!f;if(!f)return;
+  const t=isFP(m)?`${FPV[m]}, facing the ${nm} end zone. Eye level 6'-0".`:m==='seat'&&r?`Tier ${Math.min(ANIM.tier,P.tierCount-1)+1}, row ${r.row}. Seated eye level.`:m==='sky'?`SkyCam, toward the ${nm} ${ez} and back.`:m==='fly'?(ANIM.u>=1&&ANIM.path&&ANIM.path.o?`Tier 1, row ${ANIM.path.o.row}, at midfield. Seated eye level.`:'Aerial fly-in.'):'';const x=t+' Drag to look around, scroll to zoom.';if(l.textContent!==x)l.textContent=x;}
+function animOptUI(){const o=$('v3Opt');if(!o||o.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;const m=SPIN.mode;o.hidden=!isCam(m);if(o.hidden){o.innerHTML='';return;}
+  const seg=(k,opts,cur,l)=>`<span class="v3sl">${l}</span><div class="seg v3spd" role="group" aria-label="${l}">${opts.map(([v,t])=>`<button data-an="${k}:${v}" class="${String(v)===String(cur)?'on':''}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('')}</div>`,ft=animFootball();let h='';
+  if(m==='seat'){const ti=Math.min(ANIM.tier,P.tierCount-1),r=animRow();h+=seg('tier',Array.from({length:P.tierCount},(_,i)=>[i,i+1]),ti,'Tier')+`<label class="v3sl" for="v3Row">Row</label><select id="v3Row">${animRows(ti).map(q=>`<option${r&&q.row===r.row?' selected':''}>${q.row}</option>`).join('')}</select>`;}
+  if(isFP(m)||m==='sky')h+=seg('dir',[['N',ft?'North End Zone':'North End'],['S',ft?'South End Zone':'South End']],ANIM.dir,'Toward');
+  if(!isFP(m))h+=seg('sun',[[false,'Holds'],[true,'Moves']],!!ANIM.sun[m],'Sun');if(o.innerHTML!==h)o.innerHTML=h;}
+function animRefresh(){ANIM.path=null;if(V3.fp&&!SPIN.on&&(isFP(SPIN.mode)||ANIM.u>0)){animPose(SPIN.mode,ANIM.u);v3Render();}animOptUI();animLab();sbUI();}
+$('v3Tabs').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;const [k,v]=b.dataset.an.split(':');if(k==='tier'){ANIM.tier=+v;ANIM.row=null;}else if(k==='dir')ANIM.dir=v;else if(k==='sun'){ANIM.sun[SPIN.mode]=v==='true';if(SPIN.on&&v==='true'&&!SUN.on)sunToggle(true,true);}animRefresh();});
+document.addEventListener('change',e=>{if(e.target.id!=='v3Row')return;ANIM.row=+e.target.value;e.target.blur();animRefresh();});
 // the bowl's box (ground left out) and, for the video, the distance that keeps all of it in frame through a whole turn
 function v3Box(){const box=new THREE.Box3();V3.grp.children.forEach(o=>{if(o.name!=='Ground')box.expandByObject(o);});return box;}
 function v3TurnFit(box,c,off,asp){const T=THREE,tV=Math.tan(V3.persp.fov*Math.PI/360),tH=tV*asp,Y=new T.Vector3(0,1,0);let dist=0;
@@ -4058,14 +4145,15 @@ function v3TurnFit(box,c,off,asp){const T=THREE,tV=Math.tan(V3.persp.fov*Math.PI
   return dist*0.92;}
 // video: WebCodecs, frame-exact (one frame per step of the turn), muxed in the page (mp4-muxer, webm-muxer; MIT);
 // (WebCodecs needs https or a local file: GitHub Pages is https)
-const VID={fmt:'mp4',res:'1080',dur:8,fit:true,fps:30,cancel:false,mode:null,path:null,t0:0,t1:0};
+const vidSun=()=>VID.mode==='day'||VID.mode==='both'||(isCam(VID.mode)&&!!VID.sunMv);
+const VID={sunMv:false,fmt:'mp4',res:'1080',dur:8,fit:true,fps:30,cancel:false,mode:null,path:null,t0:0,t1:0};
 const VRES={'720':[1280,720,6e6,'720p'],'1080':[1920,1080,12e6,'1080p'],'2160':[3840,2160,40e6,'4K']};
 function vidCfg(fmt,res){const [w,h,br]=VRES[res];return {codec:fmt==='mp4'?(res==='720'?'avc1.4d401f':res==='1080'?'avc1.640028':'avc1.640033'):'vp09.00.51.08',width:w,height:h,bitrate:fmt==='mp4'?br:Math.round(br*0.7),framerate:VID.fps,...(fmt==='mp4'?{avc:{format:'avc'}}:{})};}
 async function vidSupport(){const S={};const wc=typeof VideoEncoder!=='undefined';
   for(const f of ['mp4','webm'])for(const r of Object.keys(VRES)){let ok=false;if(wc){try{ok=(await VideoEncoder.isConfigSupported(vidCfg(f,r))).supported;}catch(e){ok=false;}}
     S[f+r]=ok;}return S;}
 const vidMB=()=>{const [,,br]=VRES[VID.res];return br*(VID.fmt==='mp4'?1:0.7)*VID.dur/8/1e6;};
-function vidName(){const k={rot:'rotation',day:'daylight',both:'rotation-daylight'}[VID.mode||'rot'];return `Sightline_${slug()}_${k}_${VRES[VID.res][3]}_${VID.dur}s.${VID.fmt}`;}
+function vidName(){const k={rot:'rotation',day:'daylight',both:'rotation-daylight',seat:'seat-view-tour',fly:'fly-in',sky:'skycam',build:'build-up',qb20:'quarterback-own-20',qb50:'quarterback-50',qbr:'quarterback-opponent-20',kick:'kicker-40'}[VID.mode||'rot'];return `Sightline_${slug()}_${k}_${VRES[VID.res][3]}_${VID.dur}s.${VID.fmt}`;}
 // video export (decision 356): three kinds, each with one Sun path and compass on / off
 //   rot  = Stadium rotation: one 360° clockwise turn, seamless loop (Perspective)
 //   day  = Daylight study: the camera holds still while the sun moves from start to end time (any projection)
@@ -4077,27 +4165,30 @@ function dualRead(e,a,b,gap){const A=$(a),B=$(b);let v0=+A.value,v1=+B.value;if(
 async function v3VidDlg(){if(!V3.grp)return;v3Spin(false);sunPlay(false);let d=$('v3VidDlg');if(d)d.remove();d=document.createElement('div');d.id='v3VidDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','vdT');
   document.body.appendChild(d);document.documentElement.classList.add('busy');const S=await vidSupport(),persp=v3CanSpin(),rg=vidRange();
   if(!S[VID.fmt+VID.res]){const alt=['mp4','webm'].flatMap(f=>['1080','720','2160'].map(r=>[f,r])).find(([f,r])=>S[f+r]);if(alt)[VID.fmt,VID.res]=alt;}
-  if(!VID.mode||(!persp&&VID.mode!=='day'))VID.mode=persp?'rot':'day';if(VID.mode!=='rot'&&!rg)VID.mode='rot';if(VID.path==null)VID.path=SUN.on&&SUN.path;
+  if(isCam(SPIN.mode)){if(VID.mode!==SPIN.mode)VID.sunMv=isFP(SPIN.mode)||!!ANIM.sun[SPIN.mode];VID.mode=SPIN.mode;}else if(!VID.mode||isFP(VID.mode)&&!animFootball()||(!persp&&VID.mode!=='day'))VID.mode=persp?'rot':'day';if(!rg){VID.sunMv=false;if(vidSun())VID.mode='rot';}if(VID.path==null)VID.path=SUN.on&&SUN.path;
   if(rg){const df=sunDefRange(rg.day);VID.t0=SUN.p0!=null?Math.max(rg.lo,SUN.p0):df[0];VID.t1=SUN.p1!=null?Math.min(rg.hi,SUN.p1):df[1];}
   const any=Object.values(S).some(Boolean),seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l,dis])=>`<button type="button" data-${k}="${v}"${dis?' disabled':''}${String(cur)===String(v)?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join('')}</div>`;
   const hint={mp4:'Plays everywhere: PowerPoint, Keynote, Word, email, phones, Windows and Mac players.',webm:'About a third smaller. For web pages and Chrome, Edge and Firefox; PowerPoint and QuickTime may not play it.'};
-  const modeTxt=()=>({rot:`The stadium turns 360° clockwise and loops without a jump. ${SUN.on?`The sun stays at the time set in Site / Solar Path (${hm(SUN.min)}, ${dtTxt(sunToday())}).`:'Sun is off, so there is no sun or shadow; turn Sun on to record them at the time set in Site / Solar Path.'}`,day:'The stadium holds still. The sun moves from the start time to the end time (default 1 hour after sunrise to 1 hour before sunset), with its shadows.',both:'The stadium turns 360° clockwise while the sun moves from the start time to the end time (default 1 hour after sunrise to 1 hour before sunset).'});
-  const draw=()=>{const sunNeeded=VID.mode!=='rot',pathOK=sunNeeded||SUN.on,dt=sunToday(),site=sunSite();
+  const modeTxt=()=>({rot:`The stadium turns 360° clockwise and loops without a jump. ${SUN.on?`The sun stays at the time set in Site / Solar Path (${hm(SUN.min)}, ${dtTxt(sunToday())}).`:'Sun is off, so there is no sun or shadow; turn Sun on to record them at the time set in Site / Solar Path.'}`,day:`The stadium holds still. The sun moves from the start time to the end time (default ${gameNow()?'the chosen game, kickoff to about the final whistle':'1 hour after sunrise to 1 hour before sunset'}), with its shadows.`,both:`The stadium turns 360° clockwise while the sun moves from the start time to the end time (default ${gameNow()?'the chosen game, kickoff to about the final whistle':'1 hour after sunrise to 1 hour before sunset'}).`});
+  const sunTxt=()=>VID.sunMv?'The sun moves from the start time to the end time.':SUN.on?`The sun stays at ${hm(SUN.min)}, ${dtTxt(sunToday())}.`:'Sun is off, so there is no sun or shadow.',camTxt=m=>isFP(m)?`${FPV[m]}, facing the ${ANIM.dir==='N'?'north':'south'} end zone at 6'-0" eye level, turned and zoomed as the 3D view shows it.`:{seat:`One lap along Tier ${Math.min(ANIM.tier,P.tierCount-1)+1}, row ${(animRow()||{}).row}, at seated eye level. It loops without a jump.`,fly:'From high outside, over the rim and into a seat at midfield.',sky:'Low down the field, up at the far end and back along the sideline. It loops without a jump.',build:'The stadium assembles from the ground to the top tier while the camera turns slowly.'}[m]+' The options are set under Animation.';
+  const draw=()=>{const cam=isCam(VID.mode),sunNeeded=vidSun(),pathOK=sunNeeded||SUN.on,dt=sunToday(),site=sunSite();
     d.innerHTML=`<div class="bz-box"><p class="bz-t" id="vdT">Download 3D video</p>
-    <div class="vf"><span>Video</span>${seg('vm',[['rot','Stadium Rotation',!persp],['day','Still Daylight Study',!rg],['both','Both',!persp||!rg]],VID.mode)}<p>${modeTxt()[VID.mode]}${!persp?' Rotation needs the Perspective camera.':''}${!rg?' The sun does not rise on the chosen date.':''}</p></div>
+    <div class="vf"><label class="vfl" for="vdMode">Video</label><select id="vdMode">${[['Rotate',[['rot','Stadium Rotation',!persp],['day','Still Daylight Study',!rg],['both','Stadium Rotation with Daylight Study',!persp||!rg]]],['Camera',[['seat','Seat View Tour'],['fly','Aerial Fly-In to a Seat'],['sky','SkyCam Flyover']]],['Building',[['build','Build-Up, Ground to Top Tier']]],...(animFootball()?[['First Person, American Football',Object.entries(FPV)]]:[])].map(([g,o])=>`<optgroup label="${g}">${o.map(([v,l,dis])=>`<option value="${v}"${dis?' disabled':''}${v===VID.mode?' selected':''}>${l}</option>`).join('')}</optgroup>`).join('')}</select><p>${cam?camTxt(VID.mode):modeTxt()[VID.mode]}${!persp?' Rotation needs the Perspective camera.':''}${!rg?' The sun does not rise on the chosen date.':''}</p></div>
+    ${cam?`<div class="vf"><span>Sun</span>${seg('vs',[[false,'Holds'],[true,'Moves',!rg]],VID.sunMv)}<p>${sunTxt()}</p></div>`:''}
     ${sunNeeded?`<div class="vf"><span>Time range</span><div>${dualHTML('vdA','vdB','Time range')}<p class="vdr"><b id="vdA0"></b><b id="vdB0"></b></p></div><p>${esc(site.city==='Custom'?'Custom site':site.city)} · ${dtTxt(dt)} ${dt[0]} · sunrise ${hm(rg.day.rise||0)}, sunset ${hm(rg.day.set||1439)}. Site and date are set in the Site / Solar Path step.</p></div>`:''}
     <div class="vf"><span>Sun path and compass</span>${seg('vp',[[true,'On',!pathOK],[false,'Off']],pathOK&&VID.path)}<p>${pathOK?'The dotted sun path, the sun, the compass ring and the axis lines, on or off in the video.':'Turn Sun on (3D toolbar or Site / Solar Path) to show the sun path in a rotation.'}</p></div>
     <div class="vf"><span>File type</span>${seg('vf',[['mp4','MP4 · H.264',!['720','1080','2160'].some(r=>S['mp4'+r])],['webm','WebM · VP9',!['720','1080','2160'].some(r=>S['webm'+r])]],VID.fmt)}<p>${hint[VID.fmt]}</p></div>
     <div class="vf"><span>Resolution</span>${seg('vr',Object.entries(VRES).map(([k,v])=>[k,`${v[3]} · ${v[0]}×${v[1]}`,!S[VID.fmt+k]]),VID.res)}</div>
     <div class="vf"><span>Duration</span>${seg('vd',[8,16,24,32].map(n=>[n,n+' s']),VID.dur)}<p>${VID.dur*VID.fps} frames at ${VID.fps} frames per second.</p></div>
-    <div class="vf"><span>Framing</span>${seg('vx',[[true,'Whole bowl',V3.proj!=='persp'],[false,'As shown']],V3.proj!=='persp'?false:VID.fit)}<p>${V3.proj!=='persp'?'Parallel and Plan views are recorded as shown.':VID.fit?'The camera keeps its height and steps back just enough to keep the whole bowl in frame.':'The camera keeps the current height, distance and centre.'}</p></div>
+    ${cam&&VID.mode!=='build'?'':`<div class="vf"><span>Framing</span>${seg('vx',[[true,'Whole bowl',V3.proj!=='persp'],[false,'As shown']],V3.proj!=='persp'?false:VID.fit)}<p>${V3.proj!=='persp'?'Parallel and Plan views are recorded as shown.':VID.fit?'The camera keeps its height and steps back just enough to keep the whole bowl in frame.':'The camera keeps the current height, distance and centre.'}</p></div>`}
     <p style="padding:12px 0">${any?`About ${Math.max(1,Math.round(vidMB()))} MB · <b>${esc(vidName())}</b>`:'This browser cannot make video files here. Use a current Chrome, Edge, Safari (16.4 or later) or Firefox (130 or later), with the app opened from https or as a local file.'}</p>
     <div class="vact"><button type="button" id="vdX">Cancel</button><button type="button" class="vgo" id="vdGo"${any&&S[VID.fmt+VID.res]?'':' disabled'}>Render and download</button></div></div>`;
     if(sunNeeded)vidDual();};
   const vidDual=()=>{dualSet('vdA','vdB',rg.lo,rg.hi,VID.t0,VID.t1);$('vdA0').textContent='Start '+hm(VID.t0);$('vdB0').textContent='End '+hm(VID.t1);};
+  d.addEventListener('change',e=>{if(e.target.id!=='vdMode')return;VID.mode=e.target.value;if(isCam(VID.mode))VID.sunMv=!!rg&&(isFP(VID.mode)||!!ANIM.sun[VID.mode]);if(VID.mode!=='rot'&&VID.path==null)VID.path=true;draw();$('vdMode').focus();});
   draw();d.addEventListener('input',e=>{if(e.target.id==='vdA'||e.target.id==='vdB'){[VID.t0,VID.t1]=dualRead(e,'vdA','vdB',10);vidDual();}});
   d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.vm){VID.mode=b.dataset.vm;if(VID.mode!=='rot'&&VID.path==null)VID.path=true;draw();}
+    if(b.dataset.vs){VID.sunMv=b.dataset.vs==='true';draw();}
     else if(b.dataset.vp){VID.path=b.dataset.vp==='true';draw();}
     else if(b.dataset.vf){VID.fmt=b.dataset.vf;if(!S[VID.fmt+VID.res])VID.res=['1080','720','2160'].find(r=>S[VID.fmt+r])||VID.res;draw();}
     else if(b.dataset.vr){VID.res=b.dataset.vr;draw();}else if(b.dataset.vd){VID.dur=+b.dataset.vd;draw();}else if(b.dataset.vx){VID.fit=b.dataset.vx==='true';draw();}
@@ -4106,14 +4197,16 @@ async function v3VidDlg(){if(!V3.grp)return;v3Spin(false);sunPlay(false);let d=$
     else if(b.id==='vdGo')vidRun();});
   d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!VID.busy)vidClose();});(d.querySelector('#vdGo:not(:disabled)')||d.querySelector('#vdX')).focus();}
 function vidClose(){const d=$('v3VidDlg');if(d)d.remove();document.documentElement.classList.remove('busy');$('v3Vid').focus();}
-async function vidRun(){const d=$('v3VidDlg'),[W,H]=VRES[VID.res],N=VID.dur*VID.fps,file=vidName(),mode=VID.mode,turn=mode!=='day',sunMove=mode!=='rot';VID.cancel=false;VID.busy=true;VID.blob=null;
+async function vidRun(){const d=$('v3VidDlg'),[W,H]=VRES[VID.res],N=VID.dur*VID.fps,file=vidName(),mode=VID.mode,cm=isCam(mode),turn=mode!=='day',sunMove=vidSun(),fpWas=V3.fp?{...V3.fp}:null,fp0=V3.fp0,modeWas=SPIN.mode,uWas=ANIM.u,baseWas=ANIM.base;VID.cancel=false;VID.busy=true;VID.blob=null;
   d.querySelector('.bz-box').innerHTML=`<p class="bz-t" id="vdT">Rendering video</p><p id="vdS">Preparing ${W}×${H}…</p><div class="bz-bar"><i id="vdB" style="width:0%"></i></div><p id="vdN" style="color:var(--muted)">0 of ${N} frames</p><div class="vact"><button type="button" id="vdX">Cancel</button><span></span></div>`;d.querySelector('#vdX').focus();
+  bldOff();if(V3.fp&&mode!==SPIN.mode){fpOff(true);}else if(V3.fp&&!isFP(mode)){fpOff(true);}
   const r=V3.r,cam=V3.cam,ortho=cam===V3.ortho,t0=V3.ctl.target.clone(),p0=cam.position.clone(),pr=r.getPixelRatio(),n0=cam.near,f0=cam.far,step=(k)=>{$('vdB').style.width=(100*k/N).toFixed(1)+'%';$('vdN').textContent=`${k} of ${N} frames`;};
   const sun0={on:SUN.on,path:SUN.path,min:SUN.min};let blob=null,err=null;
   try{if(sunMove&&!SUN.on){SUN.on=true;}SUN.path=!!VID.path&&SUN.on;if(SUN.on)sunApply(true,true);
     const box=v3Box(),fit=VID.fit&&!ortho,c=fit?box.getCenter(new THREE.Vector3()):t0.clone(),off=p0.clone().sub(t0);if(fit){off.setLength(v3TurnFit(box,c,off,W/H));}
-    r.setPixelRatio(1);r.setSize(W,H,false);if(ortho){const h=(cam.top-cam.bottom)/2;cam.left=-h*W/H;cam.right=h*W/H;cam.updateProjectionMatrix();}else{cam.near=off.length()/100;cam.far=off.length()*20;cam.aspect=W/H;cam.updateProjectionMatrix();}
+    r.setPixelRatio(1);r.setSize(W,H,false);if(ortho){const h=(cam.top-cam.bottom)/2;cam.left=-h*W/H;cam.right=h*W/H;cam.updateProjectionMatrix();}else{if(!cm||mode==='build'){cam.near=off.length()/100;cam.far=off.length()*20;}cam.aspect=W/H;cam.updateProjectionMatrix();}if(mode==='build')ANIM.base={u:0,off:off.clone(),t:c.clone()};
     const shoot=k=>{if(sunMove){SUN.min=VID.t0+(VID.t1-VID.t0)*(N>1?k/(N-1):0);sunApply(false,true);}
+      if(cm){animPose(mode,animLoop(mode)?k/N:N>1?Math.min(1,k/(N-1)/(mode==='fly'?0.94:1)):1);v3Render();return;}
       cam.position.copy(c).add(turn?off.clone().applyAxisAngle(new THREE.Vector3(0,1,0),2*Math.PI*k/N):off);cam.lookAt(c);v3Render();};
     const tick=()=>new Promise(res=>setTimeout(res,0));$('vdS').textContent='Rendering and encoding…';
     {const mux=VID.fmt==='mp4'?new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:VID.fps},fastStart:'in-memory'})
@@ -4123,7 +4216,7 @@ async function vidRun(){const d=$('v3VidDlg'),[W,H]=VRES[VID.res],N=VID.dur*VID.
         while(enc.encodeQueueSize>4)await new Promise(res=>setTimeout(res,5));step(k+1);await tick();}
       if(encErr)throw encErr;if(!VID.cancel){$('vdS').textContent='Finishing the file…';await enc.flush();mux.finalize();blob=new Blob([mux.target.buffer],{type:VID.fmt==='mp4'?'video/mp4':'video/webm'});}enc.close();}}
   catch(e){err=e;}
-  finally{cam.position.copy(p0);V3.ctl.target.copy(t0);if(!ortho){cam.near=n0;cam.far=f0;}r.setPixelRatio(pr);Object.assign(SUN,{on:sun0.on,path:sun0.path,min:sun0.min});v3Size();V3.ctl.update();sunApply(true);VID.busy=false;}
+  finally{if(cm){bldOff();if(V3.fp&&!isFP(mode))fpOff(true);else if(V3.fp&&!fpWas)fpOff(true);}cam.position.copy(p0);V3.ctl.target.copy(t0);if(!ortho){cam.near=n0;cam.far=f0;}r.setPixelRatio(pr);Object.assign(SUN,{on:sun0.on,path:sun0.path,min:sun0.min});v3Size();V3.ctl.update();sunApply(true);VID.busy=false;ANIM.base=baseWas;ANIM.u=0;if(!isFP(modeWas))SPIN.start=null;if(isFP(modeWas)){if(!V3.fp){animPose(modeWas,0);Object.assign(V3.fp,{oy:fpWas?fpWas.oy:0,op:fpWas?fpWas.op:0,z:fpWas?fpWas.z:1});}fpApply();sunApply(true);}v3SpinUI();animLab();v3Render();}
   const box=d.querySelector('.bz-box');if(!$('v3VidDlg'))return;
   if(err||!blob){if(VID.cancel&&!err){vidClose();toast('Video cancelled');return;}
     box.innerHTML=`<p class="bz-t" id="vdT">Video not made</p><p>${esc(String(err&&err.message||err||'Unknown error'))}</p><p>Try a lower resolution or the other file type.</p><div class="vact"><button type="button" id="vdDone">Close</button><span></span></div>`;box.querySelector('#vdDone').focus();return;}
@@ -4176,7 +4269,32 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 // directions in the three.js frame: plan north (the field's N end in the app) and true north via the field orientation
 function sunVec(alt,az,S){const T=THREE,d=v3Dir('N'),n=new T.Vector2(d[0],d[1]).normalize(),e=new T.Vector2(n.y,-n.x),b=(az+(S.rot||0))*SUNRAD,hx=n.x*Math.cos(b)+e.x*Math.sin(b),hy=n.y*Math.cos(b)+e.y*Math.sin(b),ca=Math.cos(alt*SUNRAD);
   return new T.Vector3(hx*ca,Math.sin(alt*SUNRAD),-hy*ca).normalize();}
-function sunToday(){if(!SUN.date){const t=new Date();SUN.date=[t.getFullYear(),t.getMonth()+1,t.getDate()];}return SUN.date;}
+/* game times (decision 406): on football the sun follows the regular season, NFL on Sundays and college football on Saturdays. Kickoffs are the standard national
+   windows in Eastern time (2026 schedules), read on the site's own clock; a site outside the four contiguous US time zones plays at the same hour by its local clock.
+   dur: about how long a game lasts, in minutes */
+const GAMES={nfl:{wd:'Sun',dur:195,slots:[['early',780,'Early Game'],['late',985,'Late Game'],['night',1220,'Night Game']]},ncaafb:{wd:'Sat',dur:210,slots:[['early',720,'Noon Game'],['late',930,'Afternoon Game'],['night',1170,'Night Game']]}};
+/* the season's game days: NFL week 1 is the Sunday after Labor Day, 18 weeks; college week 1 is the Saturday before it, to the Saturday after Thanksgiving */
+function gameWeeks(sp,y){const d1=new Date(Date.UTC(y,8,1)).getUTCDay(),lab=1+((8-d1)%7),out=[],at=(n)=>{const d=new Date(Date.UTC(y,8,lab+n));return [d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()];};
+  if(sp==='nfl')for(let i=0;i<18;i++)out.push(at(6+7*i));else{const n1=new Date(Date.UTC(y,10,1)).getUTCDay(),thx=Date.UTC(y,10,1+((11-n1)%7)+21+2);for(let i=0;i<20;i++){const d=at(-2+7*i);if(Date.UTC(d[0],d[1]-1,d[2])>thx)break;out.push(d);}}return out;}
+const dN=d=>d[0]*1e4+d[1]*100+d[2];
+/* the season in play, or the next one; default game day: the next one, or mid-season when the season has not started */
+function gameSeason(){const sp=P.sport,t=new Date(),td=[t.getFullYear(),t.getMonth()+1,t.getDate()];let y=td[0]-1,W=gameWeeks(sp,y);while(dN(W[W.length-1])<dN(td))W=gameWeeks(sp,++y);const i=W.findIndex(d=>dN(d)>=dN(td));return {W,i:dN(td)<dN(W[0])?6:i};}
+function gameKick(min,dt,S){const US=new Set(SUN_US.map(r=>r[3]));if(!US.has(S.tz))return min;const ms=sunUTC(dt,min,'America/New_York'),o=tzOff(S.tz,ms),d=new Date(ms+o*6e4),k=d.getUTCHours()*60+d.getUTCMinutes();return min-k>200||min-k<-60?min:k;}
+function gameSlots(){const G=GAMES[P.sport];if(!G)return [];const S=sunSite(),dt=SUN.date;return G.slots.map(([id,m,n])=>{const k=gameKick(m,dt,S);return {id,et:m,n,k,ok:k>=11*60};});}   /* no home game kicks off before 11 am local */
+function gameNow(){if(typeof SUN==='undefined'||!GAMES[P.sport]||SUN.slot==='day'||!SUN.date)return null;const L=gameSlots(),q=L.find(x=>x.id===SUN.slot&&x.ok)||L.find(x=>x.ok);return q?{...q,kick:q.k,G:GAMES[P.sport]}:null;}
+/* a new sport or site starts from its own game day and kickoff */
+function gameCheck(){const S=sunSite(),sp=P.sport,k=sp+'|'+S.tz;if(SUN.gKey===k)return;const was=SUN.gKey,spWas=was&&was.split('|')[0];SUN.gKey=k;
+  if(!GAMES[sp]){if(spWas&&GAMES[spWas]){SUN.date=null;SUN.min=13*60;SUN.p0=SUN.p1=null;}return;}
+  if(spWas!==sp){const Q=gameSeason();SUN.date=Q.W[Q.i];SUN.slot=null;}gameStart();}
+function gameStart(){SUN.p0=SUN.p1=null;const g=gameNow();if(!g)return;const day=sunDay(SUN.date,sunSite()),r=day.rise==null&&!day.polarDay?null:sunDefRange(day);if(r)SUN.min=r[0];}
+const gameLen=m=>`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;
+function gameUI(){const F=!!GAMES[P.sport];['sbGm','spGm'].forEach(i=>{const e=$(i);if(e)e.hidden=!F;});if(!F)return;const Q=gameSeason(),dt=sunToday(),day=sunDay(dt,sunSite()),g=gameNow(),wd=GAMES[P.sport].wd,cur=Q.W.findIndex(d=>d.join()===dt.join()),
+    w=Q.W.map((d,i)=>`<option value="${i}"${i===cur?' selected':''}>Week ${i+1} · ${wd}, ${dtTxt(d)}</option>`).join('')+(cur<0?'<option value="-1" selected>Other date</option>':''),et=m=>hm(m).replace(':00',''),
+    k=gameSlots().map(q=>`<option value="${q.id}"${g&&q.id===g.id?' selected':''}${q.ok?'':' disabled'}>${q.n} · ${hm(q.k)}${q.k!==q.et?` (${et(q.et)} ET)`:''}${day.set!=null&&q.k>=day.set?', after sunset':''}</option>`).join('')+`<option value="day"${g?'':' selected'}>All Day · sunrise to sunset</option>`;
+  document.querySelectorAll('.gm-w').forEach(e=>{if(document.activeElement!==e&&e.innerHTML!==w)e.innerHTML=w;});document.querySelectorAll('.gm-k').forEach(e=>{if(document.activeElement!==e&&e.innerHTML!==k)e.innerHTML=k;});
+  const n=$('spGmN');if(n)n.textContent=!g?'The sun moves from 1 hour after sunrise to 1 hour before sunset.':day.set!=null&&g.kick+20>day.set?`Kickoff at ${hm(g.kick)} is close to or after sunset (${hm(day.set)}), so the last hour of daylight is shown.`:`The sun moves from kickoff, ${hm(g.kick)}, for a game of about ${gameLen(g.G.dur)}${day.set!=null&&g.kick+g.G.dur>day.set?', cut short at sunset':''}.`;}
+document.addEventListener('change',e=>{const c=e.target.classList;if(!c)return;if(c.contains('gm-w')){const v=+e.target.value;if(v<0)return;SUN.date=gameSeason().W[v];}else if(c.contains('gm-k')){SUN.slot=e.target.value;if(SUN.slot==='day'){SUN.p0=SUN.p1=null;}}else return;e.target.blur();const run=SPIN.on;if(run)v3Spin(false);SPIN.min0=null;gameStart();SUN.pKey=null;sunGo(true);sbUI();if(run)v3Spin(true);});
+function sunToday(){gameCheck();if(!SUN.date){const t=new Date();SUN.date=[t.getFullYear(),t.getMonth()+1,t.getDate()];}return SUN.date;}
 // scene objects: shadow catcher on the ground, sun disc and glow, the day's path, the compass ring and letters (kept outside the bowl group, so no download or fit takes them)
 function sunTex(draw,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'));const t=new THREE.CanvasTexture(cv);return t;}
 const floorDrop=()=>P.floor===false?0:floorT()/1000;   // the outside ground sits at the underside of the ground floor plate, so that plate's edge shows (373)
@@ -4214,8 +4332,8 @@ function sunPathBuild(S,dt,day,c,R){const T=THREE,aux=V3.sunAux;[aux,V3.sunFix].
   // the day's path, sunrise to sunset, dotted, with a dot at every whole hour
   {const a=day.polarDay?0:day.rise,b=day.polarDay?1440:day.set,pts=[],hrs=[];for(let m=a;m<=b+0.01;m+=Math.max(2,(b-a)/240)){const p=sunPos(sunUTC(dt,m,S.tz),S.lat,S.lon);pts.push(c.clone().add(sunVec(Math.max(p.alt,0),p.az,S).multiplyScalar(R)));}
     for(let h=Math.ceil(a/60)*60;h<=b;h+=60){const p=sunPos(sunUTC(dt,h,S.tz),S.lat,S.lon);if(p.alt>0)hrs.push(c.clone().add(sunVec(p.alt,p.az,S).multiplyScalar(R)));}
-    const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0xE8891A,dashSize:R*0.014,gapSize:R*0.014}));ln.computeLineDistances();aux.add(ln);
-    if(hrs.length)aux.add(new T.Points(new T.BufferGeometry().setFromPoints(hrs),new T.PointsMaterial({color:0xE8891A,size:7,sizeAttenuation:false})));}}
+    const ln=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0xE8891A,dashSize:R*0.014,gapSize:R*0.014}));ln.computeLineDistances();ln.userData.sky=1;aux.add(ln);
+    if(hrs.length){const hp=new T.Points(new T.BufferGeometry().setFromPoints(hrs),new T.PointsMaterial({color:0xE8891A,size:7,sizeAttenuation:false}));hp.userData.sky=1;aux.add(hp);}}}
 // apply the sun: light direction and strength, shadow camera fitted to the bowl and the shadows it throws, path and disc
 function sunApply(rebuildPath,quiet){if(!V3.r||!V3.sunL)return;const T=THREE,L=V3.sunL;
   if(!SUN.on||!V3.grp||(typeof SPIN!=='undefined'&&SPIN.on&&SPIN.mode==='plain')){L.castShadow=false;L.intensity=0.55;L.position.set(-0.35,1,-0.55).multiplyScalar(300);L.target&&L.target.position.set(0,0,0);V3.hemi.intensity=0.62;V3.fill.intensity=0.28;if(V3.sunG&&V3.sunG.parent)V3.scene.remove(V3.sunG);V3.r.shadowMap.needsUpdate=true;v3Render();sunUI();return;}
@@ -4225,15 +4343,15 @@ function sunApply(rebuildPath,quiet){if(!V3.r||!V3.sunL)return;const T=THREE,L=V
   const up=p.alt>0,dir=sunVec(Math.max(p.alt,0.5),p.az,S),k=up?Math.min(1,p.alt/8):0;if(SUN.th)dir.applyAxisAngle(new T.Vector3(0,1,0),SUN.th);   /* 357b: a turn in progress */
   /* shadow strength (355a): the share of the light that comes from the sun, 0 % = no shadows, 50 % = the first look, 100 % = deepest; lit surfaces keep the same brightness */const st=SUN.str/100,lo=st<=0.5,t=lo?st/0.5:(st-0.5)/0.5,mix=(a,b)=>a+(b-a)*t,[h,sI,f,op]=lo?[mix(0.62,0.44),mix(0.55,0.95),mix(0.28,0.1),mix(0,0.32)]:[mix(0.44,0.2),mix(0.95,1.2),mix(0.1,0.05),mix(0.32,0.6)];SUN.op=op;L.castShadow=up&&st>0;L.intensity=sI*k;V3.hemi.intensity=h;V3.fill.intensity=f;   /* 0 %: the plain view's light, 50 %: the first look, 100 %: deepest */L.target.position.copy(c);L.position.copy(c.clone().add(dir.clone().multiplyScalar(R*3)));L.target.updateMatrixWorld();L.updateMatrixWorld();
   if(up){// light-space bounds of the bowl's box and of where its top throws a shadow on the ground (at most 600 m out)
-    const pts=[];for(const X of [box.min.x,box.max.x])for(const Y of [0,H])for(const Z of [box.min.z,box.max.z]){const q=new T.Vector3(X,Y,Z);pts.push(q);if(Y>0){const t=Y/Math.max(dir.y,1e-3),v=new T.Vector3(-dir.x*t,0,-dir.z*t);if(v.length()>600)v.setLength(600);pts.push(q.clone().setY(0).add(v));}}
+    const pts=[];for(const X of [box.min.x,box.max.x])for(const Y of [0,H])for(const Z of [box.min.z,box.max.z]){const q=new T.Vector3(X,Y,Z);pts.push(q);if(Y>0&&!(V3.fp&&V3.fp.inside)){const t=Y/Math.max(dir.y,1e-3),v=new T.Vector3(-dir.x*t,0,-dir.z*t);if(v.length()>600)v.setLength(600);pts.push(q.clone().setY(0).add(v));}}
     const cam=L.shadow.camera,m=new T.Matrix4().lookAt(L.position,L.target.position,new T.Vector3(0,1,0)),inv=m.clone().invert();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
     pts.forEach(q=>{const v=q.clone().sub(L.position).applyMatrix4(inv);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);z0=Math.min(z0,-v.z);z1=Math.max(z1,-v.z);});
     Object.assign(cam,{left:x0-2,right:x1+2,bottom:y0-2,top:y1+2,near:Math.max(0.1,z0-10),far:z1+10});cam.updateProjectionMatrix();
     V3.sunShadow.material.opacity=SUN.op*k;}
   const sp=c.clone().add(sunVec(Math.max(p.alt,0),p.az,S).multiplyScalar(R));V3.sunDisc.position.copy(sp);V3.sunDisc.scale.setScalar(R*0.03);V3.sunGlow.position.copy(sp);V3.sunGlow.scale.set(R*0.22,R*0.22,1);
   V3.sunDisc.visible=V3.sunGlow.visible=SUN.path;V3.sunAux.visible=SUN.path;V3.sunFix.visible=SUN.path;
-  {const th=SUN.th||0,Y=new T.Vector3(0,1,0);V3.sunRot.rotation.y=th;V3.sunRot.position.copy(c.clone().sub(c.clone().applyAxisAngle(Y,th)));V3.sunAux.children.forEach(o=>{if(o.userData.rel)o.visible=!th;});}   /* the angle on the field is redrawn when the turn stops */
-  const key=JSON.stringify([S,dt,Math.round(R)]);if(rebuildPath||V3.sunKey!==key){V3.sunKey=key;sunPathBuild(S,dt,day,c,R);}
+  {const th=SUN.th||0,Y=new T.Vector3(0,1,0);V3.sunRot.rotation.y=th;V3.sunRot.position.copy(c.clone().sub(c.clone().applyAxisAngle(Y,th)));V3.sunAux.children.forEach(o=>{o.visible=V3.fp?!!o.userData.sky:!(o.userData.rel&&th);});V3.sunC=c.clone();if(V3.fp)V3.sunFix.visible=false;fpSky();}   /* the angle on the field is redrawn when the turn stops */
+  const key=JSON.stringify([S,dt,Math.round(R)]);if(rebuildPath||V3.sunKey!==key){V3.sunKey=key;sunPathBuild(S,dt,day,c,R);if(V3.fp)V3.sunAux.children.forEach(o=>{o.visible=!!o.userData.sky;});}
   V3.r.shadowMap.needsUpdate=true;if(quiet)return;v3Render();sunUI();}
 // ---- step 8 Site / Solar Path in the control panel (355c; was a panel over the 3D view) ----
 function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
@@ -4248,13 +4366,14 @@ function sunStepHTML(){try{SUN;}catch(e){return '<div id="sunStep"></div>';}
    <div class="sl"><div class="sl-top"><label for="spRotB">Sun path orientation: true north, clockwise from plan north</label><span class="sl-val"><span class="numbox"><input type="number" id="spRotB" min="-360" max="360" step="0.0001" title="Degrees, up to 4 decimals; + clockwise, - counterclockwise"><span class="u" aria-hidden="true">°</span></span></span></div>${rng('spRot','Sun path orientation')}</div>
    <p class="sp-n" id="spRotN"></p>
    <div class="lab">Date</div><div class="sp-dt"><button type="button" id="spPrev" class="nudge" title="Previous day" aria-label="Previous day">◀</button><input id="spDate" type="date" aria-label="Date"><button type="button" id="spNext" class="nudge" title="Next day" aria-label="Next day">▶</button></div>
+   <div id="spGm"><div class="lab">Regular-season game day</div><select id="spGmW" class="gm-w" aria-label="Regular-season game day"></select><div class="lab">Kickoff, on the site's clock</div><select id="spGmK" class="gm-k" aria-label="Kickoff"></select><p class="sp-n" id="spGmN"></p></div>
    <div class="seg sp-k" id="spKeys" role="group" aria-label="Key solar dates"></div>
    <p class="sp-n" id="spKeyN"></p>
    <div class="sl"><div class="sl-top"><label for="spTimeV">Time, sunrise to sunset</label><span class="sl-val">${nb('spTimeV','',true)}</span></div>${rng('spTime','Time of day, sunrise to sunset')}</div>
    <div class="sp-rs"><span id="spRise"></span><span id="spSet"></span></div>
    <div class="lab">Sun movement: time range</div>${dualHTML('spPA','spPB','Sun movement')}
    <div class="sp-rs"><b id="spPA0"></b><b id="spPB0"></b></div>
-   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button><button type="button" id="spPR" title="Back to the default: 1 hour after sunrise to 1 hour before sunset">Default range</button></div>
+   <div class="seg" role="group" aria-label="Play the day"><button type="button" id="spPlay" aria-pressed="false">▶ Play the day</button><button type="button" id="spPR" title="Back to the default: the chosen game, or 1 hour after sunrise to 1 hour before sunset">Default range</button></div>
    <p class="sp-n" id="spAlt"></p>
    <div class="sl"><div class="sl-top"><label for="spStrB">Shadow strength (50 % default)</label><span class="sl-val">${nb('spStrB','%')}</span></div>${rng('spStr','Shadow strength')}</div>
    <div class="lab">Sun path and compass</div><div class="seg" role="group" aria-label="Sun path and compass"><button type="button" data-sp="1">Show</button><button type="button" data-sp="0">Hide</button></div>
@@ -4282,13 +4401,15 @@ function sunUI(){sbUI();const st=$('sunStep');if(!st||!$('spCity'))return;const 
   const pl=$('spPlay');pl.setAttribute('aria-pressed',SUN.play?'true':'false');pl.classList.toggle('on',SUN.play);pl.textContent=SUN.play?'❚❚ Pause':'▶ Play the day';pl.title=SUN.play?'Pause':'Play the sun movement time range in about 12 seconds (turns Sun on). The same range drives Turn modes 3 and 4 and the daylight videos';
   const s=$('spStr');s.min=0;s.max=100;s.step=5;if(document.activeElement!==s)s.value=SUN.str;if(document.activeElement!==$('spStrB'))$('spStrB').value=SUN.str;}
 // the bar in the 3D view frame (357a): time of day moves the sun; stadium rotation turns the stadium against true north (the step's orientation, saved)
-function sbUI(){const bar=$('v3Sb');if(!bar)return;bar.hidden=!(SUN.on&&V3.grp);if(bar.hidden)return;const S=sunSite(),day=sunDay(sunToday(),S),t=$('sbTime');
+function sbUI(){const bar=$('v3Sb');if(!bar)return;try{gameUI();}catch(e){console.error(e);}bar.hidden=!(SUN.on&&V3.grp);if(bar.hidden)return;const S=sunSite(),day=sunDay(sunToday(),S),t=$('sbTime');
   if(day.polarNight){t.disabled=true;$('sbTimeV').value='No sun';}else{const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set);t.disabled=false;t.min=lo;t.max=hi;t.step=1;if(document.activeElement!==t)t.value=SUN.min;$('sbTimeV').value=hm(SUN.min);}
+  {const dI=$('sbDate');if(dI&&document.activeElement!==dI)dI.value=dtISO(sunToday());}
   const r=S.rot||0,n=((r%360)+360)%360,rr=$('sbRot');if(document.activeElement!==rr)rr.value=Math.round(n)%360;$('sbRotV').value=`${+(+r).toFixed(1)}°`;
-  {const rg=$('sbRg'),showR=(SPIN.mode==='move'||SPIN.mode==='sun')&&!day.polarNight;rg.hidden=!showR;if(showR){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set),r=sunRangeNow()||[lo,hi];dualSet('sbPA','sbPB',lo,hi,r[0],r[1]);$('sbPA0').value=hm(r[0]);$('sbPB0').value=hm(r[1]);}}
+  {const rg=$('sbRg'),showR=animSun()&&!day.polarNight;rg.hidden=!showR;if(showR){const lo=day.polarDay?0:Math.ceil(day.rise),hi=day.polarDay?1439:Math.floor(day.set),r=sunRangeNow()||[lo,hi];dualSet('sbPA','sbPB',lo,hi,r[0],r[1]);$('sbPA0').value=hm(r[0]);$('sbPB0').value=hm(r[1]);}}
   const pl=$('sbPlay');pl.setAttribute('aria-pressed',SUN.play?'true':'false');pl.textContent=SUN.play?'❚❚':'▶';pl.title=SUN.play?'Pause':'Play the day (the time range set in Site / Solar Path)';}
 document.addEventListener('change',e=>{if(e.target.id!=='lvG')return;const v=LV(),n=parseFloat(e.target.value);v[v.ref]=(isFinite(n)?n:0)*(imperial()?304.8:1000);P.lv=v;update();renderControls();});   /* ground elevation (362) */
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='sbPA'||id==='sbPB'){[SUN.p0,SUN.p1]=dualRead(e,'sbPA','sbPB',10);sunUI();try{panelSums();}catch(x){}return;}if(id==='sbTime'){SUN.min=+e.target.value;sunGo();}else if(id==='sbRot')sunSetRot(Math.round(+e.target.value),false);});
+document.addEventListener('change',e=>{if(e.target.id==='sbDate'&&e.target.value){SUN.date=e.target.value.split('-').map(Number);sunGo();}});
 document.addEventListener('change',e=>{if(e.target.id==='sbRot')sunSetRot(Math.round(+e.target.value),true);});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sbPlay'))sunPlay(!SUN.play);});
 function sunShift(days){const d=sunToday(),u=new Date(Date.UTC(d[0],d[1]-1,d[2]+days));SUN.date=[u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate()];sunGo();}
@@ -4318,7 +4439,7 @@ function sunPlay(on){SUN.play=on;cancelAnimationFrame(SUN.raf);const S=sunSite()
     const tick=now=>{if(!SUN.play)return;const dt=Math.min(0.1,(now-last)/1000);last=now;SUN.min+=dt*(hi-lo)/12;if(SUN.min>=hi){SUN.min=Math.floor(hi);SUN.play=false;}sunGo();if(SUN.play)SUN.raf=requestAnimationFrame(tick);};SUN.raf=requestAnimationFrame(tick);}
   sunGo();}
 // Sun on / off: the toolbar's Sun button and the step's Off / On do the same; turning it on from the toolbar opens step 8
-async function sunToggle(on,fromStep){if(!on&&typeof SPIN!=='undefined'&&SPIN.on&&SPIN.mode!=='plain')v3Spin(false);SUN.on=on;const b=$('v3Sun');b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);
+async function sunToggle(on,fromStep){if(!on&&typeof SPIN!=='undefined'&&SPIN.on&&animNeedsSun())v3Spin(false);SUN.on=on;const b=$('v3Sun');b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);
   if(on){V3.on=true;await v3Init();if(!V3.grp)await v3Build();if(!fromStep){const sec=$('sunStep')&&$('sunStep').closest('section');if(sec)try{panelOpenEl(sec);}catch(e){}}}else sunPlay(false);
   sunApply(true);sunUI();try{panelSums();v3SpinUI();}catch(e){}}
 $('v3Sun').addEventListener('click',()=>sunToggle(!SUN.on));
@@ -6900,7 +7021,7 @@ function titleCase(str){
       if(UNITS.has(lo))return p;                                       // keep units lowercase
       if(k===0&&!first&&!last&&SMALL.has(lo))return p;
       return p[0].toUpperCase()+p.slice(1);}).join('-');});}
-const SENTENCE='.fl-n,#gridEd .se-n,#gridEd .se-h span,#v3Mode option,#v3Sb output,#hdrSeats .hs-tg,.calcbox,.cfgcustom,#busyDlg .bz-s,#busyDlg .bz-n,.pop-ph,.rcalc,.note-t,#pbRes,.hs-l,#pbStatus,.oname,#prStatus,#prDlg p,#setupDlg .su-hint,#setupDlg .su-card span,#setupDlg .su-tier span,#setupDlg .su-off,#setupDlg .su-form label em,.pi-sport,#secEd .se-n,#aisEd .se-n,#aisEd .se-h span,.hint,#verdict,#planNote,#ver,#toast,.brand p,.empty,script,style,textarea,input,.capt,.step-h p,.pdfhost,#engTable td,#refTable td,#egrTable td,#v3Fmt td,#codePanel td+td,#secPanel table.wrap td+td,#v33dm,#v3Glb,#v3Ifc,#v3Html,#v3VidDlg p,#v3VidDlg .seg button,#v3Tabs .v3sl,#sunStep p,#sunStep .sp-rs,#sunStep option,#sunStep .sp-st>span,#sunStep .sp-k,#sunStep .sp-o,#v3VidDlg .vdr';   /* 354: the rotation video dialog's sentences, sizes and seconds */
+const SENTENCE='.fl-n,.gm-k option,.gm-w option,#v3Lab,#gridEd .se-n,#gridEd .se-h span,#v3Mode option,#v3Sb output,#hdrSeats .hs-tg,.calcbox,.cfgcustom,#busyDlg .bz-s,#busyDlg .bz-n,.pop-ph,.rcalc,.note-t,#pbRes,.hs-l,#pbStatus,.oname,#prStatus,#prDlg p,#setupDlg .su-hint,#setupDlg .su-card span,#setupDlg .su-tier span,#setupDlg .su-off,#setupDlg .su-form label em,.pi-sport,#secEd .se-n,#aisEd .se-n,#aisEd .se-h span,.hint,#verdict,#planNote,#ver,#toast,.brand p,.empty,script,style,textarea,input,.capt,.step-h p,.pdfhost,#engTable td,#refTable td,#egrTable td,#v3Fmt td,#codePanel td+td,#secPanel table.wrap td+td,#v33dm,#v3Glb,#v3Ifc,#v3Html,#v3VidDlg p,#v3VidDlg .seg button,#v3Tabs .v3sl,#sunStep p,#sunStep .sp-rs,#sunStep option,#sunStep .sp-st>span,#sunStep .sp-k,#sunStep .sp-o,#v3VidDlg .vdr';   /* 354: the rotation video dialog's sentences, sizes and seconds */
 function titleize(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
   while((n=w.nextNode())){const el=n.parentElement;if(!el||el.closest(SENTENCE))continue;const t=titleCase(n.data);if(t!==n.data)n.data=t;}}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){const el=m.target.parentElement;if(el&&!el.closest(SENTENCE)){const t=titleCase(m.target.data);if(t!==m.target.data)m.target.data=t;}}
