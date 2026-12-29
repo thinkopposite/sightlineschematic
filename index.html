@@ -2556,7 +2556,9 @@ let LEG2=36*25.4;                                                 // upper-tier 
    decision 340): each run of rows kept is its own profile; the first one (from row 1) keeps the tier's leg wall */
 function vzProfs(rows,ti,cuts,mm){const n=rows.length,cut=new Array(n).fill(false);cuts.forEach(([a,k])=>{for(let j=a;j<Math.min(n,a+k);j++)cut[j]=true;});const out=[];let j=0;
   while(j<n){if(cut[j]){j++;continue;}let e=j;while(e<n&&!cut[e])e++;if(j===0)out.push(mm(profileOf(rows.slice(0,e),ti)));else if(e-j>=2)out.push(mm(profileOf(rows.slice(j,e),-1)));j=e;}return out;}
-function profileOf(tr,ti){const t=slabT(),pts=[];tr.forEach(r=>{pts.push([r.x,r.z],[r.x+r.T,r.z]);});
+/* the front curb (399): an upstand 8 in (200 mm) above the row 1 tread at the front edge of every tier, as thick as the leg wall it stands on; none where an opening cuts the front rows */
+const CURB=()=>imperial()?8*25.4:200;
+function profileOf(tr,ti){const t=slabT(),pts=[];tr.forEach((r,i)=>{if(!i&&ti>=0)pts.push([r.x,r.z+CURB()],[r.x+t,r.z+CURB()],[r.x+t,r.z],[r.x+r.T,r.z]);else pts.push([r.x,r.z],[r.x+r.T,r.z]);});
   const u=underside(tr).reverse();
   if(ti===0&&tr[0].z-t>1){u.pop();u.push([tr[0].x+t,tr[0].z-t],[tr[0].x+t,0],[tr[0].x,0]);}      // leg wall
   else if(ti>=1){u.pop();u.push([tr[0].x+t,tr[0].z-t],[tr[0].x+t,tr[0].z-LEG2],[tr[0].x,tr[0].z-LEG2]);}   // upper tiers: leg wall 36 in below the row 1 tread
@@ -2737,7 +2739,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.28.14';
+const VERSION='2026.12.28.15';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3779,11 +3781,11 @@ function gridStepHTML(){const on=P.sgrid!==false;
   const dm=P.sgdim!==false,seg=(k,name,v,dis)=>`<div class="seg" role="group" aria-label="${name}"><button type="button" data-${k}="0" class="${v?'':'on'}" aria-pressed="${!v}"${dis?' disabled':''}>Off</button><button type="button" data-${k}="1" class="${v?'on':''}" aria-pressed="${v}"${dis?' disabled':''}>On</button></div>`;
   return `<div class="lab">Structural grid on the bowl plan</div>${seg('sg','Structural grid',on)}<div class="lab">Grid dimensions</div>${seg('sgd','Grid dimensions',dm,!on)}<p class="fl-n">${on?'Distances between parallel grid lines, and the angle where the direction turns.':'Turn the grid on to show its dimensions.'} Both grid switches apply to the bowl plan on screen and in the PDF.</p>`
     +`<div id="sgList">${gridListHTML()}</div>`+`<div class="lab">Raker beams in the sections and the 3D view</div>${seg('rk','Raker beams',P.rakers!==false,!gridOK())}`
-    +(imperial()?slider('rkW','Raker beam thickness (24" default)',12*25.4,48*25.4,25.4,'mm')+slider('rkD','Raker beam depth, below the steps (48" default)',24*25.4,96*25.4,25.4,'mm'):slider('rkW','Raker beam thickness (600 mm default)',300,1200,25,'mm')+slider('rkD','Raker beam depth, below the steps (1200 mm default)',600,2400,25,'mm'))+`<div id="rkList">${rakerListHTML()}</div>`;}
+    +(imperial()?slider('rkW','Raker beam thickness (24" default)',12*25.4,48*25.4,25.4,'mm')+slider('rkD','Raker beam depth, below the steps (36" default)',24*25.4,96*25.4,25.4,'mm'):slider('rkW','Raker beam thickness (600 mm default)',300,1200,25,'mm')+slider('rkD','Raker beam depth, below the steps (900 mm default)',600,2400,25,'mm'))+`<div id="rkList">${rakerListHTML()}</div>`;}
 /* concrete in the beams, m3: side area x width; along a skewed line the profile is stretched by the line's length per metre of depth */
 const rakerVol=()=>rakers().reduce((t,r)=>t+r.polys.reduce((a,q)=>a+Math.abs(q.reduce((c,p,i)=>{const n=q[(i+1)%q.length];return c+p[0]*n[1]-n[0]*p[1];},0)/2),0)*Math.hypot(...r.q.v)*rkW()/1e9,0);
 function rakerListHTML(){if(!gridOK())return '<p class="fl-n">Raker beams follow the structural grid: a straight bowl with chamfered corners for now.</p>';const R=rakers(),n=ti=>R.filter(r=>r.ti===ti).length,C=R.filter(r=>r.cuts.length),by=[0,1,2].map(ti=>C.filter(r=>r.ti===ti)).filter(a=>a.length);
-  return `<p class="fl-n">Material: concrete (default), about ${imperial()?fmt(Math.round(rakerVol()*1.30795))+' yd³':fmt(Math.round(rakerVol()))+' m³'} in all.</p><p class="fl-n">${R.length} beams: ${Array.from({length:P.tierCount},(_,ti)=>`${n(ti)} on Tier ${ti+1}`).join(', ')}. Named by grid line and tier (${R.slice(0,P.tierCount).map(r=>r.mark).join(', ')}). ${P.tierCount>2&&R.some(r=>r.q.kind==='mid')?'Main lines carry every tier; the intermediate lines carry Tier 3 only.':'Each line carries every tier.'}</p><p class="fl-n">The top steps along the underside of the bowl; the depth is measured below the steps, square to the rake. At the front the underside turns level, in line with the bottom of the front leg wall (${L(LEG2)} below the row 1 tread).</p>`
+  return `<p class="fl-n">Material: concrete (default), about ${imperial()?fmt(Math.round(rakerVol()*1.30795))+' yd³':fmt(Math.round(rakerVol()))+' m³'} in all.</p><p class="fl-n">${R.length} beams: ${Array.from({length:P.tierCount},(_,ti)=>`${n(ti)} on Tier ${ti+1}`).join(', ')}. Named by grid line and tier (${R.slice(0,P.tierCount).map(r=>r.mark).join(', ')}). ${P.tierCount>2&&R.some(r=>r.q.kind==='mid')?'Main lines carry every tier; the intermediate lines carry Tier 3 only.':'Each line carries every tier.'}</p><p class="fl-n">The top steps along the underside of the bowl; the depth is measured below the steps, square to the rake. The front face is ${L(RK_END())} deep, from the underside of the row 1 tread; the underside runs level from there until it meets the rake.</p>`
     +(C.length?`<p class="bad fl-n">${C.length} beams meet an opening and are cut away for it, so they need another support there: ${by.map(a=>`Tier ${a[0].ti+1}: ${a.map(r=>r.q.name).join(', ')}`).join('. ')}.</p>`:'');}
 function levelsStepHTML(){const v=LV(),u=imperial()?'ft':'m',g=(v.ref==='site'?v.site:v.proj)/(imperial()?304.8:1000);
   return `<div class="lab">Levels in the sections</div><div class="seg" role="group" aria-label="Levels"><button type="button" data-lv="0" class="${v.on?'':'on'}" aria-pressed="${!v.on}">Off</button><button type="button" data-lv="1" class="${v.on?'on':''}" aria-pressed="${v.on}">On</button></div>
@@ -5419,11 +5421,12 @@ function structGrid(){if(!gridOK())return [];const out=[],G=rectGeo(P),back=k=>{
 function gridSeats(q,OF){const l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l];for(let ti=q.ti||0;ti<P.tierCount;ti++){const tr=ZR[q.k].filter(r=>r.tier===ti);if(!tr.length)continue;const e=tr[tr.length-1],d=(tr[0].x+e.x+e.T)/2000,off=OF.filter(o=>o.ti===ti);
   if([-1.5,1.5].some(w=>{const pt=[q.p[0]+q.v[0]*d+n[0]*w,q.p[1]+q.v[1]*d+n[1]*w];return !off.some(o=>inPoly(pt,o.pts));}))return true;}return false;}
 /* raker beams (397): one on every grid line and tier it carries, named line + tier (A-T1, A-T2, A-T3; an intermediate line only Tier 3, B1-T3). The top steps along the underside
-   of the bowl, from the back of the tier's front leg wall to the back of its top tread; the soffit is straight, parallel to the rake, the beam depth (48 in / 1200 mm default) below
-   the inner corners of the steps, measured square to the rake; at the front it turns level at the underside of the tier's front leg wall, 36 in (1000 mm) below the row 1 tread,
-   as on Joseph's reference photo, so the clear height under the leg wall holds under the beam too (398). 24 in / 600 mm wide, centred on the line. Never below field level or the top tread of the tier below.
+   of the bowl, from the back of the tier's front leg wall to the back of its top tread; the soffit is straight, parallel to the rake, the beam depth (36 in / 900 mm default) below
+   the inner corners of the steps, measured square to the rake; at the front it turns level 16 in (400 mm) below the
+   underside of the row 1 tread, the depth of the beam's front face, clear above the bottom of the leg wall (399; Joseph's reference photo and mark-up). 24 in / 600 mm wide, centred on the line. Never below field level or the top tread of the tier below.
    A vomitory, tunnel or supervom on the line stays clear: the beam is cut away for its opening and the way out behind it, and the beam is listed in step 6. */
-const RK_DEF=()=>imperial()?{w:24*25.4,d:48*25.4}:{w:600,d:1200},rkW=()=>P.rkW??RK_DEF().w,rkD=()=>P.rkD??RK_DEF().d;
+const RK_END=()=>imperial()?16*25.4:400;   // the beam's front face, from the underside of the row 1 tread down (399)
+const RK_DEF=()=>imperial()?{w:24*25.4,d:36*25.4}:{w:600,d:900},rkW=()=>P.rkW??RK_DEF().w,rkD=()=>P.rkD??RK_DEF().d;
 function rakerPolys(tr,lo,cuts,xa,xb){const t=slabT(),n=tr.length;if(n<3)return [];const l=tr[n-1],X0=Math.max(tr[0].x+t,xa??-1e9),X1=Math.min(l.x+l.T,xb??1e9);if(X1-X0<50)return [];
   const th=tr.slice(1).map((r,i)=>[r.x+t,tr[i].z-t]),a=th[0],b=th[n-2],m=(b[1]-a[1])/(b[0]-a[0]),c=Math.min(...th.map(([x,z])=>z-m*x))-rkD()*Math.hypot(1,m),bot=x=>Math.max(lo,m*x+c);
   const R=[];cuts.forEach(k=>{R.push([k.x0,1e9,k.zf-t,k.zh]);R.push([k.x0,k.x1+t,k.zf-t,1e9]);});   /* the way out below the header, and the opening itself */
@@ -5446,7 +5449,7 @@ function rakers(){if(!M||!M.AL)return [];if(RKC&&RKC.M===M&&RKC.d===rkD())return
   structGrid().forEach(q=>{const Z=ZR[q.k]||[];for(let ti=q.kind==='mid'?q.ti:0;ti<P.tierCount;ti++){let tr=Z.filter(r=>r.tier===ti);if(tr.length<3)continue;const e0=tr[tr.length-1],dm=(tr[0].x+e0.x+e0.T)/2000,l=Math.hypot(...q.v),n=[-q.v[1]/l,q.v[0]/l],off=OF.filter(o=>o.ti===ti);
       if(![-1.5,1.5].some(w=>{const p=[q.p[0]+q.v[0]*dm+n[0]*w,q.p[1]+q.v[1]*dm+n[1]*w];return !off.some(o=>inPoly(p,o.pts));}))continue;   /* no beam where the stand is omitted on this tier */
       if(topArcOn(P,ti)){const SE=topSE(M.AL[ti]);if(SE){const k=tr.findIndex(r=>r.arcE!=null&&!SE.inside([q.p[0]+q.v[0]*(r.x+r.T)/1000,q.p[1]+q.v[1]*(r.x+r.T)/1000]));if(k>=0)tr=tr.slice(0,k);}}   /* a curved top edge: up to the last row inside it */
-      const lo=ti?Z.filter(r=>r.tier===ti-1).pop():null,cuts=rakerCuts(q,ti),r={q,ti,tr,lo:Math.max(lo?lo.z:0,tr[0].z-LEG2),floor:lo?lo.z:0,cuts,xa:q.kind==='mid'?q.d0*1000:null,mark:`${q.name}-T${ti+1}`};r.polys=rakerPolys(tr,r.lo,cuts,r.xa);if(r.polys.length)L.push(r);}});
+      const lo=ti?Z.filter(r=>r.tier===ti-1).pop():null,cuts=rakerCuts(q,ti),r={q,ti,tr,lo:Math.max(lo?lo.z:0,tr[0].z-slabT()-RK_END()),floor:lo?lo.z:0,cuts,xa:q.kind==='mid'?q.d0*1000:null,mark:`${q.name}-T${ti+1}`};r.polys=rakerPolys(tr,r.lo,cuts,r.xa);if(r.polys.length)L.push(r);}});
   RKC={M,d:rkD(),L};return L;}
 /* the beam in a section view: the grid line nearest the middle of the stand; x0, x1 keep it to the rows shown */
 function rakerSvg(zone,X,Y,ti,x0,x1){if(P.rakers===false)return '';const G=rectGeo(P).side[zone];if(!G||!zoned(P))return '';const c=[(G.p[0]+G.q[0])/2,(G.p[1]+G.q[1])/2],r=rakers().filter(r=>r.ti===ti&&r.q.kind==='side'&&r.q.k===zone).sort((a,b)=>Math.hypot(a.q.p[0]-c[0],a.q.p[1]-c[1])-Math.hypot(b.q.p[0]-c[0],b.q.p[1]-c[1]))[0];if(!r)return '';
@@ -6190,14 +6193,14 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
       +`<circle cx="${X(e.x)}" cy="${Y(cy)}" r="${hr}" fill="var(--panel)" stroke="var(--ink)" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<line x1="${X(e.x-3.5*IN)}" y1="${Y(e.z+2.25*IN)}" x2="${X(e.x+3.5*IN)}" y2="${Y(e.z+2.25*IN)}" stroke="#FF0000" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(e.x)}" cy="${Y(e.z)}" r="${(fs*.1).toFixed(1)}" fill="var(--eye-stand)" stroke="var(--eye-sit)" stroke-width=".6" vector-effect="non-scaling-stroke"/>`+shoulderSvg(X,Y,e.x,e.z,hr);
-    K.note(r.x+r.T*.17,r.z+fs*.18,`${r.tier+1}-${r.row}`,{size:TRF(o,fs*.42)});K.reserve(e.x-hr,cy-hr,e.x+hr,cy+hr);K.avoid(e.x,cy-hr,e.x,r.z);});
+    K.note(r.x+(r.row===1?slabT():0)+r.T*.17,r.z+fs*.18,`${r.tier+1}-${r.row}`,{size:TRF(o,fs*.42)});K.reserve(e.x-hr,cy-hr,e.x+hr,cy+hr);K.avoid(e.x,cy-hr,e.x,r.z);});
   sp.forEach(r=>{const e=r.sit,cy=e.ez+headTop-hr,grp=r.tier===tu-1?lo:up,C=rowC(grp,grp.indexOf(r),'sit'),bad=(C!=null&&C<r.target-0.05)||(r===f&&railClear(f,{x:e.ex,z:e.ez})<0);   // F style (decision 159)
     s+=`<line x1="${X(e.ex)}" y1="${Y(e.ez)}" x2="${X(X0)}" y2="${Y(e.ez*X0/e.ex)}" stroke="var(${bad?'--sl-low':'--sl-ok'})" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`
       +`<line x1="${X(e.ex)}" y1="${Y(cy-hr)}" x2="${X(e.ex)}" y2="${Y(r.z)}" stroke="var(--ink)" stroke-width="0.6" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(e.ex)}" cy="${Y(cy)}" r="${hr}" fill="none" stroke="var(--ink)" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<line x1="${X(e.ex-3.5*IN)}" y1="${Y(e.ez+2.25*IN)}" x2="${X(e.ex+3.5*IN)}" y2="${Y(e.ez+2.25*IN)}" stroke="#FF0000" stroke-width="0.6" vector-effect="non-scaling-stroke"/>`
       +`<circle cx="${X(e.ex)}" cy="${Y(e.ez)}" r="${(IN*.9).toFixed(1)}" fill="var(--eye-sit)" stroke="var(--eye-sit)" stroke-width=".6" vector-effect="non-scaling-stroke"/>`;
-    K.avoid(e.ex,e.ez,X0,e.ez*X0/e.ex);if(!stR.has(r))K.note(r.x+r.T*.17,r.z+fs*.18,`${r.tier+1}-${r.row}`,{size:TRF(o,fs*.42)});
+    K.avoid(e.ex,e.ez,X0,e.ez*X0/e.ex);if(!stR.has(r))K.note(r.x+(r.row===1?slabT():0)+r.T*.17,r.z+fs*.18,`${r.tier+1}-${r.row}`,{size:TRF(o,fs*.42)});
     if(C!=null){const isMin=Math.abs(C-cm[r.tier])<1e-6,low=C<r.target-0.05;K.note(e.ex+hr+1.5*IN,cy-fs*.2,CV(C),{size:TP(o,8,fs*.46),anchor:'start',fill:low?'var(--sl-low)':isMin?'#0000FF':'var(--ink)',wt:isMin?800:600,ref:isMin?'cval':null});}   /* C-value right of the head, as in the sightline details (decision 182) */K.reserve(e.ex-hr-IN,cy-hr-IN,e.ex+hr+IN,cy+hr+IN);K.avoid(e.ex,cy-hr,e.ex,r.z);});
   // seated dimensions in the F style, with reference circles: sitting eye height, C sitting between rows, Tier N+1 row 1 over the rail
   {const sr=lo.slice(Math.max(0,n-NL)).filter(r=>!SK.has(r));
