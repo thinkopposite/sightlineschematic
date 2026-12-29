@@ -880,7 +880,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
         <div class="v3row"><label class="v3sl" for="v3Mode">Motion</label><select id="v3Mode" title="What moves when you press Play"><optgroup label="Rotate"><option value="plain">1. Stadium Rotates, No Sun or Shadow</option><option value="static">2. Stadium Rotates, Static Sun with Shadow</option><option value="move" selected>3. Stadium Rotates, Moving Sun and Shadow</option><option value="sun">4. Stadium Static, Moving Sun and Shadow</option></optgroup>
           <optgroup label="Camera"><option value="seat">5. Seat View Tour</option><option value="fly">6. Aerial Fly-In to a Seat</option><option value="sky">7. SkyCam Flyover</option><option value="loop">8. Infinity Loop Flight</option></optgroup>
           <optgroup label="Building"><option value="build">9. Build-Up, Ground to Top Tier</option></optgroup>
-          <optgroup label="First Person, American Football" id="v3FpG"><option value="qb20">10. Quarterback, Own 20-Yard Line</option><option value="qb50">11. Quarterback, 50-Yard Line</option><option value="qbr">12. Quarterback, Opponent's 20-Yard Line</option><option value="kick">13. Kicker, 40-Yard Field Goal</option></optgroup></select></div>
+          <optgroup label="First Person, American Football" id="v3FpG"><option value="qb20">10. Quarterback, Own 20-Yard Line</option><option value="qb50">11. Quarterback, 50-Yard Line</option><option value="qbr">12. Quarterback, Opponent's 20-Yard Line</option><option value="kick">13. Kicker, 40-Yard Line</option></optgroup></select></div>
         <div class="v3row" id="v3Opt" hidden></div><div class="v3row" id="v3Ang" hidden></div></div>
       <div class="v3g" role="group" aria-labelledby="v3gl3"><p class="v3gl" id="v3gl3"><b>3</b>Export</p>
         <div class="v3row"><button id="v3Vid" class="v3pri v3red" title="Download a video of any of the animations"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>Download video</button></div>
@@ -2746,7 +2746,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.29.17';
+const VERSION='2026.12.29.18';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -4096,7 +4096,7 @@ function v3SpinStop(){v3Spin(false);if(isCam(SPIN.mode)){animStop();return;}if(S
 // seat = Seat View Tour (along one row, seated eye height); fly = Aerial Fly-In to a seat at midfield; sky = SkyCam flyover over the field;
 // build = the bowl assembles, ground to top tier; qb20, qb50, qbr, kick = standing on the field, eyes 6 ft up (American football only).
 // Every one is a pose for u = 0 to 1, so the live view and the video use the same path
-const ANIM={u:0,tier:0,row:null,dir:'N',ang:90,sun:{seat:false,fly:false,sky:false,loop:true,build:false},path:null,last:0},FPV={qb20:'Quarterback, own 20-yard line',qb50:'Quarterback, 50-yard line',qbr:"Quarterback, opponent's 20-yard line",kick:'Kicker, 40-yard field goal'};
+const ANIM={u:0,tier:0,row:null,dir:'N',ang:90,sun:{seat:false,fly:false,sky:false,loop:true,build:false},path:null,last:0},FPV={qb20:'Quarterback, own 20-yard line',qb50:'Quarterback, 50-yard line',qbr:"Quarterback, opponent's 20-yard line",kick:'Kicker, 40-yard line'};
 const isFP=m=>!!FPV[m],isCam=m=>isFP(m)||m==='seat'||m==='fly'||m==='sky'||m==='loop'||m==='build',animFootball=()=>P.sport==='nfl'||P.sport==='ncaafb',
   animSun=()=>{const m=SPIN.mode;return m==='move'||m==='sun'||isFP(m)||!!ANIM.sun[m];},animNeedsSun=()=>SPIN.mode==='static'||animSun(),
   animLoop=m=>m==='seat'||m==='sky'||m==='loop'||isFP(m),animSecs=m=>SPIN.secs*({seat:2.5,sky:1.75,loop:3}[m]||1),EYE6=6*0.3048;
@@ -4196,9 +4196,9 @@ function insDraw(){const o=ANIM.path&&ANIM.path.o,r=V3.r;if(!V3.fp||!o||!o.mk||A
   g.fillText(hm(Math.round(SUN.min)),cx,158);g.font='14px '+font;g.fillText(`${dtTxt(dt)}, sun ${Math.round(al)}° high`,cx,177);
   I.tex.needsUpdate=true;Object.assign(I.cam,{right:W,top:H});I.cam.updateProjectionMatrix();const w=168*k,hh=192*k,mg=12*k;I.m.scale.set(w,hh,1);I.m.position.set(W-mg-w/2,H-mg-hh/2,0);
   const ac=r.autoClear;r.autoClear=false;r.clearDepth();r.render(I.sc,I.cam);r.autoClear=ac;}
-/* decision 419: every camera view shows 90 (default) or 100 degrees side to side, whatever the shape of the window or the video (replaces 417, 418) */
+/* decision 419: every camera view shows 90 (default), 100 or 110 degrees side to side, whatever the shape of the window or the video (replaces 417, 418) */
 /* standing on the field: the quarterback looks at the crossbar (10 ft), the kicker at the middle of the opening between the uprights */
-function fpSpot(m){const sg=animSg(),xe=sg*P.L/2,cb=10*0.3048,up=(P.sport==='nfl'?35:30)*0.3048,x={qb20:-sg*30*YD,qb50:0,qbr:sg*30*YD,kick:xe-sg*40*YD}[m];return {eye:v3P(x,0,EYE6),look:v3P(xe,0,m==='kick'?cb+up/2:cb)};}
+function fpSpot(m){const sg=animSg(),xe=sg*P.L/2,cb=10*0.3048,up=(P.sport==='nfl'?35:30)*0.3048,x={qb20:-sg*30*YD,qb50:0,qbr:sg*30*YD,kick:xe-sg*50*YD}[m];return {eye:v3P(x,0,EYE6),look:v3P(xe,0,m==='kick'?cb+up/2:cb)};}
 function animPose(m,u){if(!V3.persp||!V3.grp)return;if(m==='build'){bldPose(u);return;}if(isFP(m)){const s=fpSpot(m);fpPose(s.eye,s.look,50,true);return;}
   const key=[m,ANIM.tier,ANIM.row,ANIM.dir,P.tierCount].join();if(!ANIM.path||ANIM.path.key!==key||ANIM.path.M!==M)ANIM.path={key,M,o:m==='seat'?seatPath():m==='fly'?flyPath():m==='loop'?loopPath():skyPath()};const o=ANIM.path.o;if(!o)return;
   if(m==='seat'){const n=o.length,t=((u%1)+1)%1*n,i=Math.floor(t)%n,f=t-Math.floor(t),a=o[i],b=o[(i+1)%n];fpPose(v3P(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f),v3P(0,0,0),50,true);}
@@ -4236,7 +4236,7 @@ function animOptUI(){const o=$('v3Opt');if(!o||o.contains(document.activeElement
   if(m==='seat'){const ti=Math.min(ANIM.tier,P.tierCount-1),r=animRow();h+=seg('tier',Array.from({length:P.tierCount},(_,i)=>[i,i+1]),ti,'Tier')+`<label class="v3sl" for="v3Row">Row</label><select id="v3Row">${animRows(ti).map(q=>`<option${r&&q.row===r.row?' selected':''}>${q.row}</option>`).join('')}</select>`;}
   if(isFP(m)||m==='sky')h+=seg('dir',[['N',ft?'North End Zone':'North End'],['S',ft?'South End Zone':'South End']],ANIM.dir,'Toward');
   if(m==='loop')h+=seg('dir',[['N',ft?'North End Zone':'North End'],['S',ft?'South End Zone':'South End']],ANIM.dir,'High Loop At');
-  if(!isFP(m))h+=seg('sun',[[false,'Holds'],[true,'Moves']],!!ANIM.sun[m],'Sun');if(o.innerHTML!==h)o.innerHTML=h;const w=seg('ang',[[90,'90°'],[100,'100°']],ANIM.ang,'View Angle');if(g.innerHTML!==w)g.innerHTML=w;}
+  if(!isFP(m))h+=seg('sun',[[false,'Holds'],[true,'Moves']],!!ANIM.sun[m],'Sun');if(o.innerHTML!==h)o.innerHTML=h;const w=seg('ang',[[90,'90°'],[100,'100°'],[110,'110°']],ANIM.ang,'View Angle');if(g.innerHTML!==w)g.innerHTML=w;}
 function animRefresh(){ANIM.path=null;if(V3.fp&&!SPIN.on&&(isFP(SPIN.mode)||ANIM.u>0)){animPose(SPIN.mode,ANIM.u);v3Render();}animOptUI();animLab();sbUI();}
 $('v3Tabs').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;const [k,v]=b.dataset.an.split(':');if(k==='tier'){ANIM.tier=+v;ANIM.row=null;}else if(k==='dir')ANIM.dir=v;else if(k==='ang'){ANIM.ang=+v;if(V3.fp){V3.fp.z=1;fpApply();v3Render();}}else if(k==='sun'){ANIM.sun[SPIN.mode]=v==='true';if(SPIN.on&&v==='true'&&!SUN.on)sunToggle(true,true);}animRefresh();});
 document.addEventListener('change',e=>{if(e.target.id!=='v3Row')return;ANIM.row=+e.target.value;e.target.blur();animRefresh();});
