@@ -2748,7 +2748,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.29.23';
+const VERSION='2026.12.29.24';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -4022,7 +4022,7 @@ function skyMesh(C){const V=C.map(h=>new THREE.Vector3(...[1,3,5].map(i=>parseIn
    the guards stay galvanized metal, the field and goalposts keep their colours. The surface is made here (cloudy tone, streaks on vertical faces, small air holes), no photo is used.
    One 4 m tile carries three patterns (red: clouds, green: grain and holes, blue: vertical streaks), laid in true size by position, so no unwrapping is needed.
    Saved with the project (P.mat). Only the picture changes: drawings and model downloads keep the tier colours */
-const CONC=[[/^Tier \d+$/,[190,188,184]],[/^Raker/,[197,187,173]],[/^Aisle steps/,[200,198,194]],[/^Floor plate.* edge$/,[58,57,55]],[/^Floor plate/,[104,102,99]],[/^Wheelchair platforms$/,[196,194,189]],[/^(Vomitories|Sun blocker)/,[184,181,176]]],
+const CONC=[[/^Tier \d+$/,[190,188,184]],[/^Raker/,[197,187,173]],[/^Aisle steps/,[200,198,194]],[/^Floor plate.* edge$/,[118,116,112]],[/^Floor plate/,[214,212,207]],[/^Wheelchair platforms$/,[196,194,189]],[/^(Vomitories|Sun blocker)/,[184,181,176]]],
   matNow=()=>P.mat==='concrete'?'concrete':'tiers';
 function concTex(){if(V3.conc)return V3.conc;const n=1024,rnd=(s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;})(423),lat=(px,py)=>{const g=Array.from({length:px*py},rnd),q=t=>t*t*(3-2*t);return (x,y)=>{const u=x/n*px,v=y/n*py,i=Math.floor(u),j=Math.floor(v),a=q(u-i),b=q(v-j),i1=(i+1)%px,j1=(j+1)%py;return (g[j*px+i]*(1-a)+g[j*px+i1]*a)*(1-b)+(g[j1*px+i]*(1-a)+g[j1*px+i1]*a)*b;};},
     C=[[4,.42],[9,.27],[21,.18],[47,.13]].map(([p,w])=>[lat(p,p),w]),S=[[lat(70,3),.55],[lat(170,7),.45]],cv=document.createElement('canvas');cv.width=cv.height=n;const cx=cv.getContext('2d'),im=cx.createImageData(n,n),d=im.data,cl=v=>Math.max(0,Math.min(255,v)),grain=lat(256,256);
@@ -4038,7 +4038,7 @@ function concShader(sh,cmu,flo){sh.uniforms.cT={value:concTex()};sh.vertexShader
      float bl=fract(sin(dot(floor(q),vec2(12.99,78.23)))*43758.5)-.5;k*=1.+.09*bl*clamp(.12/w.y-.4,0.,1.);k*=1.-.3*max(l.x,l.y);}`:'')+`
    diffuseColor.rgb*=k*(vec3(1.)+vec3(.02,.004,-.022)*(b*${flo?'.7':'2.'}));}`);}
 function matApply(){if(!V3.grp)return;const on=matNow()==='concrete';V3.grp.traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.color||m.colorWrite===false)return;const c=CONC.find(q=>q[0].test(o.name));if(!c)return;if(!m.userData.c0)m.userData.c0=m.color.clone();
-  if(on)m.color.setRGB(...c[1].map(v=>v/255));else m.color.copy(m.userData.c0);if(!m.isMeshLambertMaterial||!!m.userData.conc===on)return;const cmu=/^CMU/.test(o.name),flo=/^Floor/.test(o.name);m.userData.conc=on;m.onBeforeCompile=on?sh=>concShader(sh,cmu,flo):()=>{};m.customProgramCacheKey=()=>on?'conc'+(cmu?'B':flo?'F':''):'';m.needsUpdate=true;});}
+  if(on)m.color.setRGB(...c[1].map(v=>v/255));else m.color.copy(m.userData.c0);if(!m.isMeshLambertMaterial||!!m.userData.conc===on)return;const cmu=/^CMU/.test(o.name),flo=/^Floor/.test(o.name);m.userData.conc=on;m.onBeforeCompile=on?sh=>concShader(sh,cmu,flo):()=>{};m.customProgramCacheKey=()=>on?'conc'+(cmu?'B':flo?'F':''):'';m.needsUpdate=true;});if(V3.sunL&&!SUN.on)sunApply(false,true);}
 function skyUI(){const c=SKIES[P.sky]?P.sky:'mid';document.querySelectorAll('[data-sky]').forEach(b=>{b.classList.toggle('on',b.dataset.sky===c);b.setAttribute('aria-pressed',b.dataset.sky===c);});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sky]');if(!b)return;P.sky=b.dataset.sky;HIST.t=0;skyUI();v3Render();update();});
 function matUI(){skyUI();const c=matNow();document.querySelectorAll('[data-mat]').forEach(b=>{b.classList.toggle('on',b.dataset.mat===c);b.setAttribute('aria-pressed',b.dataset.mat===c);});}
@@ -4471,7 +4471,7 @@ function sunPathBuild(S,dt,day,c,R){const T=THREE,aux=V3.sunAux;[aux,V3.sunFix].
     if(hrs.length){const hp=new T.Points(new T.BufferGeometry().setFromPoints(hrs),new T.PointsMaterial({color:0xE8891A,size:7,sizeAttenuation:false}));hp.userData.sky=1;aux.add(hp);}}}
 // apply the sun: light direction and strength, shadow camera fitted to the bowl and the shadows it throws, path and disc
 function sunApply(rebuildPath,quiet){if(!V3.r||!V3.sunL)return;const T=THREE,L=V3.sunL;
-  if(!SUN.on||!V3.grp||(typeof SPIN!=='undefined'&&SPIN.on&&SPIN.mode==='plain')){L.castShadow=false;L.intensity=0.55;L.position.set(-0.35,1,-0.55).multiplyScalar(300);L.target&&L.target.position.set(0,0,0);V3.hemi.intensity=0.62;V3.fill.intensity=0.28;if(V3.sunG&&V3.sunG.parent)V3.scene.remove(V3.sunG);V3.r.shadowMap.needsUpdate=true;v3Render();sunUI();return;}
+  if(!SUN.on||!V3.grp||(typeof SPIN!=='undefined'&&SPIN.on&&SPIN.mode==='plain')){const q=matNow()==='concrete'?0.5:1;   /* 426: light concrete would wash out to white in the unshadowed light */L.castShadow=false;L.intensity=0.55*q;L.position.set(-0.35,1,-0.55).multiplyScalar(300);L.target&&L.target.position.set(0,0,0);V3.hemi.intensity=0.62;V3.fill.intensity=0.28;if(V3.sunG&&V3.sunG.parent)V3.scene.remove(V3.sunG);V3.r.shadowMap.needsUpdate=true;v3Render();sunUI();return;}
   sunEnsure();if(!V3.sunG.parent)V3.scene.add(V3.sunG);const S=sunSite(),dt=sunToday(),day=sunDay(dt,S);
   if(day.rise!=null||day.set!=null||day.polarDay){const lo=day.polarDay?0:(day.rise!=null?day.rise:0),hi=day.polarDay?1439:(day.set!=null?day.set:1439);SUN.min=Math.min(Math.max(SUN.min,Math.ceil(lo)),Math.floor(hi));}
   const p=sunPos(sunUTC(dt,SUN.min,S.tz),S.lat,S.lon),box=sunBox(),c=box.getCenter(new T.Vector3()).setY(0),sz=box.getSize(new T.Vector3()),R=Math.hypot(sz.x,sz.z)/2*1.12,H=Math.max(1,box.max.y);
