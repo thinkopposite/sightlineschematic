@@ -2748,7 +2748,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.29.21';
+const VERSION='2026.12.29.22';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3398,11 +3398,11 @@ const floorName=k=>k?`Tier ${k} top tread`:'Ground level';
    Default: riser 8, between rows 8 and 9, on every tier; a tier too short to have a riser 8 takes the one below its top riser (410); P.cmuR[tier] sets another row. Where a vomitory crosses the wall line, the wall stops under the vomitory floor and,
    behind the opening, starts again above its header, so the passage stays clear. Tier 1: solid across the field tunnels and behind the
    supervoms, so the sky does not show through from the field (411); P.cmuSv true opens it at both, up to the underside of the tread over them */
-const CMUT=()=>imperial()?6*25.4:150,cmuOn=()=>P.cmu!==false,cmuMax=(ti,n)=>Math.max(1,n-1),
+const CMUT=()=>imperial()?6*25.4:150,cmuOn=()=>false,/* 424: the continuous CMU walls are removed; the code below stays unused in case they return */cmuMax=(ti,n)=>Math.max(1,n-1),
   cmuRow=(ti,n)=>{const m=cmuMax(ti,n),v=(P.cmuR||{})[ti];return Math.max(1,Math.min(m,v!=null?v-1:cmuDef(m)));},cmuDef=m=>m>=8?8:Math.max(1,m-1);   /* index of the row whose riser it stands under */
 function cmuWalls(rows){const out=[];if(!cmuOn()||!rows||!rows.length)return out;const nT=Math.max(...rows.map(r=>r.tier));for(let k=0;k<=nT;k++){const lo=rows.filter(r=>r.tier===k-1),tr=rows.filter(r=>r.tier===k);if((k&&!lo.length)||tr.length<3)continue;
   const i=cmuRow(k,tr.length),x1=tr[i].x+slabT(),x0=x1-CMUT(),u=k?lo.filter(r=>r.x<=x0+1).pop()||lo[0]:{z:0},z0=u.z,z1=tr[i-1].z-slabT();if(z1-z0>300)out.push({k,row:i+1,x0,x1,z0,z1});}return out;}
-const CMUC='#B9B4A8';
+const CMUC='#969692';   /* the backdrop of the openings, as the vomitory walls (424) */
 /* the passages a wall crosses (vomitories, field tunnels, and the supervoms when open): plan quads over the wall's depth, and the clear height [za, zb] in millimetres; zb null = up to the top */
 const cmuPass=(w,tr,v)=>{const e=v.s+v.k,sl=slabT();if(!tr[v.s]||tr[v.s].x>w.x1-1)return null;return {za:v.floor>w.z0+1?v.floor-sl:w.z0,zb:tr[e]&&tr[e].x<=w.x0+1?tr[e].z-sl:null};};   /* null: the opening starts behind the wall */
 function cmuGaps(w){const o=[],T=M&&M.AL&&M.AL[w.k];if(!T)return o;Object.values(T).forEach(z=>{[...z.ais.filter((a,i)=>z.vom[i]&&a.vr&&(!a.vr.field||P.cmuSv)),...(w.k===0&&P.cmuSv?z.svs||[]:[])].forEach(a=>{const tr=(ZR[z.k]||[]).filter(r=>r.tier===w.k),c=cmuPass(w,tr,{s:a.vr.s||0,k:a.vr.rows?a.vr.rows.length:a.vr.k,floor:a.vr.floor||0}),at=(d,j)=>chainPtX(z.ch,chainS(z.ch,a,d)+vomSpan(z,a,d)[j],d),d0=w.x0/1000,d1=w.x1/1000;
@@ -3801,7 +3801,7 @@ function floorCol(k){return tierFill(Math.max(0,(k||0)-1));}   /* 369: a plate t
 function floorStepHTML(){const on=P.floor!==false,f=floorInfo();
   return `<div class="lab">Floor plates in the 3D view, sections and downloads</div><div class="seg" role="group" aria-label="Floor plates"><button type="button" data-fl="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-fl="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>
 
-   <div id="flList">${floorListHTML(f)}</div><div id="cmuStep">${cmuStepHTML()}</div>${levelsStepHTML()}`;}
+   <div id="flList">${floorListHTML(f)}</div>${levelsStepHTML()}`;}
 function cmuStepHTML(){const on=cmuOn(),k0=GEO.find(k=>ZR&&ZR[k]&&ZR[k].length)||'T';
   return `<div class="lab">CMU walls under the seating</div><div class="seg" role="group" aria-label="CMU walls"><button type="button" data-cmu="0" class="${on?'':'on'}" aria-pressed="${!on}">Off</button><button type="button" data-cmu="1" class="${on?'on':''}" aria-pressed="${on}">On</button></div>`
     +(on?Array.from({length:P.tierCount},(_,ti)=>{const n=(ZR[k0]||[]).filter(r=>r.tier===ti).length;if(n<3)return '';const m=cmuMax(ti,n),c=cmuRow(ti,n);return `<div class="lab"><label for="cmuR${ti}">Tier ${ti+1} wall, under</label></div><select id="cmuR${ti}" class="cmu-r" data-ti="${ti}">${Array.from({length:m},(_,j)=>j+1).map(j=>`<option value="${j===cmuDef(m)?'':j+1}"${j===c?' selected':''}>Riser ${j}, between rows ${j} and ${j+1}${j===cmuDef(m)?' (default)':''}</option>`).join('')}</select>`;}).join(''):'')+(on?`<div class="lab">Tier 1 wall at the field tunnels and supervoms</div><div class="seg" role="group" aria-label="Tier 1 wall at the field tunnels and supervoms"><button type="button" data-cmusv="0" class="${P.cmuSv?'':'on'}" aria-pressed="${!P.cmuSv}">Solid</button><button type="button" data-cmusv="1" class="${P.cmuSv?'on':''}" aria-pressed="${!!P.cmuSv}">Open</button></div>`:'')+`<div id="cmuList">${cmuListHTML()}</div>`;}
@@ -3953,7 +3953,7 @@ function model3D(){const OFF=offPolys(),gone=goneAisles(M&&M.AL),out=[],edges=[]
         runs.forEach(([u0,u1])=>{const n=Math.max(1,Math.ceil((u1-u0)*L0/1.5)),t0=tS.length;for(let k=0;k<n;k++){const a=u0+(u1-u0)*k/n,b=u0+(u1-u0)*(k+1)/n;if(isOff(atP((a+b)/2,dm)))continue;
             box(tS,[at(a,dA),at(b,dA),at(b,dB),at(a,dB)],za,(r0.z+P.railH)/1000);}
           if(tS.length>t0)pS.push({a:t0,b:tS.length,name:`Sightline guard T${ti+1}-${zoneName(P,Lz.k,true)}`,meta:{ti,mark:`SG-T${ti+1}`,props:{Tier:ti+1,Stand:zoneName(P,Lz.k),Height:`${inchText(P.railH)} above the first tread`,Mounting:'side-mounted on the tier front',Code:'IBC 2024 1030.17.3'}}});});});
-      const col=[74,74,74];   /* solid dark grey, opaque (decision 320b) */
+      const col=[203,208,211];   /* light galvanized metal, opaque (424; was dark grey, 320b) */
       if(tS.length)out.push({name:`Tier ${ti+1} sightline guard (${inchText(P.railH)})`,kind:'guard',tri:tS,parts:pS,col,alpha:1});
       if(tA.length)out.push({name:`Tier ${ti+1} aisle-end guards (42 in)`,kind:'guard',tri:tA,parts:pA,col,alpha:1});});}
   /* raker beams (397): each beam's side profile swept across its width, square to the grid line; at a turning corner the steps follow the rows on both sides of the bend */
@@ -4018,11 +4018,11 @@ function v3Render(){if(V3.r){const sk=skyNow();V3.r.setClearColor(new THREE.Colo
    Only in the 3D view, its videos and the .html viewer; the PDF perspective sheets keep their clear background */
 const SKIES={mid:['#1E90FF','#80A8FF','#C9F6FF'],soft:['#35D6ED','#7AE5F5','#ADFAFF'],gold:['#4A90E2','#F7B7A3','#FFE29A']},skyNow=()=>SKIES[P.sky]||SKIES.mid;
 function skyMesh(C){const V=C.map(h=>new THREE.Vector3(...[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))),u={z:{value:V[0]},c:{value:V[1]},h:{value:V[2]},k:{value:new THREE.Vector2(1,1)},m:{value:new THREE.Matrix4()}},o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,1.,1.);}',fragmentShader:'varying vec2 q;uniform vec2 k;uniform mat4 m;uniform vec3 z,c,h;void main(){vec3 d=normalize(mat3(m)*vec3(q*k,-1.));float e=degrees(asin(clamp(d.y,-1.,1.)));vec3 g=e<20.?mix(h,c,clamp(e/20.,0.,1.)):mix(c,z,clamp((e-20.)/25.,0.,1.));float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;gl_FragColor=vec4((g+n)/255.,1.);}'}));o.name='Sky';o.frustumCulled=false;o.renderOrder=-999;o.onBeforeRender=(r,s,c)=>{const e=c.projectionMatrix.elements;u.k.value.set(1/e[0],1/e[5]);u.m.value.copy(c.matrixWorld);o.material.uniformsNeedUpdate=true;};return o;}
-/* decision 423: Material, Tier Colors or Concrete (replaces the one-colour option of 421). Concrete tones read from Joseph's photos: light grey precast seating, warmer raker beams, CMU walls with
-   block courses; the guards stay dark metal, the field and goalposts keep their colours. The surface is made here (cloudy tone, streaks on vertical faces, small air holes), no photo is used.
+/* decision 423: Material, Tier Colors or Concrete (replaces the one-colour option of 421). Concrete tones read from Joseph's photos: light grey precast seating, warmer raker beams;
+   the guards stay galvanized metal, the field and goalposts keep their colours. The surface is made here (cloudy tone, streaks on vertical faces, small air holes), no photo is used.
    One 4 m tile carries three patterns (red: clouds, green: grain and holes, blue: vertical streaks), laid in true size by position, so no unwrapping is needed.
    Saved with the project (P.mat). Only the picture changes: drawings and model downloads keep the tier colours */
-const CONC=[[/^Tier \d+$/,[190,188,184]],[/^Raker/,[197,187,173]],[/^Aisle steps/,[200,198,194]],[/^Floor plate.* edge$/,[118,116,112]],[/^Floor plate/,[178,176,172]],[/^Wheelchair platforms$/,[196,194,189]],[/^Vomitories/,[184,181,176]],[/^(CMU walls|Sun blocker)$/,[170,167,161]]],
+const CONC=[[/^Tier \d+$/,[190,188,184]],[/^Raker/,[197,187,173]],[/^Aisle steps/,[200,198,194]],[/^Floor plate.* edge$/,[100,98,95]],[/^Floor plate/,[150,148,144]],[/^Wheelchair platforms$/,[196,194,189]],[/^(Vomitories|Sun blocker)/,[184,181,176]]],
   matNow=()=>P.mat==='concrete'?'concrete':'tiers';
 function concTex(){if(V3.conc)return V3.conc;const n=1024,rnd=(s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;})(423),lat=(px,py)=>{const g=Array.from({length:px*py},rnd),q=t=>t*t*(3-2*t);return (x,y)=>{const u=x/n*px,v=y/n*py,i=Math.floor(u),j=Math.floor(v),a=q(u-i),b=q(v-j),i1=(i+1)%px,j1=(j+1)%py;return (g[j*px+i]*(1-a)+g[j*px+i1]*a)*(1-b)+(g[j1*px+i]*(1-a)+g[j1*px+i1]*a)*b;};},
     C=[[4,.42],[9,.27],[21,.18],[47,.13]].map(([p,w])=>[lat(p,p),w]),S=[[lat(70,3),.55],[lat(170,7),.45]],cv=document.createElement('canvas');cv.width=cv.height=n;const cx=cv.getContext('2d'),im=cx.createImageData(n,n),d=im.data,cl=v=>Math.max(0,Math.min(255,v)),grain=lat(256,256);
@@ -4038,7 +4038,7 @@ function concShader(sh,cmu){sh.uniforms.cT={value:concTex()};sh.vertexShader=sh.
      float bl=fract(sin(dot(floor(q),vec2(12.99,78.23)))*43758.5)-.5;k*=1.+.09*bl*clamp(.12/w.y-.4,0.,1.);k*=1.-.3*max(l.x,l.y);}`:'')+`
    diffuseColor.rgb*=k*(vec3(1.)+vec3(.02,.004,-.022)*(b*2.));}`);}
 function matApply(){if(!V3.grp)return;const on=matNow()==='concrete';V3.grp.traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.color||m.colorWrite===false)return;const c=CONC.find(q=>q[0].test(o.name));if(!c)return;if(!m.userData.c0)m.userData.c0=m.color.clone();
-  if(on)m.color.setRGB(...c[1].map(v=>v/255));else m.color.copy(m.userData.c0);if(!m.isMeshLambertMaterial||!!m.userData.conc===on)return;const cmu=/^(CMU|Sun)/.test(o.name);m.userData.conc=on;m.onBeforeCompile=on?sh=>concShader(sh,cmu):()=>{};m.customProgramCacheKey=()=>on?'conc'+(cmu?'B':''):'';m.needsUpdate=true;});}
+  if(on)m.color.setRGB(...c[1].map(v=>v/255));else m.color.copy(m.userData.c0);if(!m.isMeshLambertMaterial||!!m.userData.conc===on)return;const cmu=/^CMU/.test(o.name);m.userData.conc=on;m.onBeforeCompile=on?sh=>concShader(sh,cmu):()=>{};m.customProgramCacheKey=()=>on?'conc'+(cmu?'B':''):'';m.needsUpdate=true;});}
 function skyUI(){const c=SKIES[P.sky]?P.sky:'mid';document.querySelectorAll('[data-sky]').forEach(b=>{b.classList.toggle('on',b.dataset.sky===c);b.setAttribute('aria-pressed',b.dataset.sky===c);});}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sky]');if(!b)return;P.sky=b.dataset.sky;HIST.t=0;skyUI();v3Render();update();});
 function matUI(){skyUI();const c=matNow();document.querySelectorAll('[data-mat]').forEach(b=>{b.classList.toggle('on',b.dataset.mat===c);b.setAttribute('aria-pressed',b.dataset.mat===c);});}
@@ -7267,7 +7267,7 @@ function panelSum(i){try{const Sp=SPORTS[P.sport],n=P.tierCount,k0=GEO.find(k=>P
     ()=>{let a=0,t=0;for(let ti=0;ti<n;ti++){const v=vomEgress(ti);if(v){a+=v.act.length;t+=v.tun.length;}}const w=v=>imperial()?ftIn(v):L(v);const o=svOpt(),on=GEO.filter(k=>o[k].n),sv=on.length?` · supervoms ${on.map(k=>zoneName(P,k,true).replace(/EZ$/,'')+' '+svFix(o[k].n,midCount(A,0,k))).join(', ')}`:'';return `${a} voms ${w(A.vomW)} · ${t} field tunnels ${w(VTUN())}${sv}`;},
     ()=>`Middle sections ${Array.from({length:n},(_,t)=>midCount(A,t,'T')+'+'+midCount(A,t,'R')).join(' / ')} · aisles ${L(A.w)} · corner aisles ${Array.from({length:n},(_,t)=>cornN(P,t)).join(' / ')}`,
     ()=>!gridOK()?'No grid yet for round corners or curved bowls':P.sgrid===false?`Grid off · raker beams ${P.rakers===false?'off':'on'}`:`${structGrid().length} grid lines · dimensions ${P.sgdim===false?'off':'on'}`+(gridOK()?` · raker beams ${P.rakers===false?'off':'on'}`:''),
-    ()=>{const f=floorInfo(),v=LV();return (P.floor===false?'Plates off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete`)+` · CMU walls ${cmuOn()?'on':'off'}`+` · levels ${v.on?'on':'off'}, ${v.ref==='site'?'site':'project'} EL. ${elTxt(0).slice(4)} at ground`;},
+    ()=>{const f=floorInfo(),v=LV();return (P.floor===false?'Plates off':`${f.fp.length} plate${f.fp.length>1?'s':''} · ${f.t} concrete`)+` · levels ${v.on?'on':'off'}, ${v.ref==='site'?'site':'project'} EL. ${elTxt(0).slice(4)} at ground`;},
     ()=>{const u=w=>imperial()?Math.round(w/25.4)+'"':Math.round(w)+' mm',W=P.seatW||{};return `Chairback ${u(W.standard||0)}${imperial()?' · '+L(get('chairRaised'))+' raised':''} · bench ${u(W.bench||0)}`;},
     ()=>`C-value ${L(P.zt[0].z[k0].target)} · ${P.eyeMode==='stand'?'standing':'seated'}`,
     ()=>{const S=sunSite(),d=sunToday();return `${S.city==='Custom'?Math.abs(S.lat).toFixed(2)+'° '+(S.lat>=0?'N':'S'):S.city} · true north ${+(+(S.rot||0)).toFixed(4)}° · ${dtTxt(d)} ${hm(SUN.min).toUpperCase()} · sun ${SUN.on?'on':'off'}`;},
