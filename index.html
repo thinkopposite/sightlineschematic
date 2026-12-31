@@ -880,7 +880,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
           <button id="v3Stop" class="v3sec" disabled title="Stop rotating and return to the orientation it started from"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M3.5 3.5h9v9h-9z"/></svg>Stop</button></div>
         <div class="v3row"><span class="v3sl" id="v3slS">Speed</span><div class="seg v3spd" role="group" aria-labelledby="v3slS"><button data-v3s="40" title="One turn in 40 seconds; the tour and flyover take longer">Slow</button><button data-v3s="20" class="on" title="One turn in 20 seconds">Normal</button><button data-v3s="10" title="One turn in 10 seconds">Fast</button></div></div>
         <div class="v3row"><label class="v3sl" for="v3Mode">Motion</label><select id="v3Mode" title="What moves when you press Play"><optgroup label="Rotate"><option value="rot" selected>1. Stadium Rotates</option></optgroup>
-          <optgroup label="Camera"><option value="seat"><option value="seat">2. Seat View Tour</option><option value="fly">3. Aerial Fly-In to a Seat</option><option value="sky">4. SkyCam Flyover</option><option value="loop">5. Infinity Loop Flight</option></optgroup>
+          <optgroup label="Camera"><option value="seat">2. Seat View Tour</option><option value="fly">3. Aerial Fly-In to a Seat</option><option value="sky">4. SkyCam Flyover</option><option value="loop">5. Infinity Loop Flight</option></optgroup>
           <optgroup label="Building"><option value="build">6. Build-Up, Ground to Top Tier</option></optgroup>
           <optgroup label="First Person, American Football" id="v3FpG"><option value="qb20">7. Quarterback, Own 20-Yard Line</option><option value="qb50">8. Quarterback, 50-Yard Line</option><option value="qbr">9. Quarterback, Opponent's 20-Yard Line</option><option value="kick">10. Kicker, 40-Yard Line</option></optgroup></select></div>
         <div class="v3row" id="v3Opt" hidden></div><div class="v3row" id="v3Ang" hidden></div></div>
@@ -2742,7 +2742,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.30.08',REV_N='7670';
+const VERSION='2026.12.30.09',REV_N='7670';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
