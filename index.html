@@ -834,44 +834,13 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
     <details id="secBox" open><summary>Sections and accessible seating</summary><div id="secPanel"></div></details>
     <details id="egrBox" open><summary>Aisles and egress</summary><div class="tablewrap" style="max-height:none"><table id="egrTable" class="fixed"></table></div><p class="hint" id="egrHint"></p></details>
 
-    <p class="group">Sightlines</p>
-    <p class="hint" id="ctlHint" style="margin:-4px 0 10px"><span class="ctlmark">●</span> Orange dimensions are set by a control on the left. Hover a dimension or a control to see the pair; click a dimension to jump to its control.</p>
-    <div class="planhead sechead"><span class="bub">A</span><h3 id="secTitle">Section</h3>
-      <p class="capt" id="secCapt">Through the chosen side, true to scale. Every riser is solved to the C-value.</p>
-      <div><div class="seg" id="secTabs" role="group" aria-label="Section through"></div><div class="seg" id="modeTabs" role="group" aria-label="Sightline mode"><button data-mode="sit" class="on" aria-pressed="true">Sitting</button><button data-mode="stand" aria-pressed="false">Standing</button></div></div></div>
-    <div class="planhead cutrow" id="cutRow"><div><div class="seg" id="cutTabs" role="group" aria-label="Kind of cut"><button type="button" data-cut="bay">Between two grids</button><button type="button" data-cut="grid">On a radial grid</button><button type="button" data-cut="vom">Through an aisle / vom</button></div>
-        <div class="seg" id="cutPick" role="group" aria-label="Place of the cut"><button type="button" data-cutgo="-1" aria-label="Previous place" title="Previous place, counterclockwise">◀</button><select id="cutSel" aria-label="Place of the cut"></select><button type="button" data-cutgo="1" aria-label="Next place" title="Next place, clockwise">▶</button></div></div></div>
-    <div class="panel" id="section"></div>
-    <div class="legend">
-      <span><i style="background:var(--sl-ok);height:2px"></i>C-value at or above the minimum</span>
-      <span><i style="background:var(--sl-low);height:2px"></i>C-value below the minimum</span>
-      <span id="lgEye"><i style="background:var(--eye-sit);border-radius:50%;width:9px;height:9px"></i>Seated eye</span>
-      <span><i style="background:#FF1A1A;height:2px"></i>Point of focus line</span>
-      <span><i style="background:var(--pitch);height:8px"></i><b id="lgSurf" style="font-weight:inherit">Pitch</b></span>
-      <span><i style="background:var(--grass2);height:8px"></i>Buffer Zone</span>
-      <span><i id="lgT1" style="background:#444444;height:8px;border:1px solid var(--ink)"></i>Tier 1 bowl</span>
-      <span><i id="lgT2" style="background:#888888;height:8px;border:1px solid var(--ink)"></i>Tier 2 bowl</span>
-    </div>
-    <div class="planhead"><span class="bub">B</span><h3 id="detTitle">Sightline detail</h3>
-      <p class="capt">Tier 1, every row. C-value right of each head: lowest in blue, below the minimum in red.</p>
-      <div><div class="seg" id="detTabs" role="group" aria-label="Detail sightlines"><button data-dm="sit" class="on" aria-pressed="true">Sitting</button><button data-dm="stand" aria-pressed="false">Standing</button></div></div></div>
-    <div class="panel" id="detail"></div>
-    <div id="det2Wrap"><div class="planhead"><span class="bub">C</span><h3 id="det2Title">Sightline detail: Tier 2</h3>
-      <p class="capt">Tier 2, every row, at the same scale as Tier 1. The point of focus is off to the left.</p></div>
-    <div class="panel" id="detail2"></div></div>
-    <div id="det3Wrap" hidden><div class="planhead"><span class="bub" id="bubD3">D</span><h3 id="det3Title">Sightline detail: Tier 3</h3>
-      <p class="capt">Tier 3, every row, at the same scale as Tier 1. The point of focus is off to the left.</p></div>
-    <div class="panel" id="detail3"></div></div>
-    <div id="junWrap" hidden><div class="planhead"><span class="bub" id="bubJ">E</span><h3 id="junTitle">Tier junction</h3>
-      <p class="capt">The top of each tier and the bottom of the tier above, cut through the wheelchair platform: heights and distances between the tiers.</p></div>
-    <div id="junction"></div></div>
-
     <p class="group">Bowl</p>
-    <div class="planhead planhead2"><span class="bub" id="bubPlan">E</span><h3 id="planTitle">Plan</h3>
+    <div class="planhead planhead2"><span class="bub" id="bubPlan">A</span><h3 id="planTitle">Plan</h3>
       <p class="capt" id="planCap">Stands coloured by seat type, with buffer depths and row numbers.</p>
       <div><div class="seg" id="planTabs" role="group" aria-label="Plan view"><button data-plan="bowl" aria-pressed="true" class="on">Bowl plan</button></div><div class="seg"><button id="seatTog" aria-pressed="false" title="Draw every seat at its true width (screen only)">Show seats</button></div><div class="seg"><button id="aisAddTog" aria-pressed="false" title="Then click on the bowl plan where the new aisle should go">Add aisle</button></div><div class="seg"><button id="gridAddTog" data-ga="add" aria-pressed="false" title="Then click on the bowl plan where the new grid line should go">Add corner grid line</button></div><div class="seg" id="pzCtl" role="group" aria-label="Zoom"><button data-pz="out" aria-label="Zoom out" title="Zoom out">−</button><button data-pz="fit" title="Fit the whole plan" id="pzVal">100%</button><button data-pz="in" aria-label="Zoom in" title="Zoom in">+</button></div></div></div>
     <div class="panel" id="plan" title="Mouse wheel or pinch to zoom about the pointer; drag to pan when zoomed in"></div>
-    <div class="planhead"><span class="bub" id="bub3d">G</span><h3>3D view</h3>
+    <p class="hint" id="planLvNote" hidden></p><p class="hint" id="planNote"></p>
+    <div class="planhead"><span class="bub" id="bub3d">B</span><h3>3D view</h3>
       <p class="capt" id="v3Note">Live model of the bowl. Drag to rotate, right-drag (two fingers) to pan, scroll (pinch) to zoom. Click (tap) a section's back rows to add or remove its wheelchair platform, its front rows to switch it off, and an open section to switch it back on.</p>
       </div>
     <div id="v3Tabs" class="v3bar" role="toolbar" aria-label="3D view tools">
@@ -906,6 +875,39 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
       <tr><td>What is included</td><td>All four downloads carry everything switched on in the 3D view: seating tiers, aisle steps, vomitories, tunnels and SuperVoms, wheelchair platforms and units, railings, raker beams, columns, floor beams, floor plates, the exterior glass wall, the glass walls between the tiers, the field with its buffer zone, and the goals. The field's line markings are in the .glb and the 3D viewer only. The sky is not included.</td></tr>
       <tr><td>Sun path and shadows</td><td>The 3D viewer has its own sun controls: date, time, Play the day, true north, shadow strength, and the sun path on or off. The .glb, .ifc and .3dm carry the sun path, compass, sun and shadows as fixed geometry for the date and time set in 10. Site / Solar Path, in their own group or layer. To leave them out, turn the sun off there before downloading.</td></tr>
       <tr><td>Units, origin</td><td>Metres; origin at the centre of the field at field level; Z up (glTF: Y up, converted by the viewer). Switched-off sections are left out of .glb, .ifc and .3dm.</td></tr></tbody></table></details>
+    <p class="group">Sightlines</p>
+    <p class="hint" id="ctlHint" style="margin:-4px 0 10px"><span class="ctlmark">●</span> Orange dimensions are set by a control on the left. Hover a dimension or a control to see the pair; click a dimension to jump to its control.</p>
+    <div class="planhead sechead"><span class="bub">C</span><h3 id="secTitle">Section</h3>
+      <p class="capt" id="secCapt">Through the chosen side, true to scale. Every riser is solved to the C-value.</p>
+      <div><div class="seg" id="secTabs" role="group" aria-label="Section through"></div><div class="seg" id="modeTabs" role="group" aria-label="Sightline mode"><button data-mode="sit" class="on" aria-pressed="true">Sitting</button><button data-mode="stand" aria-pressed="false">Standing</button></div></div></div>
+    <div class="planhead cutrow" id="cutRow"><div><div class="seg" id="cutTabs" role="group" aria-label="Kind of cut"><button type="button" data-cut="mid">50-yard line</button><button type="button" data-cut="bay">Between two grids</button><button type="button" data-cut="grid">On a radial grid</button><button type="button" data-cut="vom">Through an aisle / vom</button></div>
+        <div class="seg" id="cutPick" role="group" aria-label="Place of the cut"><button type="button" data-cutgo="-1" aria-label="Previous place" title="Previous place, counterclockwise">◀</button><select id="cutSel" aria-label="Place of the cut"></select><button type="button" data-cutgo="1" aria-label="Next place" title="Next place, clockwise">▶</button></div></div></div>
+    <div class="panel" id="section"></div>
+    <div class="legend">
+      <span><i style="background:var(--sl-ok);height:2px"></i>C-value at or above the minimum</span>
+      <span><i style="background:var(--sl-low);height:2px"></i>C-value below the minimum</span>
+      <span id="lgEye"><i style="background:var(--eye-sit);border-radius:50%;width:9px;height:9px"></i>Seated eye</span>
+      <span><i style="background:#FF1A1A;height:2px"></i>Point of focus line</span>
+      <span><i style="background:var(--pitch);height:8px"></i><b id="lgSurf" style="font-weight:inherit">Pitch</b></span>
+      <span><i style="background:var(--grass2);height:8px"></i>Buffer Zone</span>
+      <span><i id="lgT1" style="background:#444444;height:8px;border:1px solid var(--ink)"></i>Tier 1 bowl</span>
+      <span><i id="lgT2" style="background:#888888;height:8px;border:1px solid var(--ink)"></i>Tier 2 bowl</span>
+    </div>
+    <div class="planhead"><span class="bub">D</span><h3 id="detTitle">Sightline detail</h3>
+      <p class="capt">Tier 1, every row. C-value right of each head: lowest in blue, below the minimum in red.</p>
+      <div><div class="seg" id="detTabs" role="group" aria-label="Detail sightlines"><button data-dm="sit" class="on" aria-pressed="true">Sitting</button><button data-dm="stand" aria-pressed="false">Standing</button></div></div></div>
+    <div class="panel" id="detail"></div>
+    <div id="det2Wrap"><div class="planhead"><span class="bub">E</span><h3 id="det2Title">Sightline detail: Tier 2</h3>
+      <p class="capt">Tier 2, every row, at the same scale as Tier 1. The point of focus is off to the left.</p></div>
+    <div class="panel" id="detail2"></div></div>
+    <div id="det3Wrap" hidden><div class="planhead"><span class="bub" id="bubD3">F</span><h3 id="det3Title">Sightline detail: Tier 3</h3>
+      <p class="capt">Tier 3, every row, at the same scale as Tier 1. The point of focus is off to the left.</p></div>
+    <div class="panel" id="detail3"></div></div>
+    <div id="junWrap" hidden><div class="planhead"><span class="bub" id="bubJ">E</span><h3 id="junTitle">Tier junction</h3>
+      <p class="capt">The top of each tier and the bottom of the tier above, cut through the wheelchair platform: heights and distances between the tiers.</p></div>
+    <div id="junction"></div></div>
+
+    <p class="group">Enlarged plan</p>
     <div class="planhead"><span class="bub" id="bubEnl">G</span><h3 id="enlTitle">Enlarged plan: typical section</h3>
       <p class="capt">One section at true seat width: seats, end-seat space, aisles and clear width between rows.</p>
       <div><div class="seg" id="enlTabs" role="group" aria-label="Enlarged section"></div></div></div>
@@ -914,7 +916,6 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
       <p class="capt">The sections round one corner at true seat width, with seat numbers. North-west by default. Every tier is drawn at the same scale.</p>
       <div><div class="seg" id="enlcTabs" role="group" aria-label="Enlarged corner"></div></div></div>
     <div class="panel" id="enlc" hidden></div>
-    <p class="hint" id="planLvNote" hidden></p><p class="hint" id="planNote"></p>
 
     <p class="group">Schedules</p>
     <details id="countBox" open><summary>Seat count and C-value by row</summary>
@@ -1722,7 +1723,7 @@ function gapsOf(P){const Q=Object.assign({},P,{tierCount:3}),g={};
     g[k][ti]=lo.length&&up?(up.x-(lo[lo.length-1].x+lo[lo.length-1].T))/1000:P.zt[ti].z[k].gap;}}return g;}
 function alignUpperTiers(P){P.zt.forEach((t,i)=>{if(i)GEO.forEach(k=>{t.z[k].X=null;t.z[k].Xr=null;});});}
 function keepGaps(P,g){for(let ti=1;ti<3;ti++)for(const k of GEO)Object.assign(P.zt[ti].z[k],{X:null,Xr:null,gap:g[k][ti]});pinUpperTiers(P);}
-function fixP(P){if(P.cut&&!(['bay','grid','vom'].includes(P.cut.m)&&P.cut.x&&typeof P.cut.x==='object'&&Object.values(P.cut.x).every(v=>Number.isFinite(v))))delete P.cut;if(!P.aisRev){Object.values(P.aisEd||{}).forEach(E=>{if(E&&!E.nb&&((E.rm||[]).length||(E.add||[]).length))E.nb={rm:(E.rm||[]).slice(),add:(E.add||[]).slice()};});P.aisRev=1;}   /* a project saved before decision 381 keeps the section numbers it was saved with */if(P.topArc&&P.topArc.nS==null){const z=(P.zt&&P.zt[(P.tierCount||1)-1]||{}).z||{},tq=((z.T||{}).tread||864)/1000;P.topArc.nS=Math.round((+P.topArc.S||0)/tq);P.topArc.nE=Math.round((+P.topArc.E||0)/tq);delete P.topArc.S;delete P.topArc.E;}   /* decision 329c: setbacks kept in treads */if(!SPORTS[P.sport])P.sport=SPORTS[LEGACY_SPORT[P.sport]]?LEGACY_SPORT[P.sport]:'ncaafb';if(!FIELD_SPORTS.includes(P.sport))P.sport='ncaafb';if(!P.bulge||typeof P.bulge!=='object')P.bulge={S:0,E:0};['S','E'].forEach(k=>{P.bulge[k]=Math.max(0,Math.min(k==='S'?7.62:6.096,+P.bulge[k]||0));});if((P.bulge.S>0||P.bulge.E>0)&&Array.isArray(P.zt))P.zt.forEach(t=>{if(t)t.corners='round';});   /* a curved bowl always has round corners (decision 315) */   /* sidelines up to 25 ft (7.6 m), end stands 20 ft (6.1 m) (decision 145) */   /* court and rink sports are out of scope (decision 81) */const d=defaults();if(P.ais&&P.ais.mode==='loss')P.ais.mode='layout';if(!Array.isArray(P.rowMax))P.rowMax=[80,80,80];P.rowMax=[0,1,2].map(i=>Math.max(3,Math.min(80,Math.round(+P.rowMax[i]||80))));   /* row limits per tier for sizing (decision 185) */
+function fixP(P){if(P.cut&&!(['mid','bay','grid','vom'].includes(P.cut.m)&&P.cut.x&&typeof P.cut.x==='object'&&Object.values(P.cut.x).every(v=>Number.isFinite(v))))delete P.cut;if(!P.aisRev){Object.values(P.aisEd||{}).forEach(E=>{if(E&&!E.nb&&((E.rm||[]).length||(E.add||[]).length))E.nb={rm:(E.rm||[]).slice(),add:(E.add||[]).slice()};});P.aisRev=1;}   /* a project saved before decision 381 keeps the section numbers it was saved with */if(P.topArc&&P.topArc.nS==null){const z=(P.zt&&P.zt[(P.tierCount||1)-1]||{}).z||{},tq=((z.T||{}).tread||864)/1000;P.topArc.nS=Math.round((+P.topArc.S||0)/tq);P.topArc.nE=Math.round((+P.topArc.E||0)/tq);delete P.topArc.S;delete P.topArc.E;}   /* decision 329c: setbacks kept in treads */if(!SPORTS[P.sport])P.sport=SPORTS[LEGACY_SPORT[P.sport]]?LEGACY_SPORT[P.sport]:'ncaafb';if(!FIELD_SPORTS.includes(P.sport))P.sport='ncaafb';if(!P.bulge||typeof P.bulge!=='object')P.bulge={S:0,E:0};['S','E'].forEach(k=>{P.bulge[k]=Math.max(0,Math.min(k==='S'?7.62:6.096,+P.bulge[k]||0));});if((P.bulge.S>0||P.bulge.E>0)&&Array.isArray(P.zt))P.zt.forEach(t=>{if(t)t.corners='round';});   /* a curved bowl always has round corners (decision 315) */   /* sidelines up to 25 ft (7.6 m), end stands 20 ft (6.1 m) (decision 145) */   /* court and rink sports are out of scope (decision 81) */const d=defaults();if(P.ais&&P.ais.mode==='loss')P.ais.mode='layout';if(!Array.isArray(P.rowMax))P.rowMax=[80,80,80];P.rowMax=[0,1,2].map(i=>Math.max(3,Math.min(80,Math.round(+P.rowMax[i]||80))));   /* row limits per tier for sizing (decision 185) */
   if(P.eyeRev===3&&P.eye){const w=P.eye.wcOff;if(Math.abs(w-36*25.4)<1||Math.abs(w-915)<1)P.eye.wcOff=w>914.5&&w<915.5?760:30*25.4;P.eyeRev=EYE_REV;}   /* rev 4: only the old 36 in default moves to 30 in; other eye values kept */
   if(P.eyeRev===4&&P.eye){if(Math.abs(P.eye.stH-63.5*25.4)<1)P.eye.stH=63.45*25.4;P.eye.stHead=67.65*25.4;P.eye.stSh=55.65*25.4;P.eyeRev=EYE_REV;}   /* rev 5: Exhibit B standing values */
   if(P.eyeRev!==EYE_REV){P.eye=eyeDefaults();P.eyeRev=EYE_REV;}P.eye=Object.assign(eyeDefaults(),P.eye||{});delete P.eye.bnFront;if(P.eyeMode!=='stand')P.eyeMode='sit';
@@ -2750,7 +2751,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2027.01.01.04',REV_N='7991';
+const VERSION='2027.01.01.05',REV_N='8000';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3038,7 +3039,7 @@ function renderControls(){
     +'<div class="seg stack" style="margin-top:16px"><button id="quickCalc" class="primary" title="Sets the rows of each tier so the bowl holds the target seats, from the sport and the tier count">Size the bowl</button><button id="luckyCalc" title="Tries 1, 2 and 3 tiers, both upper tier positions and every row split; picks the shortest farthest viewing distance that meets the target, the C-values and the code checks">Try 1, 2 and 3 tiers for me</button></div>'
     +'</section>';   /* decision 231: requirements, then an initial configuration */   /* target seats first (decision 190) */
   /* step Field removed (decision 292): units follow the sport and the field is always north up, so it had nothing to set */
-  h+=step(2,'Bowl','Slab and corners for the whole bowl (tiers set above).');
+  h+=step(2,'Bowl Configuration','Slab and corners for the whole bowl (tiers set above).');
   h+=`<div class="lab">Precast thickness: <b style="color:var(--ink)">${L(slabT())}</b></div><p class="hint" style="margin:2px 0 0">Standard for every precast bowl unit (treads and risers), vomitory wall and header wall.</p>`;
   if(zoned(P)){
     h+='<div class="lab lab-inline">Side profiles: <b style="color:var(--ink)">All four sides match</b></div>';
@@ -3070,12 +3071,12 @@ function renderControls(){
       +`<p class="hint">Both setbacks are counted in treads (${L(P.zt[tt-1].z.T.tread)} each) on plan beyond the back of row ${P.zt[tt-1].z.T.rows}, the tier's own top row; 0 is a level top. The top edge of Tier ${tt} stays at its ${P.zt[tt-1].z.T.rows} rows at the ends of each stand and is pushed out by the setback at the ${fl?'50-yard line':'halfway line'} and the centre line, on an arc through both ends (as the curved bowl does at the front). The extra rows end row by row at the arc. Seats, egress, the plan and the 3D model follow.</p>`;}
   h+='</section>';
   EDIT.tier=Math.min(EDIT.tier,P.tierCount-1);const ti=EDIT.tier,T=P.zt[ti];
-  h+=step(3,'Tiers / Rows','Seats, rows, depths and C-value, tier by tier.')+'<div class="tabs" role="tablist">'+Array.from({length:P.tierCount},(_,i)=>`<button role="tab" data-et="${i}" class="${i===ti?'on':''}" aria-selected="${i===ti}">Tier ${i+1}</button>`).join('')+'</div>';
+  h+=step(3,'Bowl Tiers / Rows','Seats, rows, depths and C-value, tier by tier.')+'<div class="tabs" role="tablist">'+Array.from({length:P.tierCount},(_,i)=>`<button role="tab" data-et="${i}" class="${i===ti?'on':''}" aria-selected="${i===ti}">Tier ${i+1}</button>`).join('')+'</div>';
   h+='<div class="tier">';
   const G=groups(P,ti);EDIT.g=Math.min(EDIT.g,G.length-1);
   if(G.length>1)h+='<div class="tabs sub" role="tablist">'+G.map((g,i)=>`<button role="tab" data-eg="${i}" class="${i===EDIT.g?'on':''}" aria-selected="${i===EDIT.g}">${groupName(P,ti,g).replace(/ \(.*\)/,'')}</button>`).join('')+'</div>';
   h+=`<p class="zhead">${groupName(P,ti,G[EDIT.g])}</p>`+zoneEditor(ti,G[EDIT.g])+'</div></section>';
-  h+=step(4,'Vomitories / SuperVom / Tunnels','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';   /* decision 358: Vomitories / Tunnels before Aisles / Seating sections */
+  h+=step(4,'Vomitory / SuperVom / Tunnel','Where aisles meet the cross aisle: visibility, widths and egress per vom.')+vomStepHTML()+'</section>';   /* decision 358: Vomitories / Tunnels before Aisles / Seating sections */
   h+=step(5,'Aisles / Seating sections','Aisle spacing to code and the egress check.')+aisEditor()+'</section>';
   h+=step(6,'Grids / Structure','The structural grid on the bowl plan; raker beams, columns and floor beams in the sections and the 3D view.')+gridStepHTML()+'</section>';   /* decision 396 */
   h+=step(7,'Floor plate','One concrete slab per tier: ground level, then the top tread of each tier below an upper tier.')+floorStepHTML()+'</section>';   /* decision 360 */
@@ -3244,7 +3245,7 @@ function SecDim0(X,Y,fs,frame,vs){   /* frame [W,H]: text never leaves the drawi
   const hard=[],segX=(p,q)=>{const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),A=[p[0],p[1]],B=[p[2],p[3]],C=[q[0],q[1]],D=[q[2],q[3]],d1=d(A,B,C),d2=d(A,B,D),d3=d(C,D,A),d4=d(C,D,B);return d1*d2<0&&d3*d4<0;};
   const pd=fs*.12,hit=b=>(frame&&(b[0]<0||b[1]<0||b[2]>frame[0]||b[3]>frame[1]))||segs.some(q=>segHit(b,q))||boxes.some(o=>b[0]-pd<o[2]&&b[2]+pd>o[0]&&b[1]-pd<o[3]&&b[3]+pd>o[1]);   // a little clearance between texts
   const L_=(x0,y0,x1,y1,w)=>`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${c}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`;
-  const K={
+  const K={boxes,
     ln(x0,z0,x1,z1,w=.5){g+=L_(+X(x0),+Y(z0),+X(x1),+Y(z1),w);return K;},
     avoid(x0,z0,x1,z1){segs.push([+X(x0),+Y(z0),+X(x1),+Y(z1)]);return K;},
     avoidPoly(pts,closed=true){for(let i=0;i<pts.length-(closed?0:1);i++){const a=pts[i],b=pts[(i+1)%pts.length];K.avoid(a[0],a[1],b[0],b[1]);hard.push(segs[segs.length-1]);}return K;},
@@ -3332,7 +3333,7 @@ let VCID=0;
 function vomClip(ops,X,Y,W,H){if(!ops||!ops.length)return {defs:'',attr:''};const id='vc'+(++VCID),d=`M-10 -10H${(W+10).toFixed(0)}V${(H+10).toFixed(0)}H-10Z`+ops.map(op=>{let q=op.map(([x,z])=>[+X(x),+Y(z)]);const a=q.reduce((t,p,i)=>{const n=q[(i+1)%q.length];return t+p[0]*n[1]-n[0]*p[1];},0);if(a>0)q=q.reverse();return 'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';}).join('');   /* the hole wound against the outer rectangle, so it holds under the nonzero rule too (svg2pdf) */
   return {defs:`<defs><clipPath id="${id}"><path clip-rule="evenodd" fill-rule="evenodd" d="${d}"/></clipPath></defs>`,attr:` clip-path="url(#${id})"`};}
 function secExtras(rows,ti,X,Y,o,xe){const IN=25.4,tr=rows.filter(r=>r.tier===ti),skip=new Set(),ops=[],oskip=new Set();let s='',top='';if(!o.cut)return {s,top,skip,ops,oskip};
-  const pg=wcTier(ti)&&!secPlain(o.cut)?secPlat(tr):null;   /* 'sv': the plain views, SuperVom only (decision 352) */   // platforms at the concourses only (decision 140)
+  const pg=wcTier(ti)&&(o.cut==='at'?!!secCut(o.zone)&&platAt(o.zone,ti,secCut(o.zone).x):o.cut!=='sv')?secPlat(tr):null;   /* 'sv': the plain views, SuperVom only (decision 352) */   // platforms at the concourses only (decision 140)
   for(const v of secOps(o,ti)){if(tr.length>v.s+v.k){const sl=slabT(),hd=VHEAD(),t=vomWall(),xs0=tr[v.s].x,xt=tr[v.s+v.k].x,zk=tr[v.s+v.k].z,zf=v.floor;
     for(let j=0;j<v.k;j++){skip.add(tr[v.s+j]);oskip.add(tr[v.s+j]);}
     const wall=[[xs0,zf],...Array.from({length:v.k+1},(_,j)=>[tr[v.s+j].x,tr[v.s+j].z+hd]),[xt,zf]];
@@ -3415,29 +3416,31 @@ function softWalls(rows){if(cmuOn()&&P.tierCount>1)return [];const out=[],t=slab
 /* 438: a 6 in (150 mm) glass wall between the tiers, all round: from the concourse floor up to the underside of the upper tier's row 2 tread, in line with that tier's second riser (row 2 to row 3) */
 function glassWalls(rows){if(P.tglass===false)return [];const out=[],t=slabT(),nT=Math.max(-1,...rows.map(r=>r.tier));for(let k=1;k<=nT;k++){const lo=rows.filter(r=>r.tier===k-1),up=rows.filter(r=>r.tier===k);if(!lo.length||up.length<3)continue;
   const x=up[2].x,u=lo.filter(r=>r.x<=x+1).pop()||lo[0],z0=u.z,z1=up[1].z-t;if(z1-z0>25)out.push({k,x0:x,x1:x+t,z0,z1});}return out;}
-function glassSvg(rows,X,Y,ks){return glassWalls(rows||[]).filter(w=>!ks||ks.includes(w.k)).map(w=>`<polygon class="tglass" points="${[[w.x0,w.z0],[w.x1,w.z0],[w.x1,w.z1],[w.x0,w.z1]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${(cmP('glass').col||{}).out||'#8CCBD6'}" fill-opacity=".7" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>Glass wall, ${L(w.x1-w.x0)}, ${L(w.z1-w.z0)} high</title></polygon>`).join('');}
+function glassSvg(rows,X,Y,ks,bx){return glassWalls(rows||[]).filter(w=>!ks||ks.includes(w.k)).map(w=>({w,p:clipBox([[w.x0,w.z0],[w.x1,w.z0],[w.x1,w.z1],[w.x0,w.z1]],bx)})).filter(q=>q.p.length>2).map(({w,p})=>`<polygon class="tglass" points="${p.map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${(cmP('glass').col||{}).out||'#8CCBD6'}" fill-opacity=".7" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>Glass wall, ${L(w.x1-w.x0)}, ${L(w.z1-w.z0)} high</title></polygon>`).join('');}
 /* 466: a convex outline cut to the drawing area [x0, x1, z0, z1], so the structure never runs past the frame of a detail onto the sheet */
 function clipBox(p,b){if(!b)return p;[[0,b[0],1],[0,b[1],-1],[1,b[2],1],[1,b[3],-1]].forEach(([a,v,g])=>{const q=[];p.forEach((c,i)=>{const n=p[(i+1)%p.length],u=(c[a]-v)*g,w=(n[a]-v)*g;if(u>=0)q.push(c);if((u>0&&w<0)||(u<0&&w>0)){const t=u/(u-w);q.push([c[0]+(n[0]-c[0])*t,c[1]+(n[1]-c[1])*t]);}});p=q;});return p;}
-const secBox=(o,fs,X0,X1,Z0,Z1)=>[X0,X1,secRingOn(o.zone||P.sec)?Z0+secRingT(o,fs)*4.95:Z0,Z1];   /* above the row of grid bubbles */
+const secBox=(o,fs,X0,X1,Z0,Z1)=>[X0,X1,Z0,Z1-secRingH(o,fs)];   /* below the row of grid bubbles */
 function floorSvg(rows,X,Y,lab,only,bx){if(P.floor===false||!rows||!rows.length)return '';let h='';
   floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;const fp=clipBox([[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]],bx);if(fp.length<3)return;h+=`<polygon points="${fp.map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${floorCol(f.k)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
     if(lab)h+=`<text x="${X(f.x0+lab.g)}" y="${(+Y(f.z)+lab.fz*1.25).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${floorTx()}${f.k?', '+floorName(f.k).toLowerCase().replace('tier','Tier'):''}</text>`;});return h;}
-/* 465: the ring grid lines (A, B, C ...) in every section view: one line along each column row, from a bubble under the drawing up to the seating, with the distances between them over the bubbles.
-   Same letters as on the plans; follows the two grid switches of step 6. secRingH: the height to add under the drawing */
+/* 465: the ring grid lines (A, B, C ...) in every section view: one line along each column row, from a bubble on top of the drawing down to the floor, with the distances between them under the bubbles.
+   Same letters as on the plans; follows the two grid switches of step 6. secRingH: the height to add on top */
 const secRingOn=zone=>P.sgrid!==false&&gridOK()&&ZR[zone]&&ZR[zone].length>0,secRingT=(o,fs)=>PT(6,TP(o,10,fs*.98));
-const secRingH=(o,fs)=>secRingOn(o.zone||P.sec)?secRingT(o,fs)*4.7:0;
-function secRings(o,fs,X,Y,X0,X1,Z0){const z=o.zone||P.sec;if(!secRingOn(z))return '';const all=ZR[z],T=secRingT(o,fs),r=T*1.2,f=v=>(+v).toFixed(1),m=T*.3,zb=Z0+T*.6+r,zd=zb+r+T*.55,dash=[fs*1.2,fs*.25,fs*.25,fs*.25].map(f).join(' '),w=(fs*.022).toFixed(2),top=x=>Math.max(...all.filter(q=>x>=q.x-1&&x<=q.x+q.T+1).map(q=>q.z),0);let h='';
-  const dm=P.sgdim!==false&&!o.win;   /* the junction sheets have a fixed window: bubbles only, the distances are on the bowl and tier sections */
-  const A=supRows(all,colL(),1).map((q,i)=>({x:q.x,n:GRIDL(i)})).filter(q=>q.x-r>X0+m&&q.x+r<X1-m);
-  A.forEach((q,i)=>{h+=`<line x1="${X(q.x)}" y1="${f(+Y(zb)-r)}" x2="${X(q.x)}" y2="${Y(Math.max(top(q.x),zd+T))}" stroke="var(--ink)" stroke-width="${w}" stroke-dasharray="${dash}"/><circle cx="${X(q.x)}" cy="${Y(zb)}" r="${f(r)}" fill="var(--panel,#fff)" stroke="var(--ink)" stroke-width="${(fs*.03).toFixed(2)}"><title>Grid line ${q.n}</title></circle><text x="${X(q.x)}" y="${f(+Y(zb)+T*.35)}" font-size="${f(T)}" fill="var(--ink)" text-anchor="middle">${q.n}</text>`;
+const secRingH=(o,fs)=>secRingOn(o.zone||P.sec)?secRingT(o,fs)*5.6:0;
+/* zb: where the lines end below. The bubbles stand in a row along the top of the drawing (469; were below it), the distances under them, outside every other dimension */
+function secRings(o,fs,X,Y,X0,X1,Z1,zEnd,K){const z=o.zone||P.sec;if(!secRingOn(z))return '';const T=secRingT(o,fs),r=T*1.2,f=v=>(+v).toFixed(1),m=T*.3,zb=Z1-T*.6-r,zd=zb-r-T*1.45,dash=[fs*1.2,fs*.25,fs*.25,fs*.25].map(f).join(' '),w=(fs*.022).toFixed(2);let h='';
+  const dm=P.sgdim!==false&&!o.win,A=secRingX(z,X0+r+m,X1-r-m);   /* the junction sheets have a fixed window: bubbles only, the distances are on the bowl and tier sections */
+  A.forEach((q,i)=>{{const x=+X(q.x),y1=+Y(zEnd),g=T*.12;let y=+Y(zb)+r;[...((K&&K.boxes)||[]).filter(b=>x>b[0]-g&&x<b[2]+g&&b[3]>y&&b[1]<y1).sort((a,b)=>a[1]-b[1]),[0,y1+g,0,y1+g]].forEach(b=>{const e=b[1]-g;if(e-y>T*.2)h+=`<line x1="${f(x)}" y1="${f(y)}" x2="${f(x)}" y2="${f(e)}" stroke="var(--ink)" stroke-width="${w}" stroke-dasharray="${dash}"/>`;y=Math.max(y,b[3]+g);});}   /* the line opens at every number and spectator it would cross */
+    h+=`<circle cx="${X(q.x)}" cy="${Y(zb)}" r="${f(r)}" fill="var(--panel,#fff)" stroke="var(--ink)" stroke-width="${(fs*.03).toFixed(2)}"><title>Grid line ${q.n}</title></circle><text x="${X(q.x)}" y="${f(+Y(zb)+T*.35)}" font-size="${f(T)}" fill="var(--ink)" text-anchor="middle">${q.n}</text>`;
     if(dm&&A.length>1)h+=`<line x1="${f(+X(q.x)-T*.3)}" y1="${f(+Y(zd)+T*.3)}" x2="${f(+X(q.x)+T*.3)}" y2="${f(+Y(zd)-T*.3)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
     const n=A[i+1];if(!dm||!n)return;h+=`<line x1="${X(q.x)}" y1="${Y(zd)}" x2="${X(n.x)}" y2="${Y(zd)}" stroke="var(--ink)" stroke-width="0.8" vector-effect="non-scaling-stroke"/><text x="${f((+X(q.x)+ +X(n.x))/2)}" y="${f(+Y(zd)-T*.4)}" font-size="${f(T)}" fill="var(--ink)" text-anchor="middle">${L(n.x-q.x)}</text>`;});
   return `<g class="secring">${h}</g>`;}
+const secRingX=(z,a,b)=>secRingOn(z)?supRows(ZR[z],colL(),1).map((q,i)=>({x:q.x,n:GRIDL(i)})).filter(q=>q.x>a&&q.x<b):[];
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
   const X1=maxX+2500+(LV().on?9000:0),X0=Math.min(-8000,rows[0].x-10000,-0.16*(X1+8000)),W=X1-X0,fs=o.fs||W/80,dot=o.fs?fs*.16:W/450;   /* room for the level heads (362) */
-  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4+Math.max(0,secRingH(o,fs)-fs*1.6)),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut&&!secPlain(o.cut)?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
+  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4),Z1=secRingH(o,fs)+Math.max(maxZ+fs*(SWG?3.4+2.3*(nT+1):7),o.cut&&!secPlain(o.cut)?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
   const X=x=>(x-X0).toFixed(0),Y=z=>(Z1-z).toFixed(0),K=SecDim(X,Y,fs*.9,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:PT(8,T9(o,null))});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" data-fs="${fs.toFixed(2)}" role="img" aria-label="Bowl section with sightlines">`;
   const GS=imperial()?20*304.8:5000;
@@ -3470,9 +3473,9 @@ function drawSection0(rows,o={}){
   tiers.forEach(ti=>{if(!ti)return;const f=rows.find(r=>r.tier===ti),lb=rows.filter(r=>r.tier===ti-1).pop();if(!f||!lb)return;   // clear height under the leg wall
     const zb=f.z-LEG2,cx0=lb.x+lb.T,cx1=Math.max(cx0+4000,f.x),lw=cx0+fs*.3+TP(o,10,fs*.62)*.56*14,x=onMaj(Math.max(cx1,lw)+fs*1.6),c=zb-lb.z;if(c<=0)return;   // on the next major gridline past the concourse end, clear of its label (decision 187)
     K.dim([x,lb.z],[x,zb],{lab:'Clearance',val:L(c),ref:'headroom',ctl:'RISE:'+ti,ea:[lb.x+lb.T,lb.z],eb:[f.x+slabT(),zb],fill:c<P.minHead-0.5?'var(--fail)':null,side:-1});});
-  chainDims(rows,tiers,fs*.9,K);s+=K.out();
+  secRingX(o.zone||P.sec,X0,X1).forEach(q=>K.avoid(q.x,0,q.x,Z1));chainDims(rows,tiers,fs*.9,K);s+=K.out();
   s+=`<line x1="${X(0)}" y1="${+Y(0)+band}" x2="${X(0)}" y2="${+Y(0)-fs*1.6}" stroke="${FOCAL}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>`;
-  s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${dot*1.8}" fill="var(--ink)"/><text x="${X(0)}" y="${(+Y(0)+band+fs*1.05).toFixed(0)}" font-size="${PT(6,TP(o,10,fs*.85))}" fill="var(--ink)" text-anchor="middle">Point of focus</text>`+secRings(o,fs,X,Y,X0,X1,Z0)+'</svg>';
+  s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${dot*1.8}" fill="var(--ink)"/><text x="${X(0)}" y="${(+Y(0)+band+fs*1.05).toFixed(0)}" font-size="${PT(6,TP(o,10,fs*.85))}" fill="var(--ink)" text-anchor="middle">Point of focus</text>`+secRings(o,fs,X,Y,X0,X1,Z1,0,K)+'</svg>';
   return s;
 }
 // Chain dimensions from the point of focus: horizontally to the front riser of each tier's first tread,
@@ -3514,7 +3517,7 @@ function drawDetail0(all,o={}){
   const ey=rs.map(r=>{const e=detEye(r,m);return {x:e.ex,z:e.ez};}),Cs=rs.map((r,i)=>rowC(rs,i,m));
   const cMin=Math.min(...Cs.filter(c=>c!=null));
   const NF=!!o.noFocus,X1=last.x+last.T+4400,X0=NF?rs[0].x-Math.max(2500,(o.fs||300)*15):-Math.max(4500,0.1*X1),W=X1-X0,fs=o.fs||W/110,labels=!o.sparse;   // sparse: rows too tight on paper for per-row text
-  const Z1=Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&!secPlain(o.cut)&&!NF?goalTopZ(o.zone)+fs*1.6:0),fpU=P.floor!==false&&ti>=1?floorPlates(all).find(q=>q.k===ti):null,Z0=NF?Math.min(rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6,fpU?fpU.z-fpU.t-(secRingOn(o.zone||P.sec)?Math.max(fs*.6,structOn('fbeams')?fbD()+secRingT(o,fs)*.7:0):fs*2.4):Infinity)-secRingH(o,fs):-(band+fs*3.2)-secRingH(o,fs)*.8,H=Z1-Z0;   /* frame down to the floor plate under an upper tier (363) */   // no focus: frame the tier only
+  const Z1=secRingH(o,fs)+Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&!secPlain(o.cut)&&!NF?goalTopZ(o.zone)+fs*1.6:0),fpU=P.floor!==false&&ti>=1?floorPlates(all).find(q=>q.k===ti):null,Z0=NF?Math.min(rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6,fpU?fpU.z-fpU.t-Math.max(fs*2.4,structOn('fbeams')?fbD()+fs*1.2:0):Infinity):-(band+fs*3.2),H=Z1-Z0;   /* frame down to the floor plate under an upper tier (363) */   // no focus: frame the tier only
   const X=x=>(x-X0).toFixed(1),Y=z=>(Z1-z).toFixed(1),c='var(--dim)',tk=fs*.3,f1=v=>(+v).toFixed(1),K=SecDim(X,Y,fs,[W,H],{noLab:1,center:1,grid:NF?[r0.x,r0.z]:[0,0],avoid:1,vs:T9(o,null)});
   const tickH=(x,z)=>`<line x1="${f1(+X(x)-tk)}" y1="${Y(z)}" x2="${f1(+X(x)+tk)}" y2="${Y(z)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
   const tickV=(x,z)=>`<line x1="${X(x)}" y1="${f1(+Y(z)-tk)}" x2="${X(x)}" y2="${f1(+Y(z)+tk)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
@@ -3527,7 +3530,7 @@ function drawDetail0(all,o={}){
     +`<text x="${f1(+X(0)/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">${surf()}</text>`
     +`<text x="${f1(+X(0)+bufX/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">Buffer zone</text>`
     +`<line x1="${X(0)}" y1="${f1(+Y(0)+band)}" x2="${X(0)}" y2="${f1(+Y(0)-fs*1.6)}" stroke="${FOCAL}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${X(0)}" cy="${Y(0)}" r="${f1(fs*.22)}" fill="var(--ink)"/>`;}
-  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}>`+structSvg(o.zone||P.sec,X,Y,secBox(o,fs,X0,X1,Z0,Z1),o)+rakerSvg(o.zone||P.sec,X,Y,ti,null,null,o)+`<polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+secAisle(rs,ti,X,Y,o)+'</g>'+cmuSvg(all,X,Y,ti,null,o)+floorSvg(all,X,Y,null,ti,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[ti,ti+1]);
+  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}>`+structSvg(o.zone||P.sec,X,Y,secBox(o,fs,X0,X1,Z0,Z1),o)+rakerSvg(o.zone||P.sec,X,Y,ti,null,null,o)+`<polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+secAisle(rs,ti,X,Y,o)+'</g>'+cmuSvg(all,X,Y,ti,null,o)+floorSvg(all,X,Y,null,ti,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[ti,ti+1],secBox(o,fs,X0,X1,Z0,Z1));
   s+=(imperial()?aegSvg(r0,X,Y):'')+`<rect x="${X(r0.x+RAIL_SET-25.4)}" y="${Y(r0.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"/>`;   // 26 in guard rail, 2 in thick, centreline 3 in behind the riser
   s+=EXd.s+EXd.top;if(o.cut&&!secPlain(o.cut)&&!NF)s+=secGoal(o.zone,X,Y,fs);
   // sightlines to the point of focus
@@ -3560,7 +3563,7 @@ function drawDetail0(all,o={}){
      if(v.sv)K.dim([xv,v.floor],[xv,rk.z],{lab:`${v.label}: field to the row ${v.s+v.k+1} tread`,val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1}).dim([xv-rk.T*0.35,v.floor],[xv-rk.T*0.35,rk.z-slabT()],{lab:'Clear height',val:L(rk.z-slabT()-v.floor),eb:[rk.x,rk.z-slabT()],fix:1});   /* SuperVom (decision 352) */
      else K.dim([xv,z0],[xv,v.floor],{lab:'Vomitory floor',val:L(v.floor-z0),ea:[xs,z0],eb:[xs,v.floor],fix:1}).dim([xv,v.floor],[xv,rk.z],{lab:'Vomitory to the tread above',val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1});}}
   if(ti>=1)K.dim([r0.x-150,r0.z-LEG2],[r0.x-150,r0.z],{lab:'Leg wall',val:L(LEG2),ref:'leg',ea:[r0.x,r0.z-LEG2],eb:[r0.x,r0.z]});   // left of the leg wall (decision 172)
-  s+=K.out()+secRings(o,fs,X,Y,X0,X1,Z0);
+  s+=K.out()+secRings(o,fs,X,Y,X0,X1,Z1,NF?Z0:0,K);
   return s+'</svg>';
 }
 // Wheelchair and occupant from the office reference drawing (eye 48 in above the floor, 3'-0" behind the toe reference line).
@@ -3881,7 +3884,7 @@ function floorRings(Z,f){if(!f.k)return [];const w=fbW(),xs=supRows(Z,colL(),1).
 const structOn=k=>P[k]!==false&&gridOK();
 function structSvg(zone,X,Y,box,o){if(!gridOK())return '';const S=secLine({...(o||{}),zone});if(!S)return '';const q=S.q,I=secInk(S.cut);let h='';
   const pg=(p,cl,t,o,w)=>(p=clipBox(p,box)).length<3?'':`<polygon class="${cl}" points="${p.map(v=>X(v[0])+','+Y(v[1])).join(' ')}" fill="${cmDraw(cl==='column'?'column':'fbeam')}" fill-opacity="${o}" stroke="var(--ink)" stroke-width="${w}" vector-effect="non-scaling-stroke"><title>${t}</title></polygon>`,bx=(a,b,u,v)=>[[a,u],[b,u],[b,v],[a,v]];
-  if(structOn('fbeams')&&P.floor!==false){floorRadials().filter(b=>b.q===q).forEach(b=>{h+=pg(bx(b.x0,b.x1,b.z-fbD(),b.z),'fbeam',`Concrete floor beam, ${L(fbW())} x ${L(fbD())}`,S.cut?'.7':'.15',I.w);});floorPlates(ZR[zone]).forEach(f=>floorRings(ZR[zone],f).forEach(x=>{h+=pg(bx(x-fbW()/2,x+fbW()/2,f.z-f.t-fbD(),f.z-f.t),'fbeam',`Concrete ring beam, ${L(fbW())} x ${L(fbD())}`,S.cut?'.45':'.7',S.cut?'0.75':'1.2');}));}
+  if(structOn('fbeams')&&P.floor!==false){floorRadials().filter(b=>b.q===q).forEach(b=>{h+=pg(bx(b.x0,b.x1,b.z-fbD(),b.z),'fbeam',`Concrete floor beam, ${L(fbW())} x ${L(fbD())}`,S.cut?'.4':'.15',I.w);});floorPlates(ZR[zone]).forEach(f=>floorRings(ZR[zone],f).forEach(x=>{h+=pg(bx(x-fbW()/2,x+fbW()/2,f.z-f.t-fbD(),f.z-f.t),'fbeam',`Concrete ring beam, ${L(fbW())} x ${L(fbD())}`,S.cut?'.45':'.7',S.cut?'0.75':'1.2');}));}
   if(structOn('cols'))columns().filter(c=>c.q===q&&!c.off&&c.kind!=='header').forEach(c=>{const w=colL()/2;h+=pg([[c.x-w,0],[c.x+w,0],[c.x+w,c.zb],[c.x-w,c.za]],'column',`Concrete column ${c.mark}, ${L(colW())} x ${L(colL())}`,I.f,I.w);});return h;}
 function structListHTML(){if(!gridOK())return '<p class="fl-n">Columns and floor beams follow the structural grid: a straight bowl with chamfered corners for now.</p>';const C=columns(),n=C.filter(c=>c.kind!=='header').length,H=C.filter(c=>c.kind==='header').length,fr=floorRadials().length,k0=GEO.find(k=>ZR[k]&&ZR[k].length),sh=topShift(ZR[k0].filter(r=>r.tier===P.tierCount-1)),S=supRows(ZR[k0],colL(),1);
   return `<p class="fl-n">${n} columns on ${S.length} rows, from the ground to the raker beams${H?`; ${H} header beams where a pair of columns stands clear of a vomitory or a field tunnel`:''}.</p><p class="fl-n">The outermost row stands ${sh.k} seating rows (${L(sh.d)}) in from the back of the top tier, in line with the exterior wall; the bowl above cantilevers past it.</p><p class="fl-n">${P.tierCount<2?'One tier: no floor plate above the ground, so no floor beams.':P.floor===false?'Floor plates are off, so there are no floor beams.':`${fr} radial floor beams on the grid lines, and ring beams along the column rows and half way between them.`}</p><p class="fl-n">Starting sizes for the schematic model, to be confirmed by the structural engineer.</p>`;}
@@ -5265,7 +5268,7 @@ function focalDims(P){
 function secStation(S,st){const sd=S.sec,dot=q=>q[2]*sd[0]+q[3]*sd[1],mx=Math.max(...st.map(dot)),best=st.filter(q=>dot(q)>=mx-1e-6);
   const x=best.reduce((a,q)=>a+q[0],0)/best.length,y=best.reduce((a,q)=>a+q[1],0)/best.length;return [x,y,best[0][2],best[0][3]];}   // middle of the stand
 /* ---------- where the bowl section is cut (467) ----------
-   P.cut = {m: 'bay' | 'grid' | 'vom', x: {stand: place}}: the kind of cut and, for each stand, its place along the rows, in metres from the middle of the stand, clockwise
+   P.cut = {m: 'mid' | 'bay' | 'grid' | 'vom', x: {stand: place}}: the kind of cut and, for each stand, its place along the rows, in metres from the middle of the stand, clockwise
    (curved stands: along the Tier 1 front). A cut is always one of the places in cutOpts, the nearest one to the place kept, so it stays valid when the bowl changes.
    cutThrough tells what the cut meets on a tier: a vomitory, a SuperVom, an aisle, or only seating; every section view is drawn from that. */
 let CUTC=null;
@@ -5281,7 +5284,7 @@ function cutAisles(zone,ti){const T=M&&M.AL&&M.AL[ti],tr=(ZR[zone]||[]).filter(q
 function cutThrough(zone,ti,x){const C=cutData(zone),A=C.ais[ti]||[],ops=[],o={ops,aisle:false};A.forEach(w=>{if(w.sv){if(x>w.lo&&x<w.hi)ops.push({s:0,k:w.sv.vr.k,floor:0,label:w.sv.svName,sv:true});return;}
     const d=Math.abs(x-w.x),h=vomClear(w.a)/2000,wl=vomWall()/1000;if(w.vom&&d<h+wl)ops.push({s:w.a.vr.s||0,k:w.a.vr.rows.length,floor:w.a.vr.floor||0,label:vomName(w.a,ti)});if(d<cutW(w.a,AIS().w/1000)/2+0.01||w.vom&&d<h+wl+VSIDE()/1000)o.aisle=true;});return o;}
 /* the places offered on a stand, for the three kinds of cut, clockwise */
-function cutData(zone){if(CUTC&&CUTC.M===M&&CUTC.AL===M.AL&&CUTC.by[zone])return CUTC.by[zone];if(!CUTC||CUTC.M!==M||CUTC.AL!==M.AL)CUTC={M,AL:M.AL,by:{}};const N=P.tierCount,C=CUTC.by[zone]={ais:Array.from({length:N},(_,t)=>cutAisles(zone,t)),opt:{bay:[],grid:[],vom:[]}},r=cutRun(zone),Z=ZR[zone]||[];if(!Z.length)return C;
+function cutData(zone){if(CUTC&&CUTC.M===M&&CUTC.AL===M.AL&&CUTC.by[zone])return CUTC.by[zone];if(!CUTC||CUTC.M!==M||CUTC.AL!==M.AL)CUTC={M,AL:M.AL,by:{}};const N=P.tierCount,C=CUTC.by[zone]={ais:Array.from({length:N},(_,t)=>cutAisles(zone,t)),opt:{mid:[],bay:[],grid:[],vom:[]}},r=cutRun(zone),Z=ZR[zone]||[];if(!Z.length)return C;
   const d0=Z[0].x/1000,L0=cutCurved()?(h=>[-h,h])((C.ais[0].length?segLen(M.AL[0][zone].ch[midIdx(M.AL[0][zone].ch)],d0):2*r.h)/2):r.lim(d0),em=cutCurved()?-0.05:0.3,inR=x=>x>L0[0]+em&&x<L0[1]-em,OF=offPolys()||[],tl=[...new Set(Z.map(q=>q.tier))];
   const offN=x=>tl.filter(t=>{const tr=Z.filter(q=>q.tier===t),e=tr[tr.length-1],p=cutPt(zone,x,(tr[0].x+e.x+e.T)/2000);return OF.some(o=>o.ti===t&&inPoly(p,o.pts));}).length;   /* tiers switched off at this place */
   /* aisles and vomitories: one place for the tiers whose aisles line up */
@@ -5292,23 +5295,27 @@ function cutData(zone){if(CUTC&&CUTC.M===M&&CUTC.AL===M.AL&&CUTC.by[zone])return
   if(gridOK()){const G=structGrid().filter(q=>q.run===zone).sort((a,b)=>a.x-b.x);G.forEach(q=>{if(q.kind==='side'&&inR(q.x))C.opt.grid.push({x:q.x,q,name:`Grid ${q.name}`,t:`at Grid ${q.name}`});});
     G.forEach((q,i)=>{const n=G[i+1];if(!n)return;const x=clear(q.x,n.x);if(x!=null)C.opt.bay.push({x,a:q,b:n,name:`Grids ${q.name}–${n.name}`,t:`between Grids ${q.name} and ${n.name}`});});}
   else{const A=C.opt.vom.filter(o=>o.a.some(q=>q[0]===0)).sort((a,b)=>a.x-b.x);A.forEach((q,i)=>{const n=A[i+1];if(!n)return;const x=clear(q.x,n.x),no=sectionList(0).find(w=>{const k=String(w.key).split('_');return [q,n].every(o=>o.a.some(v=>v[0]===0&&k.includes(String(v[1].id))));});if(x!=null)C.opt.bay.push({x,name:no?`Section ${no.no}`:`Aisles ${i+1} and ${i+2}`,t:no?`through section ${no.no}`:`between aisles ${i+1} and ${i+2}`});});}
+  {const g=C.opt.grid.find(o=>Math.abs(o.x)<0.05);C.opt.mid.push({x:0,name:midName(zone),t:`at the ${midName(zone)}${g?', '+g.name:''}`});}
   ['bay','grid','vom'].forEach(k=>{const O=C.opt[k].sort((a,b)=>a.x-b.x);O.forEach(o=>o.off=offN(o.x));const m=Math.min(...O.map(o=>o.off));C.opt[k]=O.filter(o=>o.off===m);});   /* not where the seating is switched off */
   return C;}
 /* a point at place x of a stand, d metres behind the focus line */
 function cutPt(zone,x,d){const r=cutRun(zone);if(cutCurved()&&M.AL&&M.AL[0]&&M.AL[0][zone]){const z=M.AL[0][zone],g=z.ch[midIdx(z.ch)],f1=(ZR[zone][0]||{x:0}).x/1000,a=segPt(g,0,f1),b=segPt(g,1,f1),dir=r.pr(b)[0]>r.pr(a)[0]?1:-1;return segPt(g,0.5+dir*x/segLen(g,f1),d);}return [r.c[0]+r.u[0]*x+r.n[0]*d,r.c[1]+r.u[1]*x+r.n[1]*d];}
-const CUT_M=['bay','grid','vom'];
+const CUT_M=['mid','bay','grid','vom'];
+const midName=zone=>isSide(zone)?(P.sport==='nfl'||P.sport==='ncaafb'?'50-yard line':'halfway line'):'center line';
+/* a wheelchair platform where the cut meets this tier */
+function platAt(zone,ti,x){if(!wcTier(ti))return false;const C=cutData(zone),k=ti+':'+x;if(!C.pl)C.pl={};if(k in C.pl)return C.pl[k];const tr=(ZR[zone]||[]).filter(q=>q.tier===ti),S=P.secs||{};let v=false;if(tr.length>3&&!cutThrough(zone,ti,x).aisle){const e=tr[tr.length-1],RC={},RS=(t,j)=>RC[t+':'+j]||(RC[t+':'+j]=ringSecs(t,j)),p=cutPt(zone,x,(tr[0].x+e.x+e.T)/2000);v=sectionList(ti).some(q=>S[q.no]&&S[q.no].wc&&!S[q.no].off&&secGeom(ti,q.key,0,e.row-1,RS,()=>true).polys.some(g=>inPoly(p,g)));}return C.pl[k]=v;}
 /* the cut in use on a stand: {m, x, i, O (the places of its kind), t (the words in the titles)}; null when there is none to choose */
-function secCut(zone){if(!zoned(P)||!M||!M.AL||!M.AL[0]||!(ZR[zone]||[]).length)return null;const O=cutData(zone).opt,w=P.cut||{},m=[w.m||'bay',...CUT_M].find(k=>O[k].length);if(!m)return null;let x=(w.x||{})[zone];if(x==null){const g=rectGeo(P).side[zone],q=sectionAt0(zone);x=cutRun(zone).pr(q)[0];}
+function secCut(zone){if(!zoned(P)||!M||!M.AL||!M.AL[0]||!(ZR[zone]||[]).length)return null;const O=cutData(zone).opt,w=P.cut||{},m=[w.m||'mid',...CUT_M].find(k=>O[k].length);if(!m)return null;const x=(w.x||{})[zone]??0;
   const L=O[m],i=L.reduce((b,o,j)=>Math.abs(o.x-x)<Math.abs(L[b].x-x)-1e-6?j:b,0);return {m,x:L[i].x,i,O:L,o:L[i],t:L[i].t};}
 const cutT=(zone,ti)=>{const c=secCut(zone);return c?', '+(ti!=null&&c.o.vt&&c.o.vt[ti]?'through '+c.o.vt[ti]:c.t):'';};   /* ti: in a tier's own view, only that tier's vomitory */
 /* what a section view meets on a tier: o.cut 'at' the chosen cut, 'vom' / 'seat' the two standard PDF sections, 'sv' the plain views */
 function secOps(o,ti){if(!o.cut)return [];if(o.cut==='at'){const c=secCut(o.zone);if(c)return cutThrough(o.zone,ti,c.x).ops;}const v=o.cut==='vom'?secVom(o.zone,ti):secSV(o.zone,ti);return v?[v]:[];}
 /* the grid line whose beams and columns are drawn: the one cut, or the next one beyond (the section looks counterclockwise, as its mark on the plan); null: no grid */
 function secLine(o){const zone=(o&&o.zone)||P.sec,G=rectGeo(P).side[zone];if(!G||!gridOK())return null;const Q=[...new Set(rakers().filter(r=>r.q.kind==='side'&&r.q.k===zone).map(r=>r.q))].sort((a,b)=>a.x-b.x);if(!Q.length)return null;const c=o&&o.cut==='at'?secCut(zone):null;
-  if(c){const q=c.m==='grid'&&Q.find(q=>q.key===c.o.q.key);if(q)return {q,cut:true};const b=Q.filter(q=>q.x<c.x);return {q:b.length?b[b.length-1]:Q[0],cut:false};}
-  return {q:Q.reduce((b,q)=>Math.abs(q.x)<Math.abs(b.x)?q:b),cut:false};}
+  if(c){const q=Q.find(q=>Math.abs(q.x-c.x)<0.05);if(q)return {q,cut:true};const b=Q.filter(q=>q.x<c.x);return {q:b.length?b[b.length-1]:Q[0],cut:false};}
+  const q=Q.reduce((b,q)=>Math.abs(q.x)<Math.abs(b.x)?q:b);return {q,cut:!(o&&o.cut==='vom')&&Math.abs(q.x)<0.05};}   /* the standard PDF sections: section 1 and the junctions on the 50-yard / center line (470) */
 /* a cut member is solid with a heavy outline; one beyond the cut is light */
-const secInk=cut=>cut?{f:'.85',w:'1.6'}:{f:'.2',w:'0.5'};
+const secInk=cut=>cut?{f:'.5',w:'1.6'}:{f:'.2',w:'0.5'};
 /* the aisle steps where the cut runs along an aisle */
 function secAisle(tr,ti,X,Y,o){if(o.cut!=='at'||tr.length<2)return '';const c=secCut(o.zone);if(!c)return '';const t=cutThrough(o.zone,ti,c.x);if(!t.aisle)return '';const shut=j=>t.ops.some(v=>j>=v.s&&j<v.s+v.k);let h='';
   tr.slice(0,-1).forEach((r,j)=>{if(shut(j)||shut(j+1))return;const a=aisleStep(tr,j);if(a.n<2)return;const p=[[r.x+r.T,r.z]],q=[];for(let i=1;i<a.n;i++)q.push([r.x+i*a.td,r.z+(i-1)*a.rh],[r.x+i*a.td,r.z+i*a.rh]);q.push([r.x+r.T,r.z+(a.n-1)*a.rh]);h+=`<polygon class="aisstep" points="${[...q,...p].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.5" vector-effect="non-scaling-stroke"><title>Aisle step</title></polygon>`;});return h;}
@@ -6426,11 +6433,11 @@ $('detTabs').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');
 $('modeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;P.eyeMode=b.dataset.mode;CUR=null;update();});
 $('secTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;P.sec=b.dataset.sec;update();});
 /* the cut (467): its kind, its place from the list, and the arrows to the next place along the stand */
-function cutUI(){const c=secCut(P.sec),O=c?cutData(P.sec).opt:null,g=gridOK();$('cutRow').hidden=!c;if(!c)return;
-  $('cutTabs').querySelectorAll('[data-cut]').forEach(b=>{const k=b.dataset.cut,on=k===c.m;if(k==='bay')b.textContent=g?'Between two grids':'Between two aisles';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!O[k].length;b.title=!O[k].length?(k==='grid'&&!g?'The structural grid is for straight bowls with chamfered corners for now':'None on this stand'):'';});
+function cutUI(){const c=secCut(P.sec),O=c?cutData(P.sec).opt:null,g=gridOK();$('cutRow').hidden=!c;if(!c)return;$('cutPick').style.display=c.m==='mid'?'none':'';
+  $('cutTabs').querySelectorAll('[data-cut]').forEach(b=>{const k=b.dataset.cut,on=k===c.m;if(k==='mid')b.textContent=midName(P.sec);if(k==='bay')b.textContent=g?'Between two grids':'Between two aisles';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.disabled=!O[k].length;b.title=!O[k].length?(k==='grid'&&!g?'The structural grid is for straight bowls with chamfered corners for now':'None on this stand'):'';});
   const S=$('cutSel'),h=c.O.map((o,i)=>`<option value="${i}">${o.name}</option>`).join('');if(S.dataset.h!==h){S.innerHTML=h;S.dataset.h=h;}S.value=c.i;$('cutPick').querySelector('[data-cutgo="-1"]').disabled=c.i===0;$('cutPick').querySelector('[data-cutgo="1"]').disabled=c.i===c.O.length-1;}
 function cutSet(m,x){HIST.t=0;const w=P.cut||{};P.cut={m,x:{...(w.x||{}),[P.sec]:+x.toFixed(3)}};update();}
-$('cutTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cut]');if(!b||b.disabled)return;const c=secCut(P.sec),L=cutData(P.sec).opt[b.dataset.cut];if(!c||c.m===b.dataset.cut&&P.cut)return;cutSet(b.dataset.cut,L.reduce((a,o)=>Math.abs(o.x-c.x)<Math.abs(a.x-c.x)?o:a).x);});
+$('cutTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cut]');if(!b||b.disabled)return;const c=secCut(P.sec),L=cutData(P.sec).opt[b.dataset.cut];if(!c||c.m===b.dataset.cut)return;cutSet(b.dataset.cut,L.reduce((a,o)=>Math.abs(o.x-c.x)<Math.abs(a.x-c.x)?o:a).x);});
 $('cutPick').addEventListener('click',e=>{const b=e.target.closest('[data-cutgo]');if(!b||b.disabled)return;const c=secCut(P.sec),o=c&&c.O[c.i+ +b.dataset.cutgo];if(o)cutSet(c.m,o.x);});
 $('cutSel').addEventListener('change',e=>{const c=secCut(P.sec),o=c&&c.O[+e.target.value];if(o)cutSet(c.m,o.x);});
 
@@ -6511,14 +6518,14 @@ function update00(){seatSync(P);
   $('secTitle').textContent='Section: '+zoneName(P,P.sec)+cutT(P.sec)+(P.eyeMode==='stand'?', standing':', sitting');cutUI();
   $('lgEye').innerHTML=P.eyeMode==='stand'?'<i style="background:var(--eye-stand);border-radius:50%;width:9px;height:9px;border:1px solid var(--eye-sit)"></i>Standing eye':'<i style="background:var(--eye-sit);border-radius:50%;width:9px;height:9px"></i>Seated eye';
   document.querySelectorAll('#modeTabs [data-mode]').forEach(b=>{const on=b.dataset.mode===P.eyeMode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-  {const two=P.tierCount>1&&ZR[P.sec].some(r=>r.tier===1),three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubPlan','bub3d','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='CDEFGHIJ'[i+(two?1:0)+(three?1:0)-(two?0:1)]);}   /* frames and reference letters at once; the drawings when in view */
+  {const two=P.tierCount>1&&ZR[P.sec].some(r=>r.tier===1),three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='DEFGHIJ'[i+(two?1:0)+(three?1:0)+(two?1:0)]);}   /* frames and reference letters at once; the drawings when in view */
   lazyRun('sect',()=>{
   $('section').innerHTML=drawSection(ZR[P.sec],{zone:P.sec,cut:'at'});{const v=$('section').querySelector('svg');if(v&&v.viewBox.baseVal.width){const k=v.getBoundingClientRect().width/v.viewBox.baseVal.width;if(k>0)$('section').innerHTML=drawSection(ZR[P.sec],{k,zone:P.sec,cut:'at'});}}   /* 9 px text on screen (decision 167) */
   // screen text (decision 167): dimension values, grid scale marks and tread numbers at 9 px; each view's px per unit measured after a first draw
   const kOf=el=>{const v=el&&el.querySelector('svg');if(!v||!v.viewBox||!v.viewBox.baseVal.width)return 0;return v.getBoundingClientRect().width/v.viewBox.baseVal.width;};
   {const t1=ZR[P.sec].filter(r=>r.tier===0);let d1=drawDetail(ZR[P.sec],{zone:P.sec,cut:'at'});$('detail').innerHTML=d1;const k1=kOf($('detail'));if(k1){d1=drawDetail(ZR[P.sec],{k:k1,zone:P.sec,cut:'at'});$('detail').innerHTML=d1;}
    const two=P.tierCount>1&&ZR[P.sec].some(r=>r.tier===1);
-   const three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubPlan','bub3d','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='CDEFGHIJ'[i+(two?1:0)+(three?1:0)-(two?0:1)]);   /* the tier junction after the tier details (decision 138) */
+   const three=P.tierCount>2&&ZR[P.sec].some(r=>r.tier===2);$('det2Wrap').hidden=!two;$('det3Wrap').hidden=!three;$('junWrap').hidden=!two;['bubJ','bubEnl','bubEnlC'].forEach((id,i)=>$(id).textContent='DEFGHIJ'[i+(two?1:0)+(three?1:0)+(two?1:0)]);   /* the tier junction after the tier details (decision 138) */
    JUNSC=null;
    if(two){const v1=d1.match(/viewBox="0 0 ([\d.]+)/),fsD=v1?(+v1[1])/110:undefined,d2=drawDetail(ZR[P.sec],{zone:P.sec,cut:'at',tier:1,noFocus:true,fs:fsD,k:k1||undefined});   // same text size, so the same drawing scale
      $('detail2').innerHTML=d2;const w1=+v1[1],w2=+d2.match(/viewBox="0 0 ([\d.]+)/)[1];$('detail2').firstElementChild.style.width=Math.min(100,w2/w1*100).toFixed(1)+'%';
@@ -6531,7 +6538,7 @@ function update00(){seatSync(P);
      const jn=ti=>{const a=drawJunction(ZR[P.sec],{tier:ti,zone:P.sec,cut:'at',fs:150}),w=+(a.match(/viewBox="0 0 ([\d.]+)/)||[0,7000])[1];JUNSC={W:w,fs:w/62,k:kJ};
        return drawJunction(ZR[P.sec],{tier:ti,zone:P.sec,cut:'at',fs:w/62,k:kJ,fillW:kJ&&jw?jw/kJ:0,padB:kJ?30/kJ:0,label:n2>1?`Tier ${ti}–${ti+1}`:''});};   /* the grid to the frame's edges, the name inside the drawing (decision 181) */
      const n=ZR[P.sec].some(r=>r.tier===2)&&P.tierCount>2?2:1;$('junction').innerHTML=Array.from({length:n},(_,i)=>`<div class="panel jfr" style="overflow:hidden">${jn(i+1).replace('<svg ','<svg style="display:block;width:100%;margin:0" ')}</div><div class="g24 jinfo-wrap">${junctionInfoHTML(ZR[P.sec],i+1)}</div>`).join('');   /* each junction in its own frame, its eye sight values under it (decision 203) */   /* the eye sight values under the frame, outside it (decision 180) */
-     $('junTitle').textContent=`Tier junction${n>1?'s':''}: ${n>1?'Tiers 1–2 and 2–3':'Tier 1–2'}, ${zoneName(P,P.sec)}, through the wheelchair platform`;}}
+     $('junTitle').textContent=`Tier junction${n>1?'s':''}: ${n>1?'Tiers 1–2 and 2–3':'Tier 1–2'}, ${zoneName(P,P.sec)}${cutT(P.sec)}${Array.from({length:n},(_,i)=>junPlat({cut:'at',zone:P.sec},i+1)).some(Boolean)?', through the wheelchair platform':''}`;}}
   if(!LAZY.inUpd)spectScale();});   /* sections, sightline details and tier junctions: drawn when near the screen (decision 295); scaled like a full redraw */
   $('detTitle').textContent=`Sightline detail: Tier 1, ${zoneName(P,P.sec)}${cutT(P.sec,0)}, ${DETMODE==='stand'?'standing':'sitting'}`;
   document.querySelectorAll('#detTabs [data-dm]').forEach(b=>{const on=b.dataset.dm===DETMODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});lazyRun('plan',renderPlan);
@@ -6926,7 +6933,7 @@ function plotTier(sh,ti,fixScale,zone,cut){zone=zone||'T';/* fixScale: use this 
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;
     if((w<=A.aw&&h<=A.ah)||fixScale){fit={sc,k,w,h,svg,u:25.4*sc.ratio,o,fits:w<=A.aw&&h<=A.ah};break;}}
   if(!fit)return null;
-  const title=`Tier ${ti+1} sightline section ${cut==='vom'?'2':'1'}, ${zoneName(P,zone)}, ${cut==='vom'?'through the centre of '+((secVom(zone,ti)||{}).label||'the vomitory'):'through the seating'+(secSV(zone,ti)?' and '+secSV(zone,ti).label:'')+', '+(DETMODE==='stand'?'standing':'sitting')}`,cs=rows.filter(r=>r.C!=null),lo=cs.reduce((a,r)=>!a||r.C<a.C?r:a,null);
+  const title=`Tier ${ti+1} sightline section ${cut==='vom'?'2':'1'}, ${zoneName(P,zone)}, ${cut==='vom'?'through the centre of '+((secVom(zone,ti)||{}).label||'the vomitory'):seatT(zone)+(secSV(zone,ti)?', through '+secSV(zone,ti).label:'')+', '+(DETMODE==='stand'?'standing':'sitting')}`,cs=rows.filter(r=>r.C!=null),lo=cs.reduce((a,r)=>!a||r.C<a.C?r:a,null);
   const d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ','<svg data-dims="1" '),w:fit.w,h:fit.h};if(fit.o)Object.assign(d,{ox:fit.o[0]*fit.k,oy:fit.o[1]*fit.k,sq:swSq(A.u,fit.sc)});
   const svg=swissSheet(sh,{title,big:[`Tier ${ti+1}`,'Sightlines'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),tile3:lo?[CV(lo.C),'LOWEST C-VALUE',`Row ${lo.row}, ${DETMODE==='stand'?'standing':'sitting'}.`]:null});
   return {svg,scale:fit.sc.label,sc:fit.sc,sheet:sh,what:'tier',title,fits:fit.fits};}
@@ -7011,25 +7018,26 @@ function junctionInfo(all,tu){const IN=25.4,E=P.eye,lo=all.filter(r=>r.tier===tu
   return G;}
 function junctionInfoHTML(all,tu){const G=junctionInfo(all,tu);if(!G.length)return '';
   return '<table class="jinfo">'+G.map(([h,rows])=>`<tr class="jh"><td colspan="2">${h}</td></tr>`+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')).join('')+'</table>';}
+const junPlat=(o,tu)=>{const c=o.cut==='at'&&secCut(o.zone);return c?platAt(o.zone,tu-1,c.x):true;};   /* the picked cut shows the platform only where it meets one */
 function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu-1),up=all.filter(r=>r.tier===tu);if(!lo.length||!up.length)return `<p class="empty" style="padding:16px">No Tier ${tu+1} rows.</p>`;
-  const IN=25.4,E=P.eye,hr=4.5*IN,headTop=4.45*IN,n=lo.length,lb=lo[n-1],f=up[0],NL=8,NU=5,u2=up[Math.min(NU-1,up.length-1)],a0=lo[Math.max(0,n-NL)],   /* lower tier: 8 rows, upper: 5 (decision 161: three more each way) */t=slabT(),fs=o.fs||300,pg=secPlat(lo);
+  const IN=25.4,E=P.eye,hr=4.5*IN,headTop=4.45*IN,n=lo.length,lb=lo[n-1],f=up[0],NL=8,NU=5,u2=up[Math.min(NU-1,up.length-1)],a0=lo[Math.max(0,n-NL)],   /* lower tier: 8 rows, upper: 5 (decision 161: three more each way) */t=slabT(),fs=o.fs||300,pg=junPlat(o,tu)?secPlat(lo):null;
   const loD=lo.slice(Math.max(0,n-6)),upD=up.slice(0,7),NL2=loD.length,NU2=upD.length,aL=lo[Math.max(0,n-NL2)],uR=up[Math.min(NU2,up.length)-1],xR=Math.max(u2.x+u2.T,lb.x+lb.T,f.x+f.T,uR.x+uR.T),X0_=loD[0].x-fs*3,X1_=Math.max(xR+fs*9,Math.max(lb.x+lb.T+fs*4,f.x)+25+3*304.8+fs*4),eyeTop=Math.max(...up.slice(0,NU).map(r=>r.sit.ez),f.z+P.railH);
   const uE=up[Math.min(7,up.length)-1],l0=lo[Math.max(0,n-6)],cxW=(l0.x+uE.x+uE.T)/2,czW=(l0.z-slabT()+Math.max(uE.sit.ez+4.45*25.4,uE.z+P.railH))/2,   /* the window centred on the six risers of each tier (decision 201) */xe=o.win?0:o.fillW&&o.fillW>X1_-X0_?(o.fillW-(X1_-X0_))/2:0,X0=o.win?cxW-o.win[0]/2:X0_-2*xe,X1=o.win?cxW+o.win[0]/2:X1_;   /* win: a fixed window centred between the top of the tier below and the front of the tier above (decision 200) */   /* fill to the left only, so the upper tier ends with its last dimensioned tread (decision 197) */   // the grid out to the frame's edges (decision 181)
   // decision 196: both tread chains run over every tread in the view, two small grid lines (the sheet grid on paper) clear of the treads and heads
   const GG=SWG||(imperial()?304.8:1000),GGN=SWG?2:(imperial()?2:1),loV=loD,upV=upD;   /* every tread in the view (decision 197) */   /* four more treads below and six more above than the spectators of decision 161 */
   const ybC=Math.floor(((loV[0]||a0).z-t)/GG-1e-6)*GG,zcC=Math.ceil(Math.max(...upV.map(r=>r.sit.ez+headTop),f.z+P.railH)/GG+1e-6)*GG;   /* no chains: the frame closes in (decision 198) */
-  const Z1=o.win?czW+o.win[1]/2:zcC+fs*4,Z0=o.win?czW-o.win[1]/2:ybC-fs*3.5-(o.padB||0)-secRingH(o,fs)*.6,W=X1-X0,H=Z1-Z0;   // the grid out to the frame's edges (decision 181)
+  const Z1=o.win?czW+o.win[1]/2:zcC+fs*4+Math.max(0,secRingH(o,fs)-fs*1.5),Z0=o.win?czW-o.win[1]/2:ybC-fs*3.5-(o.padB||0),W=X1-X0,H=Z1-Z0;   // the grid out to the frame's edges (decision 181)
   const X=x=>(x-X0).toFixed(1),Y=z=>(Z1-z).toFixed(1),K=SecDim(X,Y,fs,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:T9(o,null)});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Tier ${tu} to Tier ${tu+1} junction section">`+gridBg(X0,X1,Z0,Z1,X,Y,0,0);
   if(o.label)s+=`<text x="${(+X(X0)+fs*.6).toFixed(1)}" y="${(fs*1.4).toFixed(1)}" font-size="${TP(o,10,fs*.8)}" font-weight="700" fill="var(--ink)">${o.label}</text>`;   // the junction's name in the drawing (decision 181)
   s+=structSvg(o.zone||P.sec,X,Y,secBox(o,fs,X0,X1,Z0,Z1),o)+rakerSvg(o.zone||P.sec,X,Y,tu-1,loD[0].x+t,null,o)+rakerSvg(o.zone||P.sec,X,Y,tu,null,upD[upD.length-1].x+upD[upD.length-1].T,o);   /* raker beams behind the rows shown (397) */
   s+=`<polygon points="${profileOf(loD,-1).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu-1)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`
-    +`<polygon points="${profileOf(upD,tu).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(loD.filter(q=>lo.indexOf(q)<pg0(lo)),X,Y)+benchSvg(upD,X,Y)+cmuSvg(ZR[o.zone||P.sec]||[],X,Y,tu,upD[upD.length-1].x+upD[upD.length-1].T);
-  s+=floorSvg(all,X,Y,null,tu,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[tu]);s+=levelsSvg(all,X,Y,X0+fs*.4,X1-fs*1.3,fs,TP(o,8,fs*.55),Z0+fs,Z1-fs);   /* levels in view (362) */   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
+    +`<polygon points="${profileOf(upD,tu).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(loD.filter(q=>!pg||lo.indexOf(q)<pg0(lo)),X,Y)+benchSvg(upD,X,Y)+cmuSvg(ZR[o.zone||P.sec]||[],X,Y,tu,upD[upD.length-1].x+upD[upD.length-1].T);
+  s+=floorSvg(all,X,Y,null,tu,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[tu],secBox(o,fs,X0,X1,Z0,Z1));s+=levelsSvg(all,X,Y,X0+fs*.4,X1-fs*1.3,fs,TP(o,8,fs*.55),Z0+fs,Z1-fs);   /* levels in view (362) */   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
   K.avoidPoly(profileOf(loD,-1));K.avoidPoly(profileOf(upD,tu));if(pg)K.reserve(pg.eye.x-31.5*IN,pg.zP,pg.eye.x+15*IN,pg.zP+41*IN).reserve(pg.edge,pg.p1.z,pg.top.x,pg.zP);
   const cx0=lb.x+lb.T,cx1=Math.max(cx0+fs*4,f.x);   // the concourse floor behind the lower tier
   /* concourse line removed (361) */
-  const EXd=secExtras(all,tu-1,X,Y,{cut:'seat',zone:o.zone},X0),SK=EXd.skip;s+=EXd.s+EXd.top;   // the wheelchair platform, its guard and wheelchair spectator
+  const EXd=secExtras(all,tu-1,X,Y,{cut:pg?'seat':'sv',zone:o.zone},X0),SK=EXd.skip;s+=EXd.s+EXd.top;   // the wheelchair platform, its guard and wheelchair spectator
   s+=(imperial()?aegSvg(f,X,Y):'')+`<rect x="${X(f.x+RAIL_SET-25.4)}" y="${Y(f.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"><title>Guard ${L(P.railH)}</title></rect>`+(imperial()?`<text x="${X(f.x-fs*.3)}" y="${Y(f.z+AEG_H)}" font-size="${(fs*.45).toFixed(1)}" text-anchor="end" dominant-baseline="middle" fill="var(--muted)">42" aisle-end guard (at aisles)</text>`:'');
   const stR=pg?new Set(lo.slice(Math.max(0,n-5),n-3)):new Set();   // the rows in front of the wheelchair platform stand (decision 150)
   const vis=r=>(loD.includes(r)||upD.includes(r))&&r.x+r.T>X0+1&&r.x<X1-1&&r.z<Z1&&r.z>Z0;   // every tread in the view (decision 182)
@@ -7087,23 +7095,24 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   [...lo,...up].filter(vis).forEach(r=>{if(r.riser==null||SK.has(r))return;K.note(r.x-fs*.2,r.z-r.riser/2-T9(o,fs*.46)*.35,inchText(r.riser),{size:T9(o,fs*.46),anchor:'end',fill:'var(--muted)',wt:400});});   // riser heights left of each riser, at the dimension size (decisions 173, 183)
   /* Main / Upper concourse note removed (361) */
   K.note(u2.x+u2.T-fs*.2,u2.z-t-fs*.95,`Tier ${tu+1}`,{size:TP(o,10,fs*.8),anchor:'end',fill:'var(--ink)',wt:700});K.note(lb.x+lb.T-fs*.2,lb.z-t-fs*.95,`Tier ${tu}`,{size:TP(o,10,fs*.8),anchor:'end',fill:'var(--ink)',wt:700});   // under the top tread of each tier drawn (decision 169)
-  s+=K.out()+secRings(o,fs,X,Y,Math.max(X0,loD[0].x),X1,Z0);return s+'</svg>';}   /* only the grid lines at the seating shown */
+  s+=K.out()+secRings(o,fs,X,Y,Math.max(X0,loD[0].x),X1,Z1,Z0,K);return s+'</svg>';}   /* only the grid lines at the seating shown */
 function plotJunction(sh,zone,tu,force){const A=swArea(sh),Z=ZR[zone];if(!Z||!Z.some(r=>r.tier===tu))return null;let fit=null;
   for(const sc of (force?[force]:PLOT_SCALES())){const k=1/sc.ratio/25.4;SWG=A.u*25.4*sc.ratio;SWORIG=null;const svg=drawJunction(Z,{tru:25.4*sc.ratio/72,tier:tu,zone,fs:sh.txt*25.4*sc.ratio,fillW:A.aw/k*0.995-1,win:force&&force.win?[A.aw/k*0.995,A.ah/k*0.995]:null}),o=SWORIG;   /* profiles and grid across the drawing area (decision 195) */SWG=0;SWORIG=null;
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!v)return null;const w=+v[1]*k,h=+v[2]*k;
     if((w<=A.aw&&h<=A.ah)||force){fit={sc,k,w,h,svg,u:25.4*sc.ratio,o,fits:w<=A.aw&&h<=A.ah};break;}}
   if(!fit)return null;
   const lo=Z.filter(r=>r.tier===tu-1),f=Z.find(r=>r.tier===tu),lb=lo[lo.length-1],cl=f.z-LEG2-lb.z;
-  const title=`Tier ${tu}–${tu+1} junction section, ${zoneName(P,zone)}, through the wheelchair platform`;
+  const title=`Tier ${tu}–${tu+1} junction, ${zoneName(P,zone)}${(t=>t.startsWith('at')?', '+t.replace(/, Grid.*/,''):'')(seatT(zone))}, wheelchair platform`;
   const d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ','<svg data-dims="1" '),w:fit.w,h:fit.h,clip:1};if(fit.o)Object.assign(d,{ox:fit.o[0]*fit.k,oy:fit.o[1]*fit.k,sq:swSq(A.u,fit.sc)});
   const svg=swissSheet(sh,{title,big:[`Tier ${tu}–${tu+1}`,'Junction'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),tile3:[L(cl),'CLEAR HEIGHT',`Under the Tier ${tu+1} leg wall; minimum ${L(P.minHead)}.`]});
   return {svg,scale:fit.sc.label,sc:fit.sc,sheet:sh,what:'junction',title,fits:fit.fits};}
+const seatT=z=>{const c=zoned(P)&&M.AL&&cutData(z).opt.mid[0],t=c&&cutThrough(z,0,0);return c&&!(t.aisle&&!t.ops.some(v=>v.sv))?c.t:'through the seating';};   /* section 1 in the titles: on the 50-yard / center line, unless an aisle stands there */
 function plotSection(sh,zone,force,cut){const Z=ZR[zone||P.sec],A=swArea(sh);let fit=null;
   for(const sc of (force?[force]:PLOT_SCALES())){const k=1/sc.ratio/25.4;SWG=A.u*25.4*sc.ratio;SWORIG=null;PTU=25.4*sc.ratio/72;let svg;try{svg=drawSection(Z,{fs:sh.txt*25.4*sc.ratio,zone:zone||P.sec,cut});}finally{PTU=0;}const o=SWORIG;SWG=0;SWORIG=null;   /* fixed point sizes on the bowl section sheets (decision 202) */
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;
     if((w<=A.aw&&h<=A.ah)||force){fit={sc,k,w,h,svg,u:25.4*sc.ratio,o,fits:w<=A.aw&&h<=A.ah};break;}}
   if(!fit)return null;
-  const title=cut==='at'&&secCut(zone||P.sec)?`Bowl section 3, overall, ${zoneName(P,zone||P.sec)}${cutT(zone||P.sec)}, ${P.eyeMode==='stand'?'standing':'sitting'}`:`Bowl section ${cut==='vom'?'2':'1'}, overall, ${zoneName(P,zone||P.sec)}, ${cut==='vom'?'through the centre of '+((secVom(zone||P.sec,0)||{}).label||'the vomitory'):'through the seating'+(secSV(zone||P.sec,0)?' and '+secSV(zone||P.sec,0).label:'')+', '+(P.eyeMode==='stand'?'standing':'sitting')}`;
+  const title=cut==='at'&&secCut(zone||P.sec)?`Bowl section 3, overall, ${zoneName(P,zone||P.sec)}${cutT(zone||P.sec)}, ${P.eyeMode==='stand'?'standing':'sitting'}`:`Bowl section ${cut==='vom'?'2':'1'}, overall, ${zoneName(P,zone||P.sec)}, ${cut==='vom'?'through the centre of '+((secVom(zone||P.sec,0)||{}).label||'the vomitory'):seatT(zone||P.sec)+(secSV(zone||P.sec,0)?', through '+secSV(zone||P.sec,0).label:'')+', '+(P.eyeMode==='stand'?'standing':'sitting')}`;
   const d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ','<svg data-dims="1" '),w:fit.w,h:fit.h};if(fit.o)Object.assign(d,{ox:fit.o[0]*fit.k,oy:fit.o[1]*fit.k,sq:swSq(A.u,fit.sc)});
   const svg=swissSheet(sh,{title,big:['Bowl','Section'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),tile3:M.steep?[`${M.steep.rake.toFixed(1)}°`,'STEEPEST RAKE',`Top row ${L(M.height*1000)} above the field.`]:null});
   return {svg,scale:fit.sc.label,sc:fit.sc,sheet:sh,what:'section',title,fits:fit.fits};}
@@ -7276,7 +7285,7 @@ async function exportPdfSet(kind){
     const sheets=PLOT_SHEETS(),small=sheets[0],big=kind==='archE'?sheets[1]:sheets[0];
     let shots={};try{shots=await perspShots(['SW','SE'],big);}catch(e){console.warn('3D views for the PDF: '+e.message);}
     const SZ=zoned(P)?[GEO.find(k=>!isSide(k)&&compassOf(P)[k]==='N')||'L',eastKey()]:['T'],CUTS0=['seat','vom'],cutsOf=z=>CUTS0.filter(c=>c==='seat'||Array.from({length:P.tierCount},(_,i)=>secVom(z,i)).some(Boolean));   /* section 2 only where the side has a spectator vom */   /* North and East; through the seating and through a vomitory's centre (decision 121) */
-    const own=P.cut&&(P.cut.x||{})[P.sec]!=null&&secCut(P.sec)?[P.sec]:[],secSc=catScale([...SZ.flatMap(z=>cutsOf(z).map(c=>sc=>plotSection(big,z,sc,c))),...own.map(z=>sc=>plotSection(big,z,sc,'at'))]),tierSc=catScale(SZ.flatMap(z=>cutsOf(z).flatMap(c=>Array.from({length:P.tierCount},(_,i)=>sc=>plotTier(big,i,sc,z,c)))));   /* overall sections and tier sections: two categories, one scale each (decision 112) */
+    const own=(c=>c&&c.m!=='mid'&&(P.cut.x||{})[P.sec]!=null?[P.sec]:[])(secCut(P.sec)),secSc=catScale([...SZ.flatMap(z=>cutsOf(z).map(c=>sc=>plotSection(big,z,sc,c))),...own.map(z=>sc=>plotSection(big,z,sc,'at'))]),tierSc=catScale(SZ.flatMap(z=>cutsOf(z).flatMap(c=>Array.from({length:P.tierCount},(_,i)=>sc=>plotTier(big,i,sc,z,c)))));   /* overall sections and tier sections: two categories, one scale each (decision 112) */
     const overall=[...SZ.flatMap(z=>cutsOf(z).map(c=>plotSection(big,z,secSc,c))),...own.map(z=>plotSection(big,z,secSc,'at'))]   /* the cut the user picked, one sheet (467) */,tiers=SZ.flatMap(z=>cutsOf(z).flatMap(c=>Array.from({length:P.tierCount},(_,i)=>plotTier(big,i,tierSc,z,c))));
     const jn=P.tierCount>1?(()=>{const fns=SZ.flatMap(z=>Array.from({length:P.tierCount-1},(_,i)=>sc=>plotJunction(big,z,i+1,sc))),js0=PLOT_SCALES().find(q=>imperial()?Math.abs(q.ratio-(/arch/i.test(big.name)?24:48))<1e-6:q.ratio===(/arch/i.test(big.name)?25:50)),js=js0?Object.assign({},js0,{win:1}):catScale(fns);   /* tier junctions: 1/4" = 1'-0" (1/2" on ARCH E, the same view), centred on the junction (decision 200) */
       return SZ.flatMap(z=>Array.from({length:P.tierCount-1},(_,i)=>plotJunction(big,z,i+1,js))).filter(Boolean);})():[];
@@ -7769,7 +7778,7 @@ function panelSums(){try{const fl=$('flList');if(fl)fl.innerHTML=floorListHTML(f
 function panelApply(){panelSteps().forEach((sec,i)=>{const on=i===PANEL.open;sec.classList.toggle('shut',!on);const h=sec.querySelector('.step-h');if(h)h.setAttribute('aria-expanded',String(on));});}
 function panelOpen(i,scroll){PANEL.open=i;panelApply();if(scroll&&i>=0){const sec=panelSteps()[i],a=document.querySelector('aside');if(sec&&a&&getComputedStyle(a).overflowY!=='visible')a.scrollTo({top:Math.max(0,sec.offsetTop-4)});else if(sec)sec.scrollIntoView({block:'start'});}}
 function panelOpenEl(sec){const i=panelSteps().indexOf(sec);if(i>=0&&i!==PANEL.open)panelOpen(i,false);}
-const PANEL_T=['Program','Bowl','Tiers / Rows','Vomitories / SuperVom / Tunnels','Aisles / Seating sections','Grids / Structure','Floor plate','Seat dimensions','Sightlines','Site / Solar Path','Set limits','Colors / Materials','Export'];
+const PANEL_T=['Program','Bowl Configuration','Bowl Tiers / Rows','Vomitory / SuperVom / Tunnel','Aisles / Seating sections','Grids / Structure','Floor plate','Seat dimensions','Sightlines','Site / Solar Path','Set limits','Colors / Materials','Export'];
 /* 450: a step name always stays on its one line: if it is wider than its cells, its letters close up, then its size drops */
 function stepFit(){const R=document.createRange();document.querySelectorAll('aside section.step:not(.popped) > .step-h h2').forEach(h=>{h.style.removeProperty('--fl');h.style.removeProperty('--fz');const w=h.clientWidth-4,tw=()=>{R.selectNodeContents(h);return R.getBoundingClientRect().width;};if(w<60)return;
   for(let q=0;q>=-0.5&&tw()>w;q-=0.1)h.style.setProperty('--fl',q.toFixed(1)+'px');
@@ -7945,7 +7954,7 @@ function renderSetup(){let d=$('setupDlg');if(!d){d=document.createElement('div'
       +`</div><p class="su-hint">Next: the bowl shape and configuration.</p>`;}
   else if(st==='shape'){const w=SPORTS[SU.sport].region==='world';b=`<h2>Bowl shape</h2><div class="su-tiers su-3">`
       +[['chamfer','Straight, chamfered corners'],['round','Straight, round corners'],['curved','Curved, round corners']].map(([v,n])=>`<button class="su-tier${SU.shape===v?' on':''}" data-shape="${v}" aria-pressed="${SU.shape===v}">${bowlIcon(v,'closed',SU.sport)}<b${v==='curved'?' class="def" title="Default"':''}>${n}</b></button>`).join('')
-      +`</div><p class="su-hint">Curved stands are set back 8 treads (${w?'about 6.9 m':`22'-8"`}) at the ${w?'halfway line':'50-yard line'} and 4 treads (${w?'about 3.5 m':`11'-4"`}) at the centre of each end; change them later under Bowl, Bowl shape. Round corners: one aisle in each Tier 1 corner, two in the upper tiers (Bowl, Corner aisles).</p>`;}
+      +`</div><p class="su-hint">Curved stands are set back 8 treads (${w?'about 6.9 m':`22'-8"`}) at the ${w?'halfway line':'50-yard line'} and 4 treads (${w?'about 3.5 m':`11'-4"`}) at the centre of each end; change them later under Bowl Configuration, Bowl shape. Round corners: one aisle in each Tier 1 corner, two in the upper tiers (Bowl, Corner aisles).</p>`;}
   else if(st==='config'){b=`<h2>Bowl configuration</h2><div class="su-tiers su-cfg">`
       +CFG_LIST(SU.sport).map(([v,n])=>`<button class="su-tier${SU.cfg===v?' on':''}" data-cfg="${v}" aria-pressed="${SU.cfg===v}">${bowlIcon(SU.shape,v,SU.sport)}<b${v==='closed'?' class="def" title="Default"':''}>${n}</b></button>`).join('')
       +`</div><p class="su-hint">Open stands are sections switched off (whole sections, cut on a corner aisle); the rows are then sized so the stands that remain hold ${fmt(SU.cap)} seats. Change it later under Bowl, Configuration.</p>`;}
