@@ -2748,7 +2748,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2027.01.01.01',REV_N='7921';
+const VERSION='2027.01.01.02',REV_N='7935';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -3414,14 +3414,28 @@ function softWalls(rows){if(cmuOn()&&P.tierCount>1)return [];const out=[],t=slab
 function glassWalls(rows){if(P.tglass===false)return [];const out=[],t=slabT(),nT=Math.max(-1,...rows.map(r=>r.tier));for(let k=1;k<=nT;k++){const lo=rows.filter(r=>r.tier===k-1),up=rows.filter(r=>r.tier===k);if(!lo.length||up.length<3)continue;
   const x=up[2].x,u=lo.filter(r=>r.x<=x+1).pop()||lo[0],z0=u.z,z1=up[1].z-t;if(z1-z0>25)out.push({k,x0:x,x1:x+t,z0,z1});}return out;}
 function glassSvg(rows,X,Y,ks){return glassWalls(rows||[]).filter(w=>!ks||ks.includes(w.k)).map(w=>`<polygon class="tglass" points="${[[w.x0,w.z0],[w.x1,w.z0],[w.x1,w.z1],[w.x0,w.z1]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${(cmP('glass').col||{}).out||'#8CCBD6'}" fill-opacity=".7" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>Glass wall, ${L(w.x1-w.x0)}, ${L(w.z1-w.z0)} high</title></polygon>`).join('');}
-function floorSvg(rows,X,Y,lab,only){if(P.floor===false||!rows||!rows.length)return '';let h='';
-  floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;h+=`<polygon points="${[[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]].map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${floorCol(f.k)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
+/* 466: a convex outline cut to the drawing area [x0, x1, z0, z1], so the structure never runs past the frame of a detail onto the sheet */
+function clipBox(p,b){if(!b)return p;[[0,b[0],1],[0,b[1],-1],[1,b[2],1],[1,b[3],-1]].forEach(([a,v,g])=>{const q=[];p.forEach((c,i)=>{const n=p[(i+1)%p.length],u=(c[a]-v)*g,w=(n[a]-v)*g;if(u>=0)q.push(c);if((u>0&&w<0)||(u<0&&w>0)){const t=u/(u-w);q.push([c[0]+(n[0]-c[0])*t,c[1]+(n[1]-c[1])*t]);}});p=q;});return p;}
+const secBox=(o,fs,X0,X1,Z0,Z1)=>[X0,X1,secRingOn(o.zone||P.sec)?Z0+secRingT(o,fs)*5.85:Z0,Z1];   /* above the row of grid bubbles */
+function floorSvg(rows,X,Y,lab,only,bx){if(P.floor===false||!rows||!rows.length)return '';let h='';
+  floorPlates(rows).forEach(f=>{if(only!=null&&f.k!==only)return;const fp=clipBox([[f.x0,f.z],[f.x1,f.z],[f.x1,f.z-f.t],[f.x0,f.z-f.t]],bx);if(fp.length<3)return;h+=`<polygon points="${fp.map(([x,z])=>X(x)+','+Y(z)).join(' ')}" fill="${floorCol(f.k)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`;
     if(lab)h+=`<text x="${X(f.x0+lab.g)}" y="${(+Y(f.z)+lab.fz*1.25).toFixed(1)}" font-size="${lab.fz}" fill="var(--muted)">Floor plate ${floorTx()}${f.k?', '+floorName(f.k).toLowerCase().replace('tier','Tier'):''}</text>`;});return h;}
+/* 465: the ring grid lines (A, B, C ...) in every section view: one line along each column row, from a bubble under the drawing up to the seating, with the distances between them over the bubbles.
+   Same letters as on the plans; follows the two grid switches of step 6. secRingH: the height to add under the drawing */
+const secRingOn=zone=>P.sgrid!==false&&gridOK()&&ZR[zone]&&ZR[zone].length>0,secRingT=(o,fs)=>PT(6,TP(o,10,fs*.98));
+const secRingH=(o,fs)=>secRingOn(o.zone||P.sec)?secRingT(o,fs)*5.6:0;
+function secRings(o,fs,X,Y,X0,X1,Z0){const z=o.zone||P.sec;if(!secRingOn(z))return '';const all=ZR[z],T=secRingT(o,fs),r=T*1.2,f=v=>(+v).toFixed(1),m=T*.3,zb=Z0+T*1.5+r,zd=zb+r+T*.55,dash=[fs*1.2,fs*.25,fs*.25,fs*.25].map(f).join(' '),w=(fs*.022).toFixed(2),top=x=>Math.max(...all.filter(q=>x>=q.x-1&&x<=q.x+q.T+1).map(q=>q.z),0);let h='';
+  const dm=P.sgdim!==false&&!o.win;   /* the junction sheets have a fixed window: bubbles only, the distances are on the bowl and tier sections */
+  const A=supRows(all,colL(),1).map((q,i)=>({x:q.x,n:GRIDL(i)})).filter(q=>q.x-r>X0+m&&q.x+r<X1-m);
+  A.forEach((q,i)=>{h+=`<line x1="${X(q.x)}" y1="${f(+Y(zb)-r)}" x2="${X(q.x)}" y2="${Y(Math.max(top(q.x),zd+T))}" stroke="var(--ink)" stroke-width="${w}" stroke-dasharray="${dash}"/><circle cx="${X(q.x)}" cy="${Y(zb)}" r="${f(r)}" fill="var(--panel,#fff)" stroke="var(--ink)" stroke-width="${(fs*.03).toFixed(2)}"><title>Grid line ${q.n}</title></circle><text x="${X(q.x)}" y="${f(+Y(zb)+T*.35)}" font-size="${f(T)}" fill="var(--ink)" text-anchor="middle">${q.n}</text>`;
+    if(dm&&A.length>1)h+=`<line x1="${f(+X(q.x)-T*.3)}" y1="${f(+Y(zd)+T*.3)}" x2="${f(+X(q.x)+T*.3)}" y2="${f(+Y(zd)-T*.3)}" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+    const n=A[i+1];if(!dm||!n)return;h+=`<line x1="${X(q.x)}" y1="${Y(zd)}" x2="${X(n.x)}" y2="${Y(zd)}" stroke="var(--ink)" stroke-width="0.8" vector-effect="non-scaling-stroke"/><text x="${f((+X(q.x)+ +X(n.x))/2)}" y="${f(+Y(zd)-T*.4)}" font-size="${f(T)}" fill="var(--ink)" text-anchor="middle">${L(n.x-q.x)}</text>`;});
+  return `<g class="secring">${h}</g>`;}
 function drawSection0(rows,o={}){
   if(!rows.length)return '<p class="empty" style="padding:16px">No seats on this side.</p>';
   const maxX=Math.max(...rows.map(r=>r.x+r.T)),maxZ=Math.max(...rows.map(r=>Math.max(r.sit.ez,r.stand.ez)));
   const X1=maxX+2500+(LV().on?9000:0),X0=Math.min(-8000,rows[0].x-10000,-0.16*(X1+8000)),W=X1-X0,fs=o.fs||W/80,dot=o.fs?fs*.16:W/450;   /* room for the level heads (362) */
-  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut&&o.cut!=='sv'?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
+  const nT=new Set(rows.map(r=>r.tier)).size,band=36*25.4,Z0=-(band+fs*2.4+Math.max(0,secRingH(o,fs)-fs*1.6)),Z1=Math.max(maxZ+fs*(3.4+2.3*(nT+1)),o.cut&&o.cut!=='sv'?goalTopZ(o.zone)+fs*1.6:0),H=Z1-Z0;   // 36 in bands below; a dimension per tier and an overall one above the bowl
   const X=x=>(x-X0).toFixed(0),Y=z=>(Z1-z).toFixed(0),K=SecDim(X,Y,fs*.9,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:PT(8,T9(o,null))});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" data-fs="${fs.toFixed(2)}" role="img" aria-label="Bowl section with sightlines">`;
   const GS=imperial()?20*304.8:5000,gl=g=>imperial()?`${Math.round(g/304.8)}'`:fmode()==='m-dec'||fmode()==='mm-m'&&g>=10000?`${Math.round(g/1000)} m`:fmode()==='cm'?`${EN(g/10)} cm`:`${EN(g)} mm`;
@@ -3456,7 +3470,7 @@ function drawSection0(rows,o={}){
     K.dim([x,lb.z],[x,zb],{lab:'Clearance',val:L(c),ref:'headroom',ctl:'RISE:'+ti,ea:[lb.x+lb.T,lb.z],eb:[f.x+slabT(),zb],fill:c<P.minHead-0.5?'var(--fail)':null,side:-1});});
   chainDims(rows,tiers,fs*.9,K);s+=K.out();
   s+=`<line x1="${X(0)}" y1="${+Y(0)+band}" x2="${X(0)}" y2="${+Y(0)-fs*1.6}" stroke="${FOCAL}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>`;
-  s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${dot*1.8}" fill="var(--ink)"/><text x="${X(0)}" y="${(+Y(0)+band+fs*1.05).toFixed(0)}" font-size="${PT(6,TP(o,10,fs*.85))}" fill="var(--ink)" text-anchor="middle">Point of focus</text></svg>`;
+  s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${dot*1.8}" fill="var(--ink)"/><text x="${X(0)}" y="${(+Y(0)+band+fs*1.05).toFixed(0)}" font-size="${PT(6,TP(o,10,fs*.85))}" fill="var(--ink)" text-anchor="middle">Point of focus</text>`+secRings(o,fs,X,Y,X0,X1,Z0)+'</svg>';
   return s;
 }
 // Chain dimensions from the point of focus: horizontally to the front riser of each tier's first tread,
@@ -3501,7 +3515,7 @@ function drawDetail0(all,o={}){
   const ey=rs.map(r=>{const e=detEye(r,m);return {x:e.ex,z:e.ez};}),Cs=rs.map((r,i)=>rowC(rs,i,m));
   const cMin=Math.min(...Cs.filter(c=>c!=null));
   const NF=!!o.noFocus,X1=last.x+last.T+4400,X0=NF?rs[0].x-Math.max(2500,(o.fs||300)*15):-Math.max(4500,0.1*X1),W=X1-X0,fs=o.fs||W/110,labels=!o.sparse;   // sparse: rows too tight on paper for per-row text
-  const Z1=Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&o.cut!=='sv'&&!NF?goalTopZ(o.zone)+fs*1.6:0),fpU=P.floor!==false&&ti>=1?floorPlates(all).find(q=>q.k===ti):null,Z0=NF?Math.min(rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6,fpU?fpU.z-fpU.t-fs*2.4:Infinity):-(band+fs*3.2),H=Z1-Z0;   /* frame down to the floor plate under an upper tier (363) */   // no focus: frame the tier only
+  const Z1=Math.max(Math.max(...ey.map(e=>e.z))+hr*2+fs*2.5,o.cut&&o.cut!=='sv'&&!NF?goalTopZ(o.zone)+fs*1.6:0),fpU=P.floor!==false&&ti>=1?floorPlates(all).find(q=>q.k===ti):null,Z0=NF?Math.min(rs[0].z-(ti>=1?LEG2:slabT())-fs*3.6,fpU?fpU.z-fpU.t-(secRingOn(o.zone||P.sec)?Math.max(fs*.6,structOn('fbeams')?fbD()+secRingT(o,fs)*.7:0):fs*2.4):Infinity)-secRingH(o,fs):-(band+fs*3.2)-secRingH(o,fs)*.8,H=Z1-Z0;   /* frame down to the floor plate under an upper tier (363) */   // no focus: frame the tier only
   const X=x=>(x-X0).toFixed(1),Y=z=>(Z1-z).toFixed(1),c='var(--dim)',tk=fs*.3,f1=v=>(+v).toFixed(1),K=SecDim(X,Y,fs,[W,H],{noLab:1,center:1,grid:NF?[r0.x,r0.z]:[0,0],avoid:1,vs:T9(o,null)});
   const tickH=(x,z)=>`<line x1="${f1(+X(x)-tk)}" y1="${Y(z)}" x2="${f1(+X(x)+tk)}" y2="${Y(z)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
   const tickV=(x,z)=>`<line x1="${X(x)}" y1="${f1(+Y(z)-tk)}" x2="${X(x)}" y2="${f1(+Y(z)+tk)}" stroke="${c}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
@@ -3514,7 +3528,7 @@ function drawDetail0(all,o={}){
     +`<text x="${f1(+X(0)/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">${surf()}</text>`
     +`<text x="${f1(+X(0)+bufX/2)}" y="${f1(+Y(0)+band/2+fs*.25)}" font-size="${f1(TP(o,8,fs*.65))}" fill="var(--ink)" font-weight="600" text-anchor="middle">Buffer zone</text>`
     +`<line x1="${X(0)}" y1="${f1(+Y(0)+band)}" x2="${X(0)}" y2="${f1(+Y(0)-fs*1.6)}" stroke="${FOCAL}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><circle cx="${X(0)}" cy="${Y(0)}" r="${f1(fs*.22)}" fill="var(--ink)"/>`;}
-  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}>`+structSvg(o.zone||P.sec,X,Y)+rakerSvg(o.zone||P.sec,X,Y,ti)+`<polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>'+cmuSvg(all,X,Y,ti,null,o)+floorSvg(all,X,Y,null,ti)+glassSvg(all,X,Y,[ti,ti+1]);
+  const EXd=secExtras(all,ti,X,Y,o,NF?X0:0),SKd=EXd.skip,vcD=vomClip(EXd.ops,X,Y,W,H);K.avoidPoly(profileOf(rs,ti));s+=vcD.defs+`<g${vcD.attr}>`+structSvg(o.zone||P.sec,X,Y,secBox(o,fs,X0,X1,Z0,Z1))+rakerSvg(o.zone||P.sec,X,Y,ti)+`<polygon points="${profileOf(rs,ti).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(ti)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(rs,X,Y)+'</g>'+cmuSvg(all,X,Y,ti,null,o)+floorSvg(all,X,Y,null,ti,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[ti,ti+1]);
   s+=(imperial()?aegSvg(r0,X,Y):'')+`<rect x="${X(r0.x+RAIL_SET-25.4)}" y="${Y(r0.z+P.railH)}" width="50.8" height="${(P.railH+RAIL_DROP).toFixed(1)}" fill="#000000"/>`;   // 26 in guard rail, 2 in thick, centreline 3 in behind the riser
   s+=EXd.s+EXd.top;if(o.cut&&o.cut!=='sv'&&!NF)s+=secGoal(o.zone,X,Y,fs);
   // sightlines to the point of focus
@@ -3547,7 +3561,7 @@ function drawDetail0(all,o={}){
      if(v.sv)K.dim([xv,v.floor],[xv,rk.z],{lab:`${v.label}: field to the row ${v.s+v.k+1} tread`,val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1}).dim([xv-rk.T*0.35,v.floor],[xv-rk.T*0.35,rk.z-slabT()],{lab:'Clear height',val:L(rk.z-slabT()-v.floor),eb:[rk.x,rk.z-slabT()],fix:1});   /* SuperVom (decision 352) */
      else K.dim([xv,z0],[xv,v.floor],{lab:'Vomitory floor',val:L(v.floor-z0),ea:[xs,z0],eb:[xs,v.floor],fix:1}).dim([xv,v.floor],[xv,rk.z],{lab:'Vomitory to the tread above',val:L(rk.z-v.floor),eb:[rk.x,rk.z],fix:1});}}
   if(ti>=1)K.dim([r0.x-150,r0.z-LEG2],[r0.x-150,r0.z],{lab:'Leg wall',val:L(LEG2),ref:'leg',ea:[r0.x,r0.z-LEG2],eb:[r0.x,r0.z]});   // left of the leg wall (decision 172)
-  s+=K.out();
+  s+=K.out()+secRings(o,fs,X,Y,X0,X1,Z0);
   return s+'</svg>';
 }
 // Wheelchair and occupant from the office reference drawing (eye 48 in above the floor, 3'-0" behind the toe reference line).
@@ -3826,7 +3840,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.s
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sgn){SGDRAG=false;sgCount(t.dataset.sgn,t.value);const c=$('sgCnt');if(c){c._h=null;sgCntUI();}}});
 function gridStepHTML(){const on=P.sgrid!==false;
   const dm=P.sgdim!==false,seg=(k,name,v,dis)=>`<div class="seg" role="group" aria-label="${name}"><button type="button" data-${k}="0" class="${v?'':'on'}" aria-pressed="${!v}"${dis?' disabled':''}>Off</button><button type="button" data-${k}="1" class="${v?'on':''}" aria-pressed="${v}"${dis?' disabled':''}>On</button></div>`;
-  return `<div class="lab">Structural grid on the bowl plan</div>${seg('sg','Structural grid',on)}<div class="lab">Grid dimensions</div>${seg('sgd','Grid dimensions',dm,!on)}<p class="fl-n">${on?'Distances between parallel grid lines, and the angle where the direction turns.':'Turn the grid on to show its dimensions.'} Both grid switches apply to the level plans on screen and in the PDF. The Grid Plan always shows the grid and its dimensions.</p>`
+  return `<div class="lab">Structural grid on the bowl plan</div>${seg('sg','Structural grid',on)}<div class="lab">Grid dimensions</div>${seg('sgd','Grid dimensions',dm,!on)}<p class="fl-n">${on?'Distances between parallel grid lines, and the angle where the direction turns.':'Turn the grid on to show its dimensions.'} Both grid switches apply to the level plans and the sections, on screen and in the PDF. The Grid Plan always shows the grid and its dimensions.</p>`
     +`<div id="sgCnt">${sgCntHTML()}</div>`+`<div id="sgList">${gridListHTML()}</div>`+`<div id="sgTools">${gridToolsHTML()}</div>`+`<div class="lab">Raker beams in the sections and the 3D view</div>${seg('rk','Raker beams',P.rakers!==false,!gridOK())}`
     +(imperial()?slider('rkW','Raker beam width (24" default)',12*25.4,48*25.4,25.4,'mm')+slider('rkD','Raker beam depth, below the steps (36" default)',24*25.4,96*25.4,25.4,'mm'):slider('rkW','Raker beam width (600 mm default)',300,1200,25,'mm')+slider('rkD','Raker beam depth, below the steps (900 mm default)',600,2400,25,'mm'))+`<div id="rkList">${rakerListHTML()}</div>`
     +`<div class="lab">Columns</div>${seg('cl','Columns',P.cols!==false,!gridOK())}`+(imperial()?slider('colW','Column width, across the beam',12*25.4,60*25.4,25.4,'mm'):slider('colW','Column width, across the beam',300,1500,25,'mm'))
@@ -3866,8 +3880,8 @@ function floorRadials(){if(!gridOK()||P.floor===false)return [];const by=new Map
 /* the ring beams of a plate, by their distance x: the column rows, and one half way where two rows are more than 18 ft apart */
 function floorRings(Z,f){if(!f.k)return [];const w=fbW(),xs=supRows(Z,colL(),1).map(s=>s.x).filter(x=>x>f.x0-1&&x<f.x1);const o=[];xs.forEach((x,i)=>{if(i&&x-xs[i-1]>5500)o.push((x+xs[i-1])/2);o.push(x);});return o.map(x=>Math.min(Math.max(x,f.x0+w/2),f.x1-w/2));}
 const structOn=k=>P[k]!==false&&gridOK();
-function structSvg(zone,X,Y){if(!gridOK())return '';const G=rectGeo(P).side[zone];if(!G)return '';const c=[(G.p[0]+G.q[0])/2,(G.p[1]+G.q[1])/2],d=q=>Math.hypot(q.p[0]-c[0],q.p[1]-c[1]),q=rakers().filter(r=>r.q.kind==='side'&&r.q.k===zone).map(r=>r.q).sort((a,b)=>d(a)-d(b))[0];if(!q)return '';let h='';
-  const pg=(p,cl,t,o)=>`<polygon class="${cl}" points="${p.map(v=>X(v[0])+','+Y(v[1])).join(' ')}" fill="${cmDraw(cl==='column'?'column':'fbeam')}" fill-opacity="${o}" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>${t}</title></polygon>`,bx=(a,b,u,v)=>[[a,u],[b,u],[b,v],[a,v]];
+function structSvg(zone,X,Y,box){if(!gridOK())return '';const G=rectGeo(P).side[zone];if(!G)return '';const c=[(G.p[0]+G.q[0])/2,(G.p[1]+G.q[1])/2],d=q=>Math.hypot(q.p[0]-c[0],q.p[1]-c[1]),q=rakers().filter(r=>r.q.kind==='side'&&r.q.k===zone).map(r=>r.q).sort((a,b)=>d(a)-d(b))[0];if(!q)return '';let h='';
+  const pg=(p,cl,t,o)=>(p=clipBox(p,box)).length<3?'':`<polygon class="${cl}" points="${p.map(v=>X(v[0])+','+Y(v[1])).join(' ')}" fill="${cmDraw(cl==='column'?'column':'fbeam')}" fill-opacity="${o}" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"><title>${t}</title></polygon>`,bx=(a,b,u,v)=>[[a,u],[b,u],[b,v],[a,v]];
   if(structOn('fbeams')&&P.floor!==false){floorRadials().filter(b=>b.q===q).forEach(b=>{h+=pg(bx(b.x0,b.x1,b.z-fbD(),b.z),'fbeam',`Concrete floor beam, ${L(fbW())} x ${L(fbD())}`,'.25');});floorPlates(ZR[zone]).forEach(f=>floorRings(ZR[zone],f).forEach(x=>{h+=pg(bx(x-fbW()/2,x+fbW()/2,f.z-f.t-fbD(),f.z-f.t),'fbeam',`Concrete ring beam, ${L(fbW())} x ${L(fbD())}`,'.45');}));}
   if(structOn('cols'))columns().filter(c=>c.q===q&&!c.off&&c.kind!=='header').forEach(c=>{const w=colL()/2;h+=pg([[c.x-w,0],[c.x+w,0],[c.x+w,c.zb],[c.x-w,c.za]],'column',`Concrete column ${c.mark}, ${L(colW())} x ${L(colL())}`,'.4');});return h;}
 function structListHTML(){if(!gridOK())return '<p class="fl-n">Columns and floor beams follow the structural grid: a straight bowl with chamfered corners for now.</p>';const C=columns(),n=C.filter(c=>c.kind!=='header').length,H=C.filter(c=>c.kind==='header').length,fr=floorRadials().length,k0=GEO.find(k=>ZR[k]&&ZR[k].length),sh=topShift(ZR[k0].filter(r=>r.tier===P.tierCount-1)),S=supRows(ZR[k0],colL(),1);
@@ -6948,14 +6962,14 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   // decision 196: both tread chains run over every tread in the view, two small grid lines (the sheet grid on paper) clear of the treads and heads
   const GG=SWG||(imperial()?304.8:1000),GGN=SWG?2:(imperial()?2:1),loV=loD,upV=upD;   /* every tread in the view (decision 197) */   /* four more treads below and six more above than the spectators of decision 161 */
   const ybC=Math.floor(((loV[0]||a0).z-t)/GG-1e-6)*GG,zcC=Math.ceil(Math.max(...upV.map(r=>r.sit.ez+headTop),f.z+P.railH)/GG+1e-6)*GG;   /* no chains: the frame closes in (decision 198) */
-  const Z1=o.win?czW+o.win[1]/2:zcC+fs*4,Z0=o.win?czW-o.win[1]/2:ybC-fs*3.5-(o.padB||0),W=X1-X0,H=Z1-Z0;   // the grid out to the frame's edges (decision 181)
+  const Z1=o.win?czW+o.win[1]/2:zcC+fs*4,Z0=o.win?czW-o.win[1]/2:ybC-fs*3.5-(o.padB||0)-secRingH(o,fs)*.6,W=X1-X0,H=Z1-Z0;   // the grid out to the frame's edges (decision 181)
   const X=x=>(x-X0).toFixed(1),Y=z=>(Z1-z).toFixed(1),K=SecDim(X,Y,fs,[W,H],{noLab:1,center:1,grid:[0,0],avoid:1,vs:T9(o,null)});
   let s=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="Tier ${tu} to Tier ${tu+1} junction section">`+gridBg(X0,X1,Z0,Z1,X,Y,0,0,T9(o,fs*.8/.9));
   if(o.label)s+=`<text x="${(+X(X0)+fs*.6).toFixed(1)}" y="${(fs*1.4).toFixed(1)}" font-size="${TP(o,10,fs*.8)}" font-weight="700" fill="var(--ink)">${o.label}</text>`;   // the junction's name in the drawing (decision 181)
-  s+=structSvg(o.zone||P.sec,X,Y)+rakerSvg(o.zone||P.sec,X,Y,tu-1,loD[0].x+t)+rakerSvg(o.zone||P.sec,X,Y,tu,null,upD[upD.length-1].x+upD[upD.length-1].T);   /* raker beams behind the rows shown (397) */
+  s+=structSvg(o.zone||P.sec,X,Y,secBox(o,fs,X0,X1,Z0,Z1))+rakerSvg(o.zone||P.sec,X,Y,tu-1,loD[0].x+t)+rakerSvg(o.zone||P.sec,X,Y,tu,null,upD[upD.length-1].x+upD[upD.length-1].T);   /* raker beams behind the rows shown (397) */
   s+=`<polygon points="${profileOf(loD,-1).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu-1)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`
     +`<polygon points="${profileOf(upD,tu).map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${tierFill(tu)}" fill-opacity=".45" stroke="var(--ink)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>`+benchSvg(loD.filter(q=>lo.indexOf(q)<pg0(lo)),X,Y)+benchSvg(upD,X,Y)+cmuSvg(ZR[o.zone||P.sec]||[],X,Y,tu,upD[upD.length-1].x+upD[upD.length-1].T);
-  s+=floorSvg(all,X,Y,null,tu)+glassSvg(all,X,Y,[tu]);s+=levelsSvg(all,X,Y,X0+fs*.4,X1-fs*1.3,fs,TP(o,8,fs*.55),Z0+fs,Z1-fs);   /* levels in view (362) */   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
+  s+=floorSvg(all,X,Y,null,tu,[X0,X1,Z0,Z1])+glassSvg(all,X,Y,[tu]);s+=levelsSvg(all,X,Y,X0+fs*.4,X1-fs*1.3,fs,TP(o,8,fs*.55),Z0+fs,Z1-fs);   /* levels in view (362) */   /* the floor plate at the junction (360c): the lower tier's top tread level, under the upper tier */
   K.avoidPoly(profileOf(loD,-1));K.avoidPoly(profileOf(upD,tu));if(pg)K.reserve(pg.eye.x-31.5*IN,pg.zP,pg.eye.x+15*IN,pg.zP+41*IN).reserve(pg.edge,pg.p1.z,pg.top.x,pg.zP);
   const cx0=lb.x+lb.T,cx1=Math.max(cx0+fs*4,f.x);   // the concourse floor behind the lower tier
   /* concourse line removed (361) */
@@ -7017,7 +7031,7 @@ function drawJunction0(all,o={}){const tu=o.tier||1,lo=all.filter(r=>r.tier===tu
   [...lo,...up].filter(vis).forEach(r=>{if(r.riser==null||SK.has(r))return;K.note(r.x-fs*.2,r.z-r.riser/2-T9(o,fs*.46)*.35,inchText(r.riser),{size:T9(o,fs*.46),anchor:'end',fill:'var(--muted)',wt:400});});   // riser heights left of each riser, at the dimension size (decisions 173, 183)
   /* Main / Upper concourse note removed (361) */
   K.note(u2.x+u2.T-fs*.2,u2.z-t-fs*.95,`Tier ${tu+1}`,{size:TP(o,10,fs*.8),anchor:'end',fill:'var(--ink)',wt:700});K.note(lb.x+lb.T-fs*.2,lb.z-t-fs*.95,`Tier ${tu}`,{size:TP(o,10,fs*.8),anchor:'end',fill:'var(--ink)',wt:700});   // under the top tread of each tier drawn (decision 169)
-  s+=K.out();return s+'</svg>';}
+  s+=K.out()+secRings(o,fs,X,Y,Math.max(X0,loD[0].x),X1,Z0);return s+'</svg>';}   /* only the grid lines at the seating shown */
 function plotJunction(sh,zone,tu,force){const A=swArea(sh),Z=ZR[zone];if(!Z||!Z.some(r=>r.tier===tu))return null;let fit=null;
   for(const sc of (force?[force]:PLOT_SCALES())){const k=1/sc.ratio/25.4;SWG=A.u*25.4*sc.ratio;SWORIG=null;const svg=drawJunction(Z,{tru:25.4*sc.ratio/72,tier:tu,zone,fs:sh.txt*25.4*sc.ratio,fillW:A.aw/k*0.995-1,win:force&&force.win?[A.aw/k*0.995,A.ah/k*0.995]:null}),o=SWORIG;   /* profiles and grid across the drawing area (decision 195) */SWG=0;SWORIG=null;
     const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);if(!v)return null;const w=+v[1]*k,h=+v[2]*k;
