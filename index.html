@@ -2743,7 +2743,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.31.04',REV_N='7746';
+const VERSION='2026.12.31.05',REV_N='7746';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -5959,12 +5959,12 @@ function gridRects(r,ti,old){const T=M.AL[ti],tr=(ZR[r.k]||[]).filter(q=>q.tier=
    openings and of their own lines, else it starts at that upper tier. Corners: the corner centre and both turning lines; with three tiers, at each turning corner the two lines
    square to the sides beside it start from the point where the turning line meets the Tier 2 front, so the three meet in one point
    (403; was the Tier 3 front). They carry beams on Tier 3 only, where they have spread apart, so no beams overlap at the meeting point. */
-/* 451: the grid lines on the four sides. Each direction (s: East / West sidelines, e: North / South end zones) has its own number of lines per stand, N + 2 to N x 2 for N
+/* 451: the grid lines on the four sides. Each direction (s: East / West sidelines, e: North / South end zones) has its own number of lines per stand, N + 2 to N x 3 (453) for N
    rectangular seating sections (the tier with the most), and its own spacing: locked = one equal distance, in whole inches, between the two corner lines; unlocked = the
    distances can be typed on the plan. P.sgC {s|e: {n: number or null (N + 2), lock: false when unlocked, c: half length, x: {run: [[x, moved by hand], ...]}}}, x without the corner lines.
    Changing the number while unlocked keeps the lines moved by hand and spaces the others evenly between them; locking again goes back to equal spacing. */
 const sgDir=k=>k==='T'||k==='B'?'s':k==='R'||k==='L'?'e':null,sgGet=d=>(P.sgC&&P.sgC[d])||{},sgLock=d=>sgGet(d).lock!==false,sgSec=d=>Math.max(1,...Array.from({length:P.tierCount},(_,i)=>midCount(P.ais,i,d==='s'?'T':'R'))),
-  sgRange=d=>{const n=sgSec(d);return [n+2,Math.max(n+2,n*2)];},sgNum=d=>{const [a,b]=sgRange(d),n=sgGet(d).n;return n>0?Math.max(a,Math.min(b,Math.round(n))):a;},sgSet=(d,o)=>{P.sgC=P.sgC||{};P.sgC[d]=Object.assign({},P.sgC[d],o);},SG_MIN=()=>imperial()?10*0.3048:3;
+  sgRange=d=>{const n=sgSec(d);return [n+2,Math.max(n+2,n*3)];},sgNum=d=>{const [a,b]=sgRange(d),n=sgGet(d).n;return n>0?Math.max(a,Math.min(b,Math.round(n))):a;},sgSet=(d,o)=>{P.sgC=P.sgC||{};P.sgC[d]=Object.assign({},P.sgC[d],o);},SG_MIN=()=>imperial()?10*0.3048:3;
 function sgEven(C,n){const u=GU()*(n%2?1:2),q=Math.round(2*C/(n-1)/u)*u;   /* an even number of lines: an even number of inches, so each line sits on a whole inch from the middle too */
   return {q,c:q*(n-1)/2,x:Array.from({length:n-2},(_,i)=>+((i+1-(n-1)/2)*q).toFixed(6))};}
 /* m lines between the corner lines at -c and c: those moved by hand (keep) stay, the others go one by one into the widest space left, in mirrored pairs when the kept ones are mirrored */
@@ -5985,9 +5985,9 @@ function sgLockSet(d,on){if(sgLock(d)===on)return;HIST.t=0;const nm=d==='s'?'Eas
   GED=null;gridEdRender();update();panelSums();gridTools();toast(on?`${nm} grid lines are equally spaced.`:`${nm} distances can differ now. Click a distance on the bowl plan to change it.`);}
 /* half the run between the two corner lines: the front corner of the tier below the top one (403), of Tier 1 with one or two tiers */
 function sgCorner(r){const t=Math.max(0,P.tierCount-2),z=ZR[r.k].find(q=>q.tier===t)||ZR[r.k][0],A=r.lim(z.x/1000);return (A[1]-A[0])/2;}
-/* projects from before 451: a side with lines moved, added or removed by hand opens unlocked with the same lines when their number is allowed; two lines per section opens with the most lines */
+/* projects from before 451: a side with lines moved, added or removed by hand opens unlocked with the same lines when their number is allowed; two lines per section opens at N x 2 */
 function sgImport(){const E=P.sgEd,two=P.sgN===2;delete P.sgN;const has=d=>E&&[...Object.keys(E.rm||{}),...Object.keys(E.mv||{}),...(E.add||[]).map(a=>a.run+':')].some(k=>sgDir(k.split(':')[0])===d);
-  ['s','e'].forEach(d=>{if(!has(d)){if(two)sgSet(d,{n:sgRange(d)[1]});return;}const L=structGrid0([],two?2:1),[a,b]=sgRange(d),x={};let c=0,ok=true;
+  ['s','e'].forEach(d=>{if(!has(d)){if(two)sgSet(d,{n:sgSec(d)*2});return;}const L=structGrid0([],two?2:1),[a,b]=sgRange(d),x={};let c=0,ok=true;
     gridRuns().filter(r=>sgDir(r.id)===d).forEach(r=>{c=gridRnd(sgCorner(r));x[r.id]=L.filter(q=>q.run===r.id&&!q.vx&&Math.abs(q.x)<c-SG_MIN()).map(q=>[q.x,1]);});const n=Object.values(x).map(v=>v.length+2);if(!n.length||n.some(v=>v!==n[0]||v<a||v>b))ok=false;
     if(ok)sgSet(d,{n:n[0],lock:false,c,x});else sgSet(d,{n:Math.max(a,Math.min(b,n[0]||a))});});
   if(E){[E.rm||{},E.mv||{},E.n||{}].forEach(o=>Object.keys(o).forEach(k=>{if(sgDir(k.split(':')[0]))delete o[k];}));E.add=(E.add||[]).filter(a=>!sgDir(a.run));if(!sgEdited())delete P.sgEd;}}
