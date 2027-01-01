@@ -2751,7 +2751,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2027.01.01.05',REV_N='8000';
+const VERSION='2027.01.01.06',REV_N='8003';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -6254,7 +6254,10 @@ const GPL=-1,GPLV={name:'Grid plan',z:0},plAt=(Lv,lv)=>lv===GPL?GPLV:Lv[lv];
 /* the front of Tier 1 all round: the field and its buffer stop there, as no stand covers the rest */
 function frontPts(){const A=GEO.flatMap(k=>{const c=CH[0]&&CH[0][k],r=(ZR[k]||[]).find(q=>q.tier===0);return c&&c!=='ring'&&r?offsetPts(chainStations(c),r.x/1000):[];}).sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));return A;}
 const gpFront=()=>ptsPath(frontPts());
-function greySvg(h){const C={},g=c=>{if(C[c])return C[c];let v=c[0]==='v'?getComputedStyle(document.documentElement).getPropertyValue(c.slice(4,-1)).trim():c;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(q=>q+q).join('');if(!/^#[0-9a-f]{6}$/i.test(v))return C[c]=c;const n=parseInt(v.slice(1),16),y=Math.round(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)).toString(16).padStart(2,'0');return C[c]='#'+y+y+y;};return h.replace(/var\(--[\w-]+\)|#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,g);}
+/* light themes and the PDF (473): reversed and light, a near-white field in a light grey buffer zone with grey markings; the dark themes keep the dark field */
+const gpTone=y=>!PDF_ON&&document.documentElement.dataset.theme==='dark'?y:y<85?140:y<=153?Math.round(247-(y-85)*.34):Math.round(224-(y-153)*.92);
+function greySvg(h){const C={},g=c=>{if(C[c])return C[c];let v=c[0]==='v'?getComputedStyle(document.documentElement).getPropertyValue(c.slice(4,-1)).trim():c;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(q=>q+q).join('');if(!/^#[0-9a-f]{6}$/i.test(v))return C[c]=c;const n=parseInt(v.slice(1),16),y=gpTone(Math.round(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))).toString(16).padStart(2,'0');return C[c]='#'+y+y+y;};if(PDF_ON||document.documentElement.dataset.theme!=='dark')h=h.replace(/fill="var\(--mark\)" fill-rule="evenodd"/g,'fill="rgb(200,200,200)" fill-rule="evenodd"');   /* the wide NFL border: a soft grey, not as dark as the lines */
+  return h.replace(/var\(--[\w-]+\)|#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi,g);}
 const lvTitle=n=>/plan$/i.test(n)?n:/level$/i.test(n)?n+' plan':n+' level plan',LVCUT=()=>imperial()?1219.2:1200,plLevels=()=>{const k=GEO.find(q=>ZR&&ZR[q]&&ZR[q].length);return k?levelList(ZR[k]):[];},plLv=()=>PLAN==='bowl'&&PLV!=null&&PLV<P.tierCount&&(PLV!==GPL||gridOK())?PLV:null;
 /* the part of a tier's run between two distances from the front, all round one side; keep(p): only where it is true, tested 0.75 m apart at distance dt */
 function lvBand(k,z,d0,d1,keep,dt,line){const c=CH[k]&&CH[k][z];if(!c)return '';const ring=c==='ring',st=ring?stations(boundary(P)):chainStations(c),out=[];
