@@ -523,6 +523,8 @@ html,body{overflow-anchor:none}   /* the page keeps its own view on redraws (dec
 main .planhead>div:last-child .seg{justify-content:flex-end}
 @media (max-width:1399px){main #junction table.jinfo td{line-height:24px!important}}   /* wrapped values: every line one cell */
 main .planhead .bub{align-self:start!important;height:24px;line-height:24px}main .planhead h3{align-self:start}
+/* 455: the plan frame: title, caption across, then the tools on their own line, tabs at the left */
+main .planhead2{grid-template-columns:auto 1fr}main .planhead2 h3{white-space:nowrap}main .planhead2 .capt{grid-column:1/-1;max-width:none}main .planhead2>div:last-child{grid-row:auto;grid-column:1/-1;justify-content:flex-start}@media(max-width:760px){main .planhead2 h3{white-space:normal}}
 #stats.g24 b{height:48px!important;line-height:24px!important;padding-top:24px!important;box-sizing:border-box}   /* decision 255: the figure in the middle of a cell, not on a line */
 #opts.g24 .opt{row-gap:0!important;align-items:start}#opts.g24 .opt .oname,#opts.g24 .opt>.x{height:24px;min-height:24px!important;line-height:24px}#opts.g24 .opt :is(.ren,.x){height:24px!important;min-height:24px!important;box-sizing:border-box;line-height:24px;padding-top:0;padding-bottom:0}
 @media (min-width:1280px){header .actions{align-self:flex-start;margin-top:23px}}
@@ -862,8 +864,8 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
     <div id="junction"></div></div>
 
     <p class="group">Bowl</p>
-    <div class="planhead"><span class="bub" id="bubPlan">E</span><h3 id="planTitle">Plan</h3>
-      <p class="capt">Stands coloured by seat type, with buffer depths and row numbers.</p>
+    <div class="planhead planhead2"><span class="bub" id="bubPlan">E</span><h3 id="planTitle">Plan</h3>
+      <p class="capt" id="planCap">Stands coloured by seat type, with buffer depths and row numbers.</p>
       <div><div class="seg" id="planTabs" role="group" aria-label="Plan view"><button data-plan="field" aria-pressed="false">Field layout</button><button data-plan="bowl" aria-pressed="true" class="on">Bowl plan</button></div><div class="seg"><button id="seatTog" aria-pressed="false" title="Draw every seat at its true width (screen only)">Show seats</button></div><div class="seg"><button id="aisAddTog" aria-pressed="false" title="Then click on the bowl plan where the new aisle should go">Add aisle</button></div><div class="seg"><button id="gridAddTog" data-ga="add" aria-pressed="false" title="Then click on the bowl plan where the new grid line should go">Add corner grid line</button></div><div class="seg" id="pzCtl" role="group" aria-label="Zoom"><button data-pz="out" aria-label="Zoom out" title="Zoom out">−</button><button data-pz="fit" title="Fit the whole plan" id="pzVal">100%</button><button data-pz="in" aria-label="Zoom in" title="Zoom in">+</button></div></div></div>
     <div class="panel" id="plan" title="Mouse wheel or pinch to zoom about the pointer; drag to pan when zoomed in"></div>
     <div class="planhead"><span class="bub" id="bub3d">G</span><h3>3D view</h3>
@@ -907,7 +909,7 @@ try{applyTheme(localStorage.getItem('sl-theme'));}catch(e){applyTheme('lg');}</s
       <p class="capt">The sections round one corner at true seat width, with seat numbers. North-west by default. Every tier is drawn at the same scale.</p>
       <div><div class="seg" id="enlcTabs" role="group" aria-label="Enlarged corner"></div></div></div>
     <div class="panel" id="enlc" hidden></div>
-    <p class="hint" id="planNote"></p>
+    <p class="hint" id="planLvNote" hidden></p><p class="hint" id="planNote"></p>
 
     <p class="group">Schedules</p>
     <details id="countBox" open><summary>Seat count and C-value by row</summary>
@@ -2743,7 +2745,7 @@ function buildDAE(P,ZR,CH){
   return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>${fx('concrete','0.74 0.75 0.73')}${fx('pitch','0.33 0.55 0.27')}${fx('precast','0.502 0.502 0.486')}</library_effects><library_materials><material id="concrete" name="Concrete"><instance_effect url="#concrete-fx"/></material><material id="precast" name="Precast aisle step"><instance_effect url="#precast-fx"/></material><material id="pitch" name="Pitch"><instance_effect url="#pitch-fx"/></material></library_materials><library_geometries>${geos.join('')}</library_geometries><library_visual_scenes><visual_scene id="Scene">${nodes.join('')}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`;
 }
 /*ENDCORE*/
-const VERSION='2026.12.31.06',REV_N='7747';
+const VERSION='2026.12.31.07',REV_N='7809';
 {const e=document.getElementById('verTop');if(e)e.textContent='Version '+VERSION+' '+REV_N;}   /* the version in the header, in place of the tagline (decision 234) */
 let JUNSC=null;   // tier-junction drawing scale {W viewBox mm, fs}; the spectator views reuse it (decision 149)
 // the tier junction and enlarged spectator frames at twice the drawing scale of the Tier 2 sightline detail (decision 162); they scroll sideways if wider than the page
@@ -5512,7 +5514,7 @@ function aisleAddAt(p){if(!M.AL)return;const off=()=>{AISADD=false;$('aisAddTog'
   let best=null;M.AL.forEach((T,ti)=>sectionList(ti).forEach(q=>{const d=Math.hypot(q.pt[0]-p[0],q.pt[1]-p[1]);if(!best||d<best.d)best={d,ti};}));if(!best)return;
   aisEditRun(best.ti,E=>aisMirror(p).forEach(q=>E.add.push(q)));off();HIST.t=0;update();
   aisDone(`Aisle added on Tier ${best.ti+1}${P.secSym===false?'':' with its mirror aisles'}, a whole number of seats from the nearer aisle.`);}
-$('aisAddTog').addEventListener('click',e=>{if(GADD)gridAddOff();AISADD=!AISADD;e.target.classList.toggle('on',AISADD);e.target.setAttribute('aria-pressed',AISADD);$('plan').classList.toggle('add-ais',AISADD);if(AISADD)toast('Click on the bowl plan where the new aisle should go.');});
+$('aisAddTog').addEventListener('click',e=>{if(GADD)gridAddOff();if(!AISADD&&(PLAN!=='bowl'||PLV!=null))planGo('bowl',null);AISADD=!AISADD;e.target.classList.toggle('on',AISADD);e.target.setAttribute('aria-pressed',AISADD);$('plan').classList.toggle('add-ais',AISADD);if(AISADD)toast('Click on the bowl plan where the new aisle should go.');});
 document.addEventListener('click',e=>{const el=$('aisEd');if(!el||!AISED)return;const b=e.target.closest('[data-ae]');
   if(b&&el.contains(b)){if(b.dataset.ae==='close'){AISED=null;aisEdRender();}else if(b.dataset.ae==='rm')aisleRemove(AISED.ti,AISED.id);else if(b.dataset.ae==='back')aisRestoreG(AISED.ti,AISED.g);else if(b.dataset.ae==='sym'){P.secSym=P.secSym===false;update();aisEdRender();}return;}
   if(!el.contains(e.target)&&!e.target.closest('[data-aisle],[data-ghost]')){AISED=null;aisEdRender();}});
@@ -5552,7 +5554,7 @@ const gridTierName=lo=>lo===0?(P.tierCount>1?'all tiers':'Tier 1'):lo===P.tierCo
 /* the tiers an added line can start at: those whose run is wide enough for it */
 function gridReach(q){const r=gridRuns().find(w=>w.id===q.run);if(!r)return [];return Array.from({length:P.tierCount},(_,i)=>i).filter(i=>{const t=ZR[r.k].filter(w=>w.tier===i).pop();return t&&Math.abs(q.x)<=Math.abs(r.lim((t.x+t.T)/1000)[q.x>0?1:0])-0.6;});}
 function gridAddOff(){GADD=false;gridTools();$('plan').classList.remove('add-ais');}
-function gridAddOn(){if(!gridOK()){toast('Grid lines are for a straight bowl with chamfered corners for now.');return;}if(P.sgrid===false){P.sgrid=true;update();renderControls();}if(typeof PLAN!=='undefined'&&PLAN!=='bowl'){const b=document.querySelector('[data-plan="bowl"]');if(b)b.click();}if(PANEL.pop>=0)popClose();if(AISADD)$('aisAddTog').click();GED=null;gridEdRender();GADD=true;gridTools();$('plan').classList.add('add-ais');$('plan').scrollIntoView({block:'nearest'});toast('Click on a corner of the bowl plan where the new grid line should go. Escape cancels.');}
+function gridAddOn(){if(!gridOK()){toast('Grid lines are for a straight bowl with chamfered corners for now.');return;}if(P.sgrid===false){P.sgrid=true;update();renderControls();}if(PLAN!=='bowl'||PLV!=null)planGo('bowl',null);if(PANEL.pop>=0)popClose();if(AISADD)$('aisAddTog').click();GED=null;gridEdRender();GADD=true;gridTools();$('plan').classList.add('add-ais');$('plan').scrollIntoView({block:'nearest'});toast('Click on a corner of the bowl plan where the new grid line should go. Escape cancels.');}
 function gridAddAt(p,ev){let best=null;gridRuns().forEach(r=>{const [x,y]=r.pr(p),d=y/r.s,f=ZR[r.k][0].x/1000,t=ZR[r.k][ZR[r.k].length-1],D1=(t.x+t.T)/1000;if(d<f-1||d>D1+GRID_GAP()+2)return;const A=r.lim(Math.max(f,Math.min(d,D1)));if(x<A[0]||x>A[1])return;best={r,x,d:Math.max(f,Math.min(d,D1))};});
   if(!best){toast('Click on a side or a corner of the bowl.');return;}const {r}=best;let x=best.x;if(sgDir(r.id)){gridAddOff();toast(`Set the number of ${sgDir(r.id)==='s'?'East / West':'North / South'} grid lines in 6. Grids / Structure.`);return;}
   {const g=gridGhosts().find(q=>q.run===r.id&&q.x!=null&&Math.abs(q.x-x)<1.5);if(g){gridAddOff();gridRestore(g.key);return;}}
@@ -6097,7 +6099,67 @@ function gridSvg(t,pp,labs){if(P.sgrid===false)return '';const B=pp&&labs?[...la
   const lns=at=>gridCut(b0,a,B).map(([p,q])=>`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"${at}`).join('');
   return lns(` stroke="#FFFFFF" stroke-opacity=".6" stroke-width="3" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)   /* a light edge so the 1 px line reads on a dark tier */+lns(` stroke="${ink}" stroke-width="1" stroke-dasharray="18 4 4 4" vector-effect="non-scaling-stroke"/>`)+(pp?'':`<line data-gl="${q.key}" x1="${f(bk[0])}" y1="${f(bk[1])}" x2="${f(b0[0])}" y2="${f(b0[1])}" stroke="transparent" stroke-width="12" pointer-events="stroke" style="cursor:pointer" vector-effect="non-scaling-stroke"><title>${tip}</title></line>`)+`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="${f(r)}" fill="var(--panel)" stroke="${ink}" stroke-width="1" vector-effect="non-scaling-stroke"${pp?'/>':` data-gl="${q.key}" pointer-events="all" style="cursor:pointer"><title>${tip}</title></circle>`}<text x="${f(b[0])}" y="${f(b[1])}" font-size="${f(GRID_FS(pp))}" font-weight="400" fill="${ink}" text-anchor="middle" dominant-baseline="${pp?'middle':'central'}">${q.name}</text>`;}).join('')
     +(pp?'':gridGhosts().map(q=>{const e=gridEnds(q,GRID_GAP()*.45),a=rotPt(...e.a,t),b=rotPt(...e.b,t),bk=rotPt(q.p[0]+q.v[0]*q.d1,q.p[1]+q.v[1]*q.d1,t);return `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#000080" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><line data-gl="${q.key}" x1="${f(bk[0])}" y1="${f(bk[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="transparent" stroke-width="14" pointer-events="stroke" style="cursor:pointer" vector-effect="non-scaling-stroke"><title>Removed grid line (click to restore)</title></line>`;}).join(''))+(P.sgdim===false?'':gridDimSvg(D,t,pp))+'</g>';}
+/* ---------- floor plans (455): one for the ground and one for each concourse, on the same field, scale, grid lines and dimensions as the bowl plan, which is the Top of bowl level plan.
+   Each is cut 4'-0" (1.2 m) above its floor, looking down: the floor plate; the columns, glass walls, exterior wall and (ground) the Tier 1 front wall with its tunnels and SuperVoms cut;
+   the tiers below seen from above; the front edge and the vomitories of the tier overhead, and the outer edge of the bowl, dashed. PLV: the level on screen, null = Top of bowl */
+let PLV=null;
+const lvTitle=n=>/level$/i.test(n)?n+' plan':n+' level plan',LVCUT=()=>imperial()?1219.2:1200,plLevels=()=>{const k=GEO.find(q=>ZR&&ZR[q]&&ZR[q].length);return k?levelList(ZR[k]):[];},plLv=()=>PLAN==='bowl'&&PLV!=null&&PLV<P.tierCount?PLV:null;
+/* the part of a tier's run between two distances from the front, all round one side; keep(p): only where it is true, tested 0.75 m apart at distance dt */
+function lvBand(k,z,d0,d1,keep,dt,line){const c=CH[k]&&CH[k][z];if(!c)return '';const ring=c==='ring',st=ring?stations(boundary(P)):chainStations(c),out=[];
+  if(!keep)return ring?ptsPath(offsetPts(st,d1))+ptsPath(offsetPts(st,d0)):ptsPath(offsetPts(st,d1).concat(offsetPts(st,d0).reverse()));
+  const m=st.length,P2=(q,d)=>[q[0]+q[2]*d,q[1]+q[3]*d],lp=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);let run=[];const put=()=>{if(run.length>1)out.push(line?'M'+run.map(q=>P2(q,d0)).map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L'):ptsPath(run.map(q=>P2(q,d1)).concat(run.map(q=>P2(q,d0)).reverse())));run=[];};
+  for(let i=0;i<(ring?m:m-1);i++){const a=st[i],b=st[(i+1)%m],A=P2(a,dt),B=P2(b,dt),n=Math.max(1,Math.ceil(Math.hypot(A[0]-B[0],A[1]-B[1])/0.75));
+    for(let j=0;j<n;j++){if(keep(P2(lp(a,b,(j+.5)/n),dt))){if(!run.length)run.push(lp(a,b,j/n));run.push(lp(a,b,(j+1)/n));}else put();}}
+  put();return out.join('');}
+function lvEdge(k,z,d){const c=CH[k]&&CH[k][z];if(!c)return '';if(c==='ring')return ptsPath(offsetPts(stations(boundary(P)),d));return 'M'+offsetPts(chainStations(c),d).map(p=>p[0].toFixed(3)+' '+p[1].toFixed(3)).join('L');}
+/* draw something with only the tiers below level k in the model */
+function lvBelow(k,fn){const m=M,c=SLC;try{const AL=m.AL?m.AL.slice(0,k):m.AL;M=Object.assign({},m,{AL});SLC=c&&AL?{AL,m:Object.assign({},c.m)}:null;return fn();}finally{M=m;SLC=c;}}
+/* the passages of a tier: a strip between two offsets from an aisle's line, over the depths ds */
+function lvPass(Lz,a,ds,o0,o1){const at=(u,d)=>{const sp=vomSpan(Lz,a,d),v=u(sp);return (a.vr&&(a.vr.field||a.sv)?chainPtS:chainPtX)(Lz.ch,chainS(Lz.ch,a,d)+v,d);},n=8,fr=(d,rev)=>{const o=[];for(let i=0;i<=n;i++){const t=rev?1-i/n:i/n;o.push(at(sp=>o0(sp)+(o1(sp)-o0(sp))*t,d));}return o;},L=ds.slice(1,-1).map(d=>at(o0,d)),Rr=ds.slice(1,-1).map(d=>at(o1,d));
+  return ptsPath([...fr(ds[0]),...Rr,...fr(ds[ds.length-1],true),...L.reverse()]);}
+function lvFront(){const out=[],T=M.AL&&M.AL[0];if(!T)return out;const gone=goneAisles(M.AL);Object.values(T).forEach(Lz=>{[...Lz.ais.filter((a,i)=>Lz.vom[i]&&a.vr&&a.vr.field&&a.vr.rows&&a.vr.rows.length&&!gone.has(a.id)),...(Lz.svs||[])].forEach(a=>{const n=a.sv?a.vr.k:a.vr.rows.length,tr=Lz.tr,ds=[];for(let j=0;j<n&&j<tr.length;j++)ds.push(tr[j].x/1000);const e=tr[Math.min(n,tr.length)-1];ds.push((e.x+e.T)/1000);out.push({Lz,a,ds,name:a.sv?a.svName:vomName(a,0)});});});return out;}
+function lvUpper(k){const out=[],T=M.AL&&M.AL[k];if(!T)return out;const gone=goneAisles(M.AL),seen=new Set();Object.values(T).forEach(Lz=>Lz.ais.forEach((a,i)=>{if(!Lz.vom[i]||!a.vr||a.vr.field||!a.vr.rows||!a.vr.rows.length||gone.has(a.id)||seen.has(a.id))return;seen.add(a.id);const tr=Lz.tr,ds=[];for(let j=a.vr.rows[0];j<tr.length;j++)ds.push(tr[j].x/1000);const e=tr[tr.length-1];ds.push((e.x+e.T)/1000);out.push({Lz,a,ds,name:vomName(a,k)});}));return out;}
+function lvPlate(k){return Object.keys(CH[k]||{}).map(z=>{const f=(ZR[z]&&ZR[z].length?floorPlates(ZR[z]):[]).find(q=>q.k===k);return f?{z,f}:null;}).filter(Boolean);}
+/* the plate's area in m2: outside less inside, in the plan */
+function lvArea(k){const sh=p=>Math.abs(p.reduce((a,q,i)=>{const n=p[(i+1)%p.length];return a+q[0]*n[1]-n[0]*q[1];},0)/2);return lvPlate(k).reduce((t,{z,f})=>{const c=CH[k][z],ring=c==='ring',st=ring?stations(boundary(P)):chainStations(c),a=offsetPts(st,f.x1/1000),b=offsetPts(st,f.x0/1000);return t+(ring?sh(a)-sh(b):sh(a.concat(b.reverse())));},0);}
+const lvAreaTx=k=>{const a=lvArea(k);return imperial()?`${fmt(Math.round(a*10.7639/100)*100)} sq ft`:`${fmt(Math.round(a/10)*10)} m²`;};
+function lvBody(k){const zs=Object.keys(CH[k]||{}).filter(z=>ZR[z]&&ZR[z].length),ns=' vector-effect="non-scaling-stroke"',ink='var(--ink)',rw=(z,t)=>ZR[z].filter(r=>r.tier===t),off=offPolys()||[],on=(t,p)=>!off.some(o=>o.ti===t&&inPoly(p,o.pts)),top=P.tierCount-1;let h='',zc=0;
+  const seat=(z,t,rs)=>{if(!rs.length)return;const e=rs[rs.length-1];h+=`<path d="${lvBand(t,z,rs[0].x/1000,(e.x+e.T)/1000)}" fill-rule="evenodd" fill="${tierFill(t)}" stroke="${ink}" stroke-width="1"${ns} opacity="${t?0.84:1}"/>`;rs.slice(1).forEach(r=>{h+=`<path d="${lvEdge(t,z,r.x/1000)}" fill="none" stroke="#FFFFFF" stroke-width="0.5" opacity=".55"${ns}/>`;});};
+  /* the tiers below, seen from above */
+  for(let t=0;t<k;t++)Object.keys(CH[t]||{}).forEach(z=>seat(z,t,rw(z,t)));
+  if(k)h+=lvBelow(k,()=>secOverlaySvg()+aisleSvg()+seatsSvg());
+  /* the floor */
+  if(P.floor!==false)lvPlate(k).forEach(({z,f})=>{h+=`<path class="lvfloor" d="${lvBand(k,z,f.x0/1000,f.x1/1000)}" fill-rule="evenodd" fill="var(--panel)" stroke="none"/><path d="${lvBand(k,z,f.x0/1000,f.x1/1000)}" fill-rule="evenodd" fill="#9A9A94" fill-opacity=".22" stroke="none"><title>Floor plate, ${floorTx()} concrete</title></path><path d="${lvEdge(k,z,f.x0/1000)+lvEdge(k,z,f.x1/1000)}" fill="none" stroke="${ink}" stroke-width="1"${ns}/>`;});
+  /* the Tier 1 front: rows below the cut, then the wall or riser the cut goes through */
+  if(!k)zs.forEach(z=>{const tr=rw(z,0);if(!tr.length)return;zc=LVCUT();const lo=tr.filter(r=>r.z<=zc),c=tr.find(r=>r.z>zc);seat(z,0,lo);if(c)h+=`<path d="${lvBand(0,z,c.x/1000,(c.x+slabT())/1000,off.length?p=>on(0,p):null,(tr[0].x+tr[0].T)/1000)}" fill-rule="evenodd" fill="${ink}" stroke="${ink}" stroke-width="0.75"${ns}><title>Tier 1 front wall</title></path>`;});
+  if(!k)lvFront().forEach(q=>{const tw=vomWall()/1000,r0=q.ds.slice();r0[0]-=.02;h+=`<path d="${lvPass(q.Lz,q.a,r0,s=>s[0],s=>s[1])}" fill="var(--panel)"/><path d="${lvPass(q.Lz,q.a,r0,s=>s[0],s=>s[1])}" fill="#9A9A94" fill-opacity=".22"/><path d="${lvPass(q.Lz,q.a,q.ds,s=>s[0],s=>s[0]+tw)+lvPass(q.Lz,q.a,q.ds,s=>s[1]-tw,s=>s[1])}" fill="${ink}" stroke="${ink}" stroke-width="0.5"${ns}><title>${q.name}</title></path>`;});
+  /* overhead, dashed: the front edge of the tier above this floor, its vomitories and the outer edge of the bowl */
+  let d='',dv='';if(k)zs.forEach(z=>{const tr=rw(z,k);if(tr.length)d+=off.length?lvBand(k,z,tr[0].x/1000,0,p=>on(k,p),(tr[0].x+tr[0].T)/1000,true):lvEdge(k,z,tr[0].x/1000);});Object.keys(CH[top]||{}).forEach(z=>{const tr=ZR[z]?rw(z,top):[],e=tr[tr.length-1];if(e)d+=off.length?lvBand(top,z,(e.x+e.T)/1000,0,p=>on(top,p),(e.x+e.T/2)/1000,true):lvEdge(top,z,(e.x+e.T)/1000);});lvUpper(k).forEach(q=>{dv+=lvPass(q.Lz,q.a,q.ds,s=>s[0],s=>s[1]);});
+  h+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="8 4"${ns}/><path d="${dv}" fill="none" stroke="${ink}" stroke-width="0.6" stroke-dasharray="4 3"${ns}/>`;
+  /* glass: the wall under the tier above, and the exterior wall */
+  const gl=(cmP('glass').col||{}).out||'#8CCBD6',gz=(z,t,a,b,keep,dt,tt)=>{const p=lvBand(t,z,a,b,keep,dt);if(p)h+=`<path d="${p}" fill-rule="evenodd" fill="${gl}" stroke="${ink}" stroke-width="0.75"${ns}><title>${tt}</title></path>`;};
+  if(k)zs.forEach(z=>{const w=glassWalls(ZR[z]).find(q=>q.k===k),tr=rw(z,k);if(w)gz(z,k,w.x0/1000,w.x1/1000,off.length?p=>on(k,p):null,(tr[0].x+tr[tr.length-1].x)/2000,'Glass wall');});
+  if(xwOp()>0)Object.keys(CH[top]||{}).forEach(z=>{const f=floorPlates(ZR[z]).find(q=>q.k===top);if(!f)return;const b=Array.from({length:top+1},(_,t)=>{const tr=rw(z,t),e=tr[tr.length-1];return e?(t===top?f.x1:e.x+e.T)/1000-0.4:null;});
+    const c=CH[top][z],keep=off.length?p=>{/* the same point, moved to the back of each tier */for(let t=top;t>=k;t--){if(b[t]==null)continue;if(on(t,LVN(p,z,top,b[t],b[top])))return true;}return false;}:null;gz(z,top,f.x1/1000,f.x1/1000+slabT()/1000,keep,b[top],'Exterior glass wall');});
+  return h;}
+/* a point at distance d from the front of side z, moved square to the nearest station to another distance */
+function LVN(p,z,t,to,from){const c=CH[t][z],st=c==='ring'?stations(boundary(P)):chainStations(c);let b=null;for(let i=0;i<st.length-(c==='ring'?0:1);i++){const q=st[i],r=st[(i+1)%st.length],A=[q[0]+q[2]*from,q[1]+q[3]*from],B=[r[0]+r[2]*from,r[1]+r[3]*from],v=[B[0]-A[0],B[1]-A[1]],l2=v[0]*v[0]+v[1]*v[1];if(l2<1e-9)continue;const u=Math.max(0,Math.min(1,((p[0]-A[0])*v[0]+(p[1]-A[1])*v[1])/l2)),e=Math.hypot(A[0]+v[0]*u-p[0],A[1]+v[1]*u-p[1]);if(!b||e<b.e)b={e,n:[q[2]+(r[2]-q[2])*u,q[3]+(r[3]-q[3])*u]};}return b?[p[0]+b.n[0]*(to-from),p[1]+b.n[1]*(to-from)]:p;}
+/* columns that reach past the cut, over the grid lines */
+function lvCols(k,t){if(!structOn('cols'))return '';const zf=plLevels()[k].z+LVCUT(),w=colW()/2000;let p='';columns().forEach(c=>{if(!c.p||Math.min(c.za,c.zb)<=zf)return;const l=Math.hypot(...c.q.v),u=[c.q.v[0]/l*w,c.q.v[1]/l*w],n=[-u[1],u[0]];p+=ptsPath([[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>rotPt(c.p[0]+u[0]*a+n[0]*b,c.p[1]+u[1]*a+n[1]*b,t)));});
+  return p?`<path class="lvcol" d="${p}" fill="var(--ink)" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"><title>Concrete columns, ${L(colW())} square</title></path>`:'';}
+/* the names of the openings on a floor plan: tunnels and SuperVoms on the ground, and the vomitories overhead */
+function lvLabels(k,rf,t,tight){const fs=PX(10,rf*.95*.72),f=v=>v.toFixed(2),tx=(q,d)=>{const sp=vomSpan(q.Lz,q.a,d),p=chainPtS(q.Lz.ch,chainS(q.Lz.ch,q.a,d)+(sp[0]+sp[1])/2,d),[x,y]=rotPt(p[0],p[1],t);return `<text x="${f(x)}" y="${f(y)}" font-size="${f(fs)}" font-weight="400" fill="#FF00FF" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${f(PX(0.5,rf*.03)*2)}" stroke-linejoin="round">${q.name}</text>`;};
+  return (k?'':lvFront().map(q=>tx(q,(q.ds[0]+q.ds[q.ds.length-1])/2)).join(''))+lvUpper(k).map(q=>tx(q,(q.ds[0]+q.ds[Math.min(q.ds.length-1,(q.a.vr.rows||[]).length)])/2)).join('');}
+/* the tabs, title, caption and legend of the plan frame */
+function planHead(){const Lv=plLevels(),top=Lv.length-1,tb=$('planTabs');if(PLV!=null&&PLV>=P.tierCount)PLV=null;const lv=plLv(),b=(d,t,on)=>`<button type="button" ${d} class="${on?'on':''}" aria-pressed="${on}">${t}</button>`;
+  if(tb){const h=b('data-plan="field"','Field layout',PLAN==='field')+Lv.slice(0,-1).map((l,i)=>b(`data-plan="bowl" data-plv="${i}"`,l.name,lv===i)).join('')+b('data-plan="bowl" data-plv="top"','Top of bowl',PLAN==='bowl'&&lv==null);if(tb._h!==h){tb.innerHTML=h;tb._h=h;if(typeof titleize==='function')titleize(tb);}}
+  const Sp=SPORTS[P.sport],cap=$('planCap'),l=Lv[lv==null?top:lv];$('planTitle').textContent=PLAN==='field'?`Field layout: ${Sp.org} ${Sp.name}`:l?lvTitle(l.name):'Bowl plan';
+  if(cap)cap.textContent=PLAN==='field'?'The playing field and its point of focus.':lv==null?`${Sp.org} ${Sp.name}.${l?` ${elTxt(l.z)}.`:''} Stands coloured by seat type, with buffer depths and row numbers.`:`${Sp.org} ${Sp.name}. ${elTxt(l.z)}. Cut ${imperial()?"4'-0\"":'1.2 m'} above the floor, looking down.${P.floor===false?'':` Floor plate ${lvAreaTx(lv)}.`}`;
+  const nt=$('planNote'),ln=$('planLvNote');if(nt)nt.hidden=lv!=null;if(ln){ln.hidden=lv==null;if(lv!=null){const sw=(st)=>`<span style="display:inline-block;width:14px;height:9px;vertical-align:middle;margin-right:5px;${st}"></span>`,ds=w=>`<span style="display:inline-block;width:18px;border-top:${w}px dashed var(--ink);vertical-align:middle;margin-right:5px"></span>`;
+    ln.innerHTML=[P.floor===false?'':sw('background:rgba(154,154,148,.22);border:1px solid var(--ink)')+`Floor plate, ${floorTx()} concrete`,structOn('cols')?sw('background:var(--ink);width:9px')+`Concrete column, ${L(colW())} square`:'',sw(`background:${(cmP('glass').col||{}).out||'#8CCBD6'};border:1px solid var(--ink)`)+'Glass wall',lv?'':sw('background:var(--ink)')+'Tier 1 front wall, tunnel and SuperVom walls'].filter(Boolean).join(' &nbsp; ')+`<br>${ds(1)}Overhead: ${lv?`front edge of Tier ${lv+1}, its vomitories and the outer edge of the bowl`:'Tier 1 vomitories and the outer edge of the bowl'}${lv?`<br>Seating of Tier ${lv>1?`1 to ${lv}`:'1'} below, seen from above`:''}`;if(typeof titleize==='function')titleize(ln);}}}
+function planGo(v,lv){const f=PLAN==='field'||v==='field';PLAN=v;PLV=lv;if(f)PZ={k:1,u:.5,v:.5};if(lv!=null||v==='field'){if(AISADD)$('aisAddTog').click();}AISED=null;GED=null;aisEdRender();gridEdRender();planHead();renderPlan();gridAlign();}
 function drawPlan(o={}){
+  const LVK=PLAN==='bowl'?(o.lv!==undefined?o.lv:plLv()):null;
   PLANROT=planRot();DIMREG=[];
   const S=SPORTS[P.sport],bnd=boundary(P),st=stations(bnd),xs=bnd.map(p=>p[0]),ys=bnd.map(p=>p[1]);
   let x0=Math.min(...xs)-S.pad,x1=Math.max(...xs)+S.pad,y0=Math.min(...ys)-S.pad,y1=Math.max(...ys)+S.pad;
@@ -6129,8 +6191,8 @@ function drawPlan(o={}){
   if(o.tight&&zoned(P)&&PLAN==='bowl'){const hx=Math.max(-x0,x1),hy=Math.max(-y0,y1);x0=-hx;x1=hx;y0=-hy;y1=hy;}   // the field centre on the sheet centre
   const cs=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>rotPt(x,y,t)),vx0=Math.min(...cs.map(c=>c[0])),vy0=Math.min(...cs.map(c=>c[1])),
     vW=Math.max(...cs.map(c=>c[0]))-vx0,vH=Math.max(...cs.map(c=>c[1]))-vy0;
-  let s=`<svg viewBox="${vx0.toFixed(2)} ${vy0.toFixed(2)} ${vW.toFixed(2)} ${vH.toFixed(2)}"${vH>vW*1.05?' class="portrait"':''} role="img" aria-label="${S.org} ${S.name} ${PLAN==='field'?'field layout':'bowl plan'}, north up">`;
-  let body=(PLAN==='bowl'?planGrid():'')+bufferFill()+S.draw(P,g)+rings+overRowsSvg()+rowLines+secOverlaySvg()+shortSvg()+aisleSvg()+seatsSvg()+(o.tight?'':wcHitSvg()+(PLAN==='bowl'?`<g id="aisHits">${AISHIT}${aisGhostSvg()}</g>`:''))+(PLAN==='bowl'?drawDims(bufferDims(),g,fs*.8):'')+`<path d="${ptsPath(bnd)}" fill="none" stroke="${FOCAL}" stroke-width="${(1.7*g.k).toFixed(3)}" stroke-linejoin="round"/>`+((P.sport==='nfl'||P.sport==='ncaafb')?pylons(P).map(([cx,cy,h])=>`<rect x="${g.f(cx-h)}" y="${g.f(cy-h)}" width="${g.f(2*h)}" height="${g.f(2*h)}" fill="${COL_PYLON}"/>`).join(''):''),over='';
+  let s=`<svg viewBox="${vx0.toFixed(2)} ${vy0.toFixed(2)} ${vW.toFixed(2)} ${vH.toFixed(2)}"${vH>vW*1.05?' class="portrait"':''} role="img" aria-label="${S.org} ${S.name} ${PLAN==='field'?'field layout':LVK!=null?lvTitle(plLevels()[LVK].name):'bowl plan'}, north up">`;
+  let body=(PLAN==='bowl'?planGrid():'')+bufferFill()+S.draw(P,g)+(LVK!=null?lvBody(LVK):rings+overRowsSvg()+rowLines+secOverlaySvg()+shortSvg()+aisleSvg()+seatsSvg()+(o.tight?'':wcHitSvg()+(PLAN==='bowl'?`<g id="aisHits">${AISHIT}${aisGhostSvg()}</g>`:'')))+(PLAN==='bowl'?drawDims(bufferDims(),g,fs*.8):'')+`<path d="${ptsPath(bnd)}" fill="none" stroke="${FOCAL}" stroke-width="${(1.7*g.k).toFixed(3)}" stroke-linejoin="round"/>`+((P.sport==='nfl'||P.sport==='ncaafb')?pylons(P).map(([cx,cy,h])=>`<rect x="${g.f(cx-h)}" y="${g.f(cy-h)}" width="${g.f(2*h)}" height="${g.f(2*h)}" fill="${COL_PYLON}"/>`).join(''):''),over='';
   if(PLAN==='bowl'){const sec=sectionAt(),ex=sec[0]+sec[2]*(Rmax+1.5),ey=sec[1]+sec[3]*(Rmax+1.5),lf=W/45;
     const rf=W/105;                                                  // row-number text height (plan metres)
     const at=zoned(P)?GEO.map(k=>{const sd=rectGeo(P).side[k],f=isSide(k)?0.22:0.3;return [k,[sd.p[0]+(sd.q[0]-sd.p[0])*f,sd.p[1]+(sd.q[1]-sd.p[1])*f,sd.n[0],sd.n[1],(sd.q[0]-sd.p[0])/Math.hypot(sd.q[0]-sd.p[0],sd.q[1]-sd.p[1]),(sd.q[1]-sd.p[1])/Math.hypot(sd.q[0]-sd.p[0],sd.q[1]-sd.p[1])]];})
@@ -6140,8 +6202,10 @@ function drawPlan(o={}){
       tr.forEach((r,i)=>{if(!(i===0||i===tr.length-1||(r.row%every===0&&tr.length-1-i>=every&&i>=every*.6)))return;
         const d=(r.x+r.T/2)/1000,[rx,ry]=rotPt(px+nx*d,py+ny*d,t);
         over+=`<text x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" font-size="${PX(14,rf).toFixed(2)}" font-weight="600" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="${(PX(14,rf)*.12).toFixed(2)}">${r.row}</text>`;});}
-    if(!o.tight||o.pp){const lb=o.pp?sectLabels(rf*1.2,t,true)+vomLabels(rf*1.2,t,true):'';over+=gridSvg(t,o.pp,lb);}   /* under the section labels; on the PDF bowl plan sheets too (388) */
-    over+=sectLabels(o.tight?rf*1.2:rf,t,!!o.tight);over+=vomLabels(o.tight?rf*1.2:rf,t,!!o.tight);   // the PDF sheets read at paper size: a little larger than on screen, in plain (regular) text
+    const LB=(q,pl)=>LVK==null?sectLabels(q,t,pl)+vomLabels(q,t,pl):(LVK?lvBelow(LVK,()=>sectLabels(q,t,pl)+vomLabels(q,t,pl)):'')+lvLabels(LVK,q,t,pl);
+    if(!o.tight||o.pp){const lb=o.pp?LB(rf*1.2,true):'';over+=gridSvg(t,o.pp,lb);}
+    if(LVK!=null)over+=lvCols(LVK,t);   /* under the section labels; on the PDF bowl plan sheets too (388) */
+    over+=LB(o.tight?rf*1.2:rf,!!o.tight);   // the PDF sheets read at paper size: a little larger than on screen, in plain (regular) text
     over+=labels.map(([x,y,tx,ang])=>{const [rx,ry]=rotPt(x,y,t);let a=(ang||0)+t;while(a>90)a-=180;while(a<=-90)a+=180;   // parallel to the stand, reading upright
       return `<text x="${rx.toFixed(2)}" y="${ry.toFixed(2)}" font-size="${PX(16,lf*.7).toFixed(2)}" font-weight="400" fill="var(--ink)" text-anchor="middle" dominant-baseline="middle"${a?` transform="rotate(${a.toFixed(1)} ${rx.toFixed(2)} ${ry.toFixed(2)})"`:''}>${tx}</text>`;}).join('');
 
@@ -6155,9 +6219,7 @@ function drawPlan(o={}){
   }
   return s+(t?`<g transform="rotate(${t})">${body}</g>`:body)+over+'</svg>';
 }
-$('planTabs').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;PLAN=b.dataset.plan;PZ={k:1,u:.5,v:.5};
-  document.querySelectorAll('#planTabs [data-plan]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
-  renderPlan();});
+$('planTabs').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;planGo(b.dataset.plan,b.dataset.plv==null||b.dataset.plv==="top"?null:+b.dataset.plv);});
 $('controls').addEventListener('change',e=>{const t=e.target;   /* step 4 Vomitories / Tunnels (decision 338) */
   if(t.dataset.vom){const on=P.vomOn||(P.vomOn={});if(t.checked)on[t.dataset.vom]=true;else delete on[t.dataset.vom];update();return;}
   if(t.dataset.vomk!=null){P.vomK=Math.max(1,Math.round(+t.value||5));update();return;}
@@ -6291,7 +6353,7 @@ function update00(){seatSync(P);
   if(!LAZY.inUpd)spectScale();});   /* sections, sightline details and tier junctions: drawn when near the screen (decision 295); scaled like a full redraw */
   $('detTitle').textContent=`Sightline detail: Tier 1, ${zoneName(P,P.sec)}, ${DETMODE==='stand'?'standing':'sitting'}`;
   document.querySelectorAll('#detTabs [data-dm]').forEach(b=>{const on=b.dataset.dm===DETMODE;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});lazyRun('plan',renderPlan);
-  const Sp=SPORTS[P.sport];$('planTitle').textContent=`${Sp.org}: ${Sp.name}`;
+  const Sp=SPORTS[P.sport];planHead();
   $('planNote').innerHTML=`<span style="display:inline-block;width:18px;height:3px;background:${FOCAL};vertical-align:middle;margin-right:6px"></span>Point-of-focus boundary, dimensioned. Drawn from ${Sp.rule}. Field ${fieldDesc(P)}. Check against the current edition before issuing drawings.`+(SHORT&&SHORT.rails.length?` <br><span style="display:inline-block;width:14px;height:9px;background:#EF9F27;opacity:.7;vertical-align:middle;margin-right:5px"></span>Front-row seats with the guard rail in the sightline (${fmt(SHORT.railSeats)})`:'')+(SHORT&&SHORT.rows.length?` <br><span style="display:inline-block;width:14px;height:9px;background:var(--sl-low);opacity:.55;vertical-align:middle;margin-right:5px"></span>Seats below the minimum C-value (${fmt(SHORT.seats)})`:'')+(M.AL?` <br><span style="display:inline-block;width:14px;height:9px;background:#FFFFFF;border:1px solid var(--ink);vertical-align:middle;margin-right:5px"></span>Aisles`+(imperial()?` <span style="display:inline-block;width:14px;height:9px;background:#FF8A8A;vertical-align:middle;margin:0 5px 0 10px"></span>Row over the IBC maximum of ${ibcRow(P.zt[0].z.T).n} seats per row (${L(ibcRow(P.zt[0].z.T).C)} clear, ${L(ibcRow(P.zt[0].z.T).dep)} ${ibcRow(P.zt[0].z.T).back?'chair':'bench'})`:''):'')+(M.AL&&imperial()?(()=>{const de=deadEnds().length,ex=egress(),es=ex&&ex.tiers.some(t=>t.byA&&Object.values(t.byA).some(e=>e.req>e.w+0.5)),sq=(c,x='')=>`<span style="display:inline-block;width:14px;height:9px;${c};vertical-align:middle;margin:0 5px 0 0"></span>`;   /* decision 317 */
     return ` <br>${sq('background:#111;height:1px')}${inchText(P.railH)} sightline guard (IBC 2024 §1030.17.3) <span style="display:inline-block;width:14px;height:4px;background:#111;vertical-align:middle;margin:0 5px 0 10px"></span>42" aisle-end guard, side-mounted (IBC 2024 §1030.17.4)`+(es?` <br>${sq('background:rgba(225,6,0,.35);border:1px dashed #E10600')}Aisle short of the egress width (IBC 2024 §1030.6; hover an aisle for the numbers)`:'')+(de?` <br>${sq('background:#8E44AD;opacity:.7')}Dead-end aisle rows beyond ${egBasis()==='open'||egBasis()==='smoke'?'21 rows':'20 ft'} (IBC 2024 §1030.9.5)`:'');})():'');
   const tc=mm=>plain(mm),tu=imperial()||!unitSuffix().trim()?'':` (${unitSuffix().trim()})`;
@@ -6609,7 +6671,7 @@ const pdfClear=svg=>svg.replace(/ paint-order="stroke" stroke="var\(--panel\)" s
 const swDraw=svg=>{const t=document.createElement('div');t.innerHTML=svg;t.querySelectorAll('.appgrid').forEach(e=>e.remove());titleize(t);return t.innerHTML;};   /* the sheet grid replaces the drawing's own */   // a drawing for a Swiss sheet: title case as before
 const swSq=(u,sc)=>imperial()?u*sc.ratio/12:u*25.4*sc.ratio/1000;                                     // one grid square, in feet or metres at this scale
 // One drawing per landscape sheet at the largest standard scale that fits inside the border; graphic scale at the lower left.
-function plotOne(sh,what,maxIn,fixed,ori,force){ori=ori||'h';   // force: a set scale for the plan (decision 102)
+function plotOne(sh,what,maxIn,fixed,ori,force,lv){ori=ori||'h';   // force: a set scale for the plan (decision 102)
   if(what==='plan'&&ori==='v'&&sh.w>sh.h)sh=Object.assign({},sh,{w:sh.h,h:sh.w});   // vertical (north up) on a portrait sheet
          // fixed: use exactly maxIn, even if the drawing has to run into the border
   if(what==='section')return plotSection(sh);                 // maxIn: largest scale allowed, inches per foot (e.g. 1/16)
@@ -6617,7 +6679,7 @@ function plotOne(sh,what,maxIn,fixed,ori,force){ori=ori||'h';   // force: a set 
   let fit=null,svg0=null,pv=null;
   if(what==='plan'){   // largest standard scale whose plan fits the Swiss drawing area; stand names 1/4 in clear of the bowl (1/8 in when that is what fits), then snapped to the grid
     const scs=force?[force]:PLOT_SCALES().filter(sc=>!maxIn||!imperial()||sc.ratio>=12/maxIn-1e-6),sg=P.sgrid!==false&&structGrid().length>0,draw=(sc,g)=>{const pm=sc.ratio*25.4/1000,pp=sg?A.u*pm:0,   /* the grid bubbles and dimensions between the bowl and the stand names (388, 389) */keep=[P.planOri,PLAN];P.planOri=ori;PLAN='bowl';
-      const s0=drawPlan({tight:true,pp,labGap:{side:g*pm,end:g*pm}});P.planOri=keep[0];PLAN=keep[1];const v=s0.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);return {s0,v};};
+      const s0=drawPlan({tight:true,pp,lv:lv==null?null:lv,labGap:{side:g*pm,end:g*pm}});P.planOri=keep[0];PLAN=keep[1];const v=s0.match(/viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);return {s0,v};};
     for(const sc of scs){const k=1/sc.ratio/25.4;let hit=null;for(const g of [0.25,0.125]){const r=draw(sc,g),w=r.v[2]*1000*k,h=r.v[3]*1000*k;if(w<=aw&&h<=ah){hit={sc,k,w,h,svg:r.s0,u:25.4*sc.ratio/1000};pv=r.v;svg0=r.s0;break;}}
       if(hit){fit=hit;break;}}
     if(!fit&&(force||(fixed&&imperial()&&maxIn))){const sc=scs[0],k=1/sc.ratio/25.4,r=draw(sc,0.125);pv=r.v;svg0=r.s0;fit={sc,k,w:pv[2]*1000*k,h:pv[3]*1000*k,svg:svg0,u:25.4*sc.ratio/1000,over:true};}}
@@ -6625,12 +6687,12 @@ function plotOne(sh,what,maxIn,fixed,ori,force){ori=ori||'h';   // force: a set 
     for(const sc of PLOT_SCALES()){const k=1/sc.ratio/25.4,svg=drawDetail(ZR[P.sec],{zone:P.sec,cut:'sv',tru:25.4*sc.ratio/72,fs:sh.txt*25.4*sc.ratio,sparse:(rows[1]||rows[0]).T*k<sh.txt*2.2});
       const v=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number),w=v[0]*k,h=v[1]*k;if(w<=aw&&h<=ah){fit={sc,k,w,h,svg,u:25.4*sc.ratio};break;}}}
   if(!fit)return null;
-  const name=what==='plan'?(ori==='v'?'Bowl plan, vertical (north up)':'Bowl plan, landscape (north left)'):`Tier 1 sightline detail (${zoneName(P,P.sec)}, ${DETMODE==='stand'?'standing':'sitting'})`;
+  const LN=what==='plan'?plLevels()[lv==null?P.tierCount:lv]:null,name=what==='plan'?`${LN?lvTitle(LN.name):'Bowl plan'} (north ${ori==='v'?'up':'left'})`:`Tier 1 sightline detail (${zoneName(P,P.sec)}, ${DETMODE==='stand'?'standing':'sitting'})`;
   const plan=what==='plan',d={svg:swDraw(trueStrokes(fit.svg,fit.u)).replace('<svg ',plan?'<svg data-compass="1" ':'<svg '),w:fit.w,h:fit.h};
   if(plan)Object.assign(d,{ox:-pv[0]*1000*fit.k,oy:-pv[1]*1000*fit.k,sq:swSq(A.u,fit.sc),plan:true});
-  const svg=swissSheet(sh,{title:name,big:plan?['Bowl','Plan']:['Tier 1','Detail'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),
-    tile3:plan?[String(vomSolids().length),'VOMITORIES','Middle aisles and corners.']:null});
-  return {svg,scale:fit.sc.label,sheet:sh,what,title:name,draw:d,ori,fits:!fit.over};
+  const svg=swissSheet(sh,{title:name,big:plan?[LN?LN.name:'Bowl','Plan']:['Tier 1','Detail'],draws:[d],scale:swScale(sh,fit.sc.label,fit.k),
+    tile3:plan&&lv!=null&&P.floor!==false?[lvAreaTx(lv).replace(/ .*/,''),imperial()?'SQ FT':'M²',`Floor plate, ${elTxt(LN.z)}.`]:plan&&lv==null?[String(vomSolids().length),'VOMITORIES','Middle aisles and corners.']:null});
+  return {svg,scale:fit.sc.label,sheet:sh,what:plan&&lv!=null?'level':what,title:name,draw:d,ori,fits:!fit.over};
 }
 // Isometric view on one landscape sheet, fitted to the sheet (isometric drawings are not to scale).
 function plotIso(sh,view){const keep=ISOVIEW;ISOVIEW=view;const svg0=drawIso();ISOVIEW=keep;
@@ -7037,7 +7099,7 @@ async function exportPdfSet(kind){
     const jn=P.tierCount>1?(()=>{const fns=SZ.flatMap(z=>Array.from({length:P.tierCount-1},(_,i)=>sc=>plotJunction(big,z,i+1,sc))),js0=PLOT_SCALES().find(q=>imperial()?Math.abs(q.ratio-(/arch/i.test(big.name)?24:48))<1e-6:q.ratio===(/arch/i.test(big.name)?25:50)),js=js0?Object.assign({},js0,{win:1}):catScale(fns);   /* tier junctions: 1/4" = 1'-0" (1/2" on ARCH E, the same view), centred on the junction (decision 200) */
       return SZ.flatMap(z=>Array.from({length:P.tierCount-1},(_,i)=>plotJunction(big,z,i+1,js))).filter(Boolean);})():[];
     const ss=SHOWSEATS;SHOWSEATS=false;const draws=[...overall,...tiers,...jn,plotAnthro(small),...plotSpectators(small),...(()=>{const ps=catScale(   /* spectator dimensions and the enlarged spectators before the bowl plans (decision 206) */[sc=>plotOne(big,'plan',0,false,'h',sc),sc=>plotOne(big,'plan',0,false,'v',sc)]);   /* the largest permitted scale that fits (decision 117) */   /* bowl plans: one scale (decision 110) */   /* bowl plans: 1/64" = 1'-0" on 11 x 17 (decision 104), 1" = 25' on ARCH E (decision 102) */
-      return [plotOne(big,'plan',0,false,'h',ps),plotOne(big,'plan',0,false,'v',ps)];})(),   /* largest standard scale inside the Swiss frame (1" = 50' no longer fits 11 x 17 above the 1-1/2 in band) */...(M.AL&&zoned(P)?(()=>{const e=ENL,ce=CENL,set=[()=>{ENL={tier:0,side:westKey()};}];   /* the typical section, then every other unique section on its own, square to the sheet (decision 109) */
+      return [...Array.from({length:P.tierCount},(_,i)=>plotOne(big,'plan',0,false,'h',ps,i)),plotOne(big,'plan',0,false,'h',ps),plotOne(big,'plan',0,false,'v',ps)];})(),   /* largest standard scale inside the Swiss frame (1" = 50' no longer fits 11 x 17 above the 1-1/2 in band) */...(M.AL&&zoned(P)?(()=>{const e=ENL,ce=CENL,set=[()=>{ENL={tier:0,side:westKey()};}];   /* the typical section, then every other unique section on its own, square to the sheet (decision 109) */
       {const shown=new Set(),add=nos=>nos.forEach(n=>shown.add(n));   /* every unique section in the set once (decision 108): the typical and corner sheets count for theirs */
         {const E=enlargedData(0,westKey());if(E){const q=sectionList(0).find(x=>x.key===E.L0.a.id+'_'+E.R0.a.id);if(q)shown.add(q.no);}}
         uniqueSections().forEach(u=>{if(u.nos.some(n=>shown.has(n)))return;set.push(()=>{ENL={tier:u.ti,side:null,one:u};});});}
